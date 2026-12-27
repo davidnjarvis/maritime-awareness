@@ -36,9 +36,15 @@ h2{font-size:18px;margin:28px 0 8px;padding-top:6px;border-top:1px solid var(--l
 .zoom button.on{border-color:var(--accent);color:var(--accent)}
 #strip{position:relative;height:30px;border-radius:4px;overflow:hidden}
 #strip div{position:absolute;top:0;bottom:0;font-size:11px;line-height:30px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px;color:#0b1220;font-weight:600;cursor:pointer;border-right:1px solid var(--bg)}
-#strip div:hover,#strip div.sel{filter:brightness(1.25)}
-#ticks{position:relative;height:30px;font-size:10.5px;color:var(--muted)}
-#ticks span{position:absolute;top:2px;transform:translateX(-50%);white-space:nowrap}
+#strip div:hover,#strip div.hov,#strip div.sel{filter:brightness(1.25)}
+/* labels too wide for their band: rows above the strip, each with a leader line (lib/bandstrip.js) */
+#over{position:relative;font-size:11px;font-weight:600}
+#over div{position:absolute;height:16px;line-height:16px;text-align:center;white-space:nowrap;color:#c9d5ea;cursor:pointer}
+#over svg{position:absolute;inset:0;pointer-events:none}
+#over polyline{fill:none;stroke-width:1;opacity:.8}
+#over div:hover,#over div.hov,#over div.sel{color:#fff;text-decoration:underline;text-underline-offset:2px}
+#ticks{position:relative;height:34px;font-size:10.5px;color:var(--muted)}
+#ticks span{position:absolute;top:2px;line-height:12px;transform:translateX(-50%);white-space:nowrap}
 #ticks i{position:absolute;bottom:0;width:1px;height:6px;background:var(--muted)}
 #ticks b{position:absolute;bottom:0;width:1px;height:3px;background:#56688a}
 #taxis{position:relative;font-size:11px;color:var(--muted)}
@@ -67,7 +73,9 @@ tr.click:hover{background:#16223a}
   #infoClose{display:block;position:absolute;right:14px;top:6px;background:none;border:0;color:var(--text);font-size:20px;cursor:pointer}
   .wfbox,.head{grid-template-columns:70px minmax(0,1fr)}
   #taxis div em{display:none}
-  #strip div{font-size:9.5px}
+  #strip div,#over{font-size:9.5px}
+  .zoom{font-size:0}
+  .zoom button{font-size:10.5px;padding:1px 2px;margin-right:2px}
   main{padding:10px 10px 60px}
 }
 @media (max-width:600px){
@@ -117,6 +125,7 @@ tr.click:hover{background:#16223a}
 </main>
 <div id="tip"></div>
 <script src="data/surveys/s27_analysis.js?v=202612242051"></script>
+<script src="lib/bandstrip.js?v=202612270233"></script>
 <script>
 (function(){
 const A=window.ANALYSIS, S=A.summary, I=A.img;
@@ -169,14 +178,17 @@ EV.forEach(e=>{
 });
 // band strip and ticks
 const span=I.w*I.bin_mhz, pct=f=>((f-I.f0+I.bin_mhz/2)/span*100);
-A.bands.forEach(b=>{const d=document.createElement('div');
-  const a=Math.max(pct(b.f0),0), z=Math.min(pct(b.f1),100);
-  d.style.left=a+'%';d.style.width=(z-a)+'%';d.style.background=css(KIND[b.kind]);d.textContent=(z-a)<4&&innerWidth<600?'':b.label;d.title=b.label;d.__d={t:'band',b};el('strip').appendChild(d);});
-let tk='';const every=innerWidth<600?2:1, [mn,mj]=span>5?[0.25,1]:span>2?[0.1,0.5]:[0.025,0.1];
+A.bands.forEach(b=>{if(!b.label)b.label=b.text.split('. ')[0];});
+bandStrip(el('strip'),A.bands.map(b=>({a:Math.max(pct(b.f0),0),z:Math.min(pct(b.f1),100),name:b.label,color:css(KIND[b.kind]),d:{t:'band',b}})));
+function ticks(){
+let tk='';const every=innerWidth<600?2:1, [mn,mj]=span>5?[0.25,1]:span>1.5?[0.1,0.5]:[0.025,0.1];
 for(let k=Math.ceil(I.f0/mn-1e-6);k*mn<=S.f1+1e-6;k++){const f=k*mn, p=pct(f), q=f/mj, major=Math.abs(q-Math.round(q))<1e-6&&Math.round(q)%every==0;
   tk+=major?`<i style="left:${p}%"></i><span style="left:${Math.min(Math.max(p,3),97)}%">${f.toFixed(1)}</span>`:`<b style="left:${p}%"></b>`;}
-if(S.f0<=161.975&&S.f1>=162.025) tk+=innerWidth<600||span>2?`<span style="left:${pct(162)}%;top:14px;color:var(--ais)">AIS</span>`:`<span style="left:${pct(161.975)}%;top:14px;color:var(--ais)">AIS 1</span><span style="left:${pct(162.025)}%;top:14px;color:var(--ais)">AIS 2</span>`;
+if(S.f0<=161.975&&S.f1>=162.025) tk+=innerWidth<600||span>1.5?`<span style="left:${pct(162)}%;top:14px;color:var(--ais)">AIS</span>`:`<span style="left:${pct(161.975)}%;top:14px;color:var(--ais)">AIS 1</span><span style="left:${pct(162.025)}%;top:14px;color:var(--ais)">AIS 2</span>`;
 el('ticks').innerHTML=tk;
+let end=-9; for(const n of el('ticks').querySelectorAll('span:not([style*=top])')){const q=n.getBoundingClientRect(); if(q.left<end+4)n.remove(); else end=q.right;}
+}
+addEventListener('resize',ticks); ticks();
 // zoom: pixels per second
 let Z=2;
 function layout(){
@@ -209,7 +221,7 @@ function bandHTML(b){const lo=Math.max(b.f0,S.f0), hi=Math.min(b.f1,S.f1+S.bin_k
 const html=d=>d.t=='ch'?chHTML(d.c):d.t=='ev'?evHTML(d.e):bandHTML(d.b);
 const tip=el('tip'); let pinned=null;
 function show(d){el('infoBody').innerHTML=html(d);}
-function sel(node){document.querySelectorAll('.sel').forEach(n=>n.classList.remove('sel'));if(node)node.classList.add('sel');}
+function sel(node){document.querySelectorAll('.sel').forEach(n=>n.classList.remove('sel'));if(node){node.classList.add('sel');if(node.__m)node.__m.classList.add('sel');}}
 const tipHTML=d=>d.t=='ev'?`<b>#${d.e.id} ${d.e.name}</b><br>${CLS[d.e.cls][0]}<br>${d.e.utc} UTC · ${fmtD(d.e.d)} · ${d.e.lvl} dB`
   :d.t=='ch'?`<b>${d.c.name}</b><br>${KINDN[d.c.kind]} · busy ${d.c.duty}%`:`<b>${d.b.label}</b>`;
 const target=n=>{while(n&&!n.__d)n=n.parentNode;return n;};
