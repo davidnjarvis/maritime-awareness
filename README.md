@@ -35,8 +35,8 @@ Maritime Awareness Payload, with the ISS ground track and its AIS radio horizon.
 * Spectrum survey stories open in a side panel that can be dragged anywhere by its title and resized from its
   corner (double-click the title to put it back; full screen on phones); the 7 Dec 2016 story shows the
   keyed pulses' waterfall, and the surveys analysed so far link to a detailed analysis page (`survey_<id>.html`)
-  where every band, channel and transmission can be hovered or clicked to see what it likely is (all 17 recordings in the list;
-  the 156-162.5 MHz and 2 m amateur band recordings use their own band plans)
+  where every band, channel and transmission can be hovered or clicked to see what it likely is (all 25 recordings in the list;
+  the 156-162.5 MHz, 150-155 MHz and 2 m amateur band recordings use their own band plans)
 * Layout on a computer: every dropdown panel in the right-hand column (*Vessel type*, *GLASS Data Log*,
   *Spectrum surveys*, *Shipping lanes*, *EEZ boundaries*, *Watchlist*; one open at a time, the closed ones as slim
   title rows); *Find ship* top left with the Satellite/Map, Insights and zoom buttons under it; the survey waterfall
@@ -133,3 +133,13 @@ Recordings more than 70% blank (no usable receiver output), shorter than a minut
 | 2017-02-22 13:33:15 | South Pacific → Eastern Pacific | 161.5–162.5 MHz | survey | `2017-02-22` | yes |
 | 2017-03-02 23:24:35 | South Pacific → Patagonia → South Atlantic | 156–162.5 MHz | survey | `2017-03-02` | yes |
 | 2017-04-06 22:01:52 | Mexico → North America → Labrador Sea | 144–148 MHz | U.S. Ham Radio - 144-148 MHz | `U.S. Ham Radio - 144-148 MHz - 2017-04-06\Spectrum Data` | yes |
+| 2017-04-04 17:40:08 | Eastern Atlantic → Europe → Kazakhstan | 150–155 MHz | Animal Tracking Test - 163-165 MHz | `RF Sweeps\Animal Tracking Test - 163-165 MHz` | yes |
+| 2017-04-04 19:20:43 | Germany → Ukraine → Caspian Sea | 150–155 MHz | Avian Tracking Test - 150-155 MHz | `RF Sweeps\Avian Tracking Test - 150-155 MHz` | yes |
+| 2017-04-06 20:49:05 | France → Balkans → Turkey | 144–146 MHz | Europe Ham Radio - 144-146 MHz | `RF Sweeps\Europe Ham Radio - 144-146 MHz - 2017-04-06` | yes |
+| 2017-04-18 23:20:20 | South Atlantic, past Tristan da Cunha | 161.95–162.05 MHz | Tristan | `RF Sweeps\Tristan` | yes |
+| 2017-04-28 20:51:08 | Caribbean Sea → Colombia → Brazil | 161.95–162.05 MHz | JapanPass_Test | `RF Sweeps\JapanPass_Test` | yes |
+| 2017-04-28 21:54:19 | Sea of Japan → Japan → Kuril Islands | 161.95–162.05 MHz | Japan_Sweep_1 - 2017-04-28-2154 - 162 MHz - 0.1 MH | `RF Sweeps\Japan Sweeps\Japan_Sweep_1 - 2017-04-28-2154 - 162 MHz - 0.1 MH` | yes |
+| 2017-05-02 19:49:35 | Indonesia → Japan → North Pacific | 161.5–162.5 MHz | Japan_Sweep_2 - 2017-05-02-1959 - 162 MHz - 1 MHz | `RF Sweeps\Japan Sweeps\Japan_Sweep_2 - 2017-05-02-1959 - 162 MHz - 1 MHz` | yes |
+| 2017-05-03 18:56:26 | Indonesia → Philippines → North Pacific | 161–163 MHz | Japan_Sweep_3 - 2017-05-03-1856 - 162 MHz - 2 MHz | `RF Sweeps\Japan Sweeps\Japan_Sweep_3 - 2017-05-03-1856 - 162 MHz - 2 MHz` | yes |
+
+The recordings from folders starting `RF Sweeps` were added later (8 of them). That folder also holds test recordings that are not listed here: about a minute or less each, almost no signal, or mostly blank.
