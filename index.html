@@ -2440,7 +2440,7 @@ const VAPI={S,GF,DN,el,esc,CATS,catColor,VTYPES,VM,NM,SHIPS,CATI,START,T,LAT,LON
   selectShip:i=>selectShip(i), flyTo:(...a)=>flyTo(...a), redraw(){ baseDirty=true; requestDraw(); }, projection:()=>projection, path:()=>spath, W:()=>W, H:()=>H,
   openPanel(){ if(isPhone()) setMenu(true); setFence(true); if(isPhone()) el('fence').scrollIntoView({block:'start'}); }};
 function modLoad(box,file,name,body){ return box.mod||(box.mod=jsLoad(file,name).then(f=>f(VAPI)).catch(e=>{ box.mod=null; console.warn(e); el(body).textContent='This part could not be loaded. Close and open it to try again.'; throw e; })); }
-const gfLoad=()=>modLoad(GF,'lib/geofence.js?v=202612282100','GEOFENCE','gfBody'), dnLoad=()=>modLoad(DN,'lib/density.js?v=202612282100','DENSITY','dnBody');
+const gfLoad=()=>modLoad(GF,'lib/geofence.js?v=202612282100','GEOFENCE','gfBody'), dnLoad=()=>modLoad(DN,'lib/density.js?v=202612282200','DENSITY','dnBody');
 function setFence(open){ if(open) rcSolo('fence'); el('fence').classList.toggle('collapsed',!open); el('gfArrow').textContent=open?'▾':'▸'; if(open) gfLoad().then(m=>m.opened()).catch(()=>{}); }
 function setDens(open){ if(open) rcSolo('dens'); el('dens').classList.toggle('collapsed',!open); el('dnArrow').textContent=open?'▾':'▸'; if(open) dnLoad().catch(()=>{}); }
 el('gfHead').onclick=()=>setFence(el('fence').classList.contains('collapsed'));
