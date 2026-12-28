@@ -23,14 +23,15 @@ Maritime Awareness Payload, with the ISS ground track and its AIS radio horizon.
   clicking a finding flies the globe to that place and time (`data/insights.js`, loaded when first opened)
 * *Vessel type* menu: ▸ on each type opens its detailed AIS types and its flag countries (from the MMSI's
   ITU country code), each with checkboxes, so e.g. only Chinese-flagged fishing vessels can be shown
-  (`data/vessel_meta.js`, loaded in the background)
+  (`data/vessel_meta.js`, loaded when first needed)
 * *EEZ boundaries* menu (☰ on phones): one switch for all exclusive economic zones, a switch per country (with
   search, all/none and "only"), and *Highlight ships inside the EEZs shown*, which greys out the ships outside
   them and makes the legend count only the ships inside (`data/eez.js`, loaded when first used)
 * *Watchlist* panel (☰ on phones): pick an EEZ and tick categories (sanctioned: US Treasury OFAC SDN vessel
   entries; IUU fishing: Combined IUU Fishing Vessel List, once downloaded by hand; piracy reports: NGA ASAM;
   dark: the viewer's own AIS-gap rule) to list and ring every matching ship that was in or crossed that zone,
-  with how each match was made (IMO, MMSI, name). The ship data covers only Sept 2016 - June 2017, while GLASS
+  with how each match was made (IMO, MMSI, name). A ship that only shares a name with a listed vessel is never called
+  sanctioned: it is tagged "Same name only" and not counted. The ship data covers only Sept 2016 - June 2017, while GLASS
   was operating; the lists are today's (`data/watchlist.js`, loaded when first opened; scripts/build_watchlists.py)
 * Spectrum survey stories open in a side panel that can be dragged anywhere by its title and resized from its
   corner (double-click the title to put it back; full screen on phones); the 7 Dec 2016 story shows the
@@ -50,19 +51,26 @@ Maritime Awareness Payload, with the ISS ground track and its AIS radio horizon.
   (? on phones)
 * *Survey report* (`report.html`, with a PDF copy): the spectrum survey after-action report, linked from the
   header next to *About the payload* (? on phones) and from the About and Key pages
-* *About David Jarvis* (`profile.html`, from profile_david_jarvis.md by scripts/build_profile_page.py): his work on
+* *About David Jarvis* (`profile.html`, edited directly): his work on
   GLASS, linked from the header after *Key* (? on phones)
+* A first visit downloads about 1.3 MB on a phone and 2.5 MB on a computer. The ship data is cut into 65 stretches of time
+  (`data/s/`), loaded as playback reaches them; snapshots (`data/k/`) make jumps along the timeline quick; whole tracks
+  (`data/t/`) and names (`data/names.bin.gz`) load when a ship is picked, pointed at or searched for. If a file does not load, the
+  viewer says so in a small note, keeps going with the rest and tries again
+* Works from the keyboard: Tab to the timeline, then ←/→ one hour (Shift: one day), Page Up/Down one week, Home/End;
+  Space plays and pauses unless a button has the focus
 * Data files are loaded with a build stamp (`?v=...`), so a browser never mixes a new page with old cached data
 * GLASS Data Log: its checked ship positions are merged into the tracks where the AIVDM files have no fix
   for that ship and second (the info panel names the source and virtual radio); positions with no ship ID
   can be shown as small squares coloured by virtual radio (`data/datalog_unid.js`, loaded only when that
   toggle is switched on), and a virtual-radio (VR 0-7) filter applies to both
 
-The site is fully static (no build step, no server code). Total size is about the sum of `data/` + `lib/`.
+The site is fully static (no build step, no server code). The programs that made the data are in
+[`scripts/`](scripts/README.md), with a list of what can and cannot be made again from this repository. Total size is about the sum of `data/` + `lib/`.
 
 ## Publish on GitHub Pages
 
-1. On github.com create a new **public** repository (e.g. `ais-globe`), without a README.
+1. On github.com create a new **public** repository (e.g. `maritime-awareness`), without a README.
 2. From this folder (the one containing `index.html`):
 
    ```
@@ -70,7 +78,7 @@ The site is fully static (no build step, no server code). Total size is about th
    git add .
    git commit -m "AIS globe viewer"
    git branch -M main
-   git remote add origin https://github.com/<your-user>/ais-globe.git
+   git remote add origin https://github.com/<your-user>/maritime-awareness.git
    git push -u origin main
    ```
 
@@ -78,7 +86,7 @@ The site is fully static (no build step, no server code). Total size is about th
    Drag in the *contents* of this folder, including the `data` and `lib` folders.)
 3. In the repository: **Settings → Pages → Build and deployment → Source: Deploy from a branch**,
    Branch **main**, folder **/ (root)**, Save.
-4. After a minute or two the site is live at `https://<your-user>.github.io/ais-globe/`.
+4. After a minute or two the site is live at `https://<your-user>.github.io/maritime-awareness/`.
 
 ## Try it locally first
 
@@ -90,12 +98,19 @@ python -m http.server 8000
 
 then open <http://localhost:8000/>.
 
+## Licence
+
+The code is under the [MIT licence](LICENSE). The data, images, map tiles and texts are **not**: each has its own terms, listed in
+[DATA-LICENSES.md](DATA-LICENSES.md). In short: the coastline and predicted routes are ODbL (© OpenStreetMap contributors), the EEZ
+boundaries CC BY 4.0 (Flanders Marine Institute), the satellite view non-commercial only (EOX, CC BY-NC-SA 4.0), and no
+licence is given for the GLASS ship and spectrum data.
+
 ## Credits
 
 Earth surface (default): NASA Blue Marble and Black Marble via NASA Global Imagery Browse Services (GIBS), lit for the time being played; optional clouds of the day from NASA GIBS (VIIRS Corrected Reflectance, Suomi NPP); look and shader colours adapted from earth-moon-solar, © 2026 Ethan Rogers, MIT (https://github.com/ethanplusai/earth-moon-solar). world view Natural Earth via world-atlas; closer in, coastlines © OpenStreetMap contributors (ODbL 1.0, https://www.openstreetmap.org/copyright), simplified, with inland waters via OpenFreeMap / OpenMapTiles, and borders, lakes, state/province outlines and cities from Natural Earth 1:10m (public domain); files in `data/geo/`, drawn by `lib/geomap.js`. Nautical charts (when zoomed in, not for navigation): sea marks worldwide © OpenSeaMap (tiles CC BY-SA 2.0, data ODbL); charts of US waters from the NOAA Office of Coast Survey Chart Display Service. Satellite view (loaded only when selected): EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024), CC BY-NC-SA 4.0 (non-commercial use), tiles via EOX::Maps (https://maps.eox.at); backdrop NASA Blue Marble Next Generation (Reto Stöckli, NASA Earth Observatory; public domain). Libraries: d3, topojson-client (ISC, see `lib/LICENSES.txt`).
-ISS elements: Space-Track.org via IAU CPS SatChecker, propagated with SGP4.
+ISS elements: Space-Track.org (USSPACECOM) via IAU CPS SatChecker, propagated with SGP4.
 Predicted stretches (sea routes, on by default; hide with the "Sea routes" toggle): routed on the site's own coastline (© OpenStreetMap contributors), with open-sea parts from searoute-py / Marnet network (Eurostat SeaRoute); estimates, not recorded data.
-Shipping lanes: Benden, P. (2022), Global Shipping Lanes, https://doi.org/10.5281/zenodo.6361763 (CC BY 4.0), from the CIA Map of the World's Oceans (2012). Chokepoints: U.S. EIA. Insights place names: Natural Earth (public domain).
+Shipping lanes: Benden, P. (2022), Global Shipping Lanes, https://doi.org/10.5281/zenodo.6361763 (its author names three different licences, the strictest CC BY-NC 4.0; see DATA-LICENSES.md), from the CIA Map of the World's Oceans (2012). Chokepoints: U.S. EIA. Insights place names: Natural Earth (public domain).
 EEZ boundaries: Flanders Marine Institute (2023), Maritime Boundaries Geodatabase: Exclusive Economic Zones (200NM), version 12, https://www.marineregions.org/, https://doi.org/10.14284/632 (CC BY 4.0); simplified for display; no legal value.
 
 ## Spectrum survey names
