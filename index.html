@@ -524,7 +524,7 @@ const CATS=D.categories, catColor=CATS.map(c=>COLORS[c]||"#ccc"), catOn=CATS.map
 const HIST=Uint32Array.from(M.hist), NH=HIST.length;
 
 // ---------- geofence search (lib/geofence.js) and traffic density layer (lib/density.js): their code is loaded on first use. GF, DN: what the drawing code here needs to know
-const GF={on:false,hit:null,col:[],gray:false,draw:null,mod:null,count(){ let n=0; try{ n=JSON.parse(localStorage.getItem('glass.geofences.v1')||'{"s":[]}').s.length; }catch(e){} document.getElementById('gfSaved').textContent=n?`(${n} saved) `:''; }}, DN={on:false,draw:null,mod:null};
+const GF={on:false,done:-1e9,hit:null,col:[],gray:false,draw:null,mod:null,count(){ let n=0; try{ n=JSON.parse(localStorage.getItem('glass.geofences.v1')||'{"s":[]}').s.length; }catch(e){} document.getElementById('gfSaved').textContent=n?`(${n} saved) `:''; }}, DN={on:false,draw:null,mod:null};
 GF.count();
 // ---------- state
 const S={t:M.tStart+6*3600, playing:false, speed:3600, persist:0, trail:21600, night:false, iss:true, follow:false, spin:false, infoMin:false, hollow:false, started:false, sea:true,
@@ -1043,10 +1043,10 @@ function paths2(n){ return Array.from({length:n},()=>new Path2D()); }
 function drawShips(){
   sctx.clearRect(0,0,W,H); drawnN=0;
   if(S.night && !earthActive()) drawNight();   // the Earth surface has its own light
+  center=[-S.rot[0],-S.rot[1]]; { const a=center[1]*RAD,o=center[0]*RAD; CX=Math.cos(a)*Math.cos(o); CY=Math.cos(a)*Math.sin(o); CZ=Math.sin(a); } fastView();   // also before Play is pressed: visible() needs it to know which side of the globe faces us
   if(GF.draw) GF.draw(sctx);   // the geofence shapes, under the ships
   if(!S.started||!view(S.t)){ updateLegend(new Array(CATS.length).fill(0),0); return; }
   const now=performance.now(), fades=new Map();
-  center=[-S.rot[0],-S.rot[1]]; { const a=center[1]*RAD,o=center[0]*RAD; CX=Math.cos(a)*Math.cos(o); CY=Math.cos(a)*Math.sin(o); CZ=Math.sin(a); } fastView();
   FIXTOL=S.playing?Math.max(300,S.speed*0.35):300;
   const t=S.t, zoomed=S.scale>=4 && S.heading, r=S.scale>=8?2.6:S.scale>=3?2.1:1.6, NC=CATS.length;
   const counts=new Array(NC).fill(0), paths=paths2(NC), fpaths=paths2(NC), hpaths=paths2(NC), fhpaths=paths2(NC), ticks=paths2(NC), trails=CATS.map(()=>paths2(TRB));
@@ -1928,7 +1928,9 @@ stage.addEventListener('pointermove',e=>{ if(GF.on&&!pointers.size&&GF.move(e)) 
     { const w=Math.atan2(a[1]-b[1],a[0]-b[0]); let t=(w-pinch0.a)/RAD; t-=360*Math.round(t/360); pinch0.a=w; pinch0.t+=t; if(drag) drag.moved=true;
       if(pinch0.on) turnTo(S.bear-t); else if(Math.abs(pinch0.t)>12) pinch0.on=true; }   // the map turns with the fingers, after a clear twist
     setScale(pinch0.s*d/pinch0.d); return; }
-  if(drag){ holdSpin(); const dx=e.offsetX-drag.x, dy=e.offsetY-drag.y; if(Math.abs(dx)+Math.abs(dy)>3) drag.moved=true;
+  if(drag){ holdSpin(); const dx=e.offsetX-drag.x, dy=e.offsetY-drag.y;
+    if(GF.on&&!drag.moved){ if(Math.hypot(dx,dy)<(e.pointerType==='mouse'?12:18)) return; drag.x=e.offsetX; drag.y=e.offsetY; drag.moved=true; return; }   // drawing: a click may slip a little and is still a click
+    if(Math.abs(dx)+Math.abs(dy)>3) drag.moved=true;
     if(drag.turn){ const w=Math.atan2(e.offsetY-H/2,e.offsetX-W/2); turnTo(S.bear-(w-drag.a)/RAD); drag.a=w; tip.style.display='none'; return; }   // right button or Shift: turn around the center
     if(S.proj==='globe'){ const k=180/(Math.PI*baseScale()*S.scale); const c=Math.cos(S.bear*RAD), s=Math.sin(S.bear*RAD); S.rot=[drag.rot[0]+(dx*c-dy*s)*k, Math.max(-89,Math.min(89,drag.rot[1]-(dy*c+dx*s)*k))]; }
     else { S.tx=drag.tx+dx; S.ty=drag.ty+dy; }
@@ -1944,7 +1946,7 @@ stage.addEventListener('pointermove',e=>{ if(GF.on&&!pointers.size&&GF.move(e)) 
 function endPtr(e){ if(GF.on&&GF.up(e)) return; pointers.delete(e.pointerId); if(pointers.size<2) pinch0=null;
   if(pointers.size===1){ const [p]=[...pointers.values()]; drag={x:p[0],y:p[1],rot:S.rot.slice(),tx:S.tx,ty:S.ty,moved:true}; return; }   // one finger left: carry on dragging from there, without a jump
   if(drag && drag.turn && !drag.moved){ drag=null; stage.classList.remove('dragging'); return; }
-  if(GF.on&&drag&&!drag.moved&&e.type==='pointerup') GF.tap(e);
+  if(GF.on&&drag&&!drag.moved&&e.type==='pointerup') GF.tap(drag.x,drag.y);
   else if(drag && !drag.moved && e.type==='pointerup'){ const fk=S.trk.big&&S.selected>=0?fixNearest(e.offsetX,e.offsetY):-1;
     if(fk>=0){ tip.innerHTML=fixHTML(fk); tip.style.display='block'; tip.style.left=Math.max(4,Math.min(e.offsetX+14,W-250))+'px'; tip.style.top=Math.max(4,Math.min(e.offsetY+14,H-110))+'px'; }
     else { if(e.pointerType==='touch') tip.style.display='none'; const k=nearest(e.offsetX,e.offsetY); if(k>=0) selectShip(DI[k]); } }
@@ -1976,7 +1978,7 @@ function setScale(s, mx, my){
   baseDirty=true; requestDraw();
 }
 stage.addEventListener('wheel',e=>{ e.preventDefault(); flyAnim++; setScale(S.scale*Math.exp(-e.deltaY*0.0015),e.offsetX,e.offsetY); },{passive:false});
-stage.addEventListener('dblclick',e=>{ if(!GF.on) setScale(S.scale*2.2,e.offsetX,e.offsetY); });
+stage.addEventListener('dblclick',e=>{ if(GF.on) GF.dbl(); else if(performance.now()-GF.done>600) setScale(S.scale*2.2,e.offsetX,e.offsetY); });
 el('zin').onclick=()=>setScale(S.scale*1.6); el('zout').onclick=()=>setScale(S.scale/1.6);
 el('zreset').onclick=()=>{ bearAnim++; S.bear=0; compassShow(); S.scale=1; S.tx=0; S.ty=0; S.rot=[-20,-15]; baseDirty=true; requestDraw(); };
 function centerOn(lon,lat){ if(S.proj==='globe') S.rot=[-lon,-lat]; else { S.rot=[0,0]; S.tx=0; S.ty=0; makeProjection(); const q=projection([lon,lat]); S.tx=W/2-q[0]; S.ty=H/2-q[1]; } baseDirty=true; }
@@ -2438,7 +2440,7 @@ const VAPI={S,GF,DN,el,esc,CATS,catColor,VTYPES,VM,NM,SHIPS,CATI,START,T,LAT,LON
   selectShip:i=>selectShip(i), flyTo:(...a)=>flyTo(...a), redraw(){ baseDirty=true; requestDraw(); }, projection:()=>projection, path:()=>spath, W:()=>W, H:()=>H,
   openPanel(){ if(isPhone()) setMenu(true); setFence(true); if(isPhone()) el('fence').scrollIntoView({block:'start'}); }};
 function modLoad(box,file,name,body){ return box.mod||(box.mod=jsLoad(file,name).then(f=>f(VAPI)).catch(e=>{ box.mod=null; console.warn(e); el(body).textContent='This part could not be loaded. Close and open it to try again.'; throw e; })); }
-const gfLoad=()=>modLoad(GF,'lib/geofence.js?v=202612281500','GEOFENCE','gfBody'), dnLoad=()=>modLoad(DN,'lib/density.js?v=202612281500','DENSITY','dnBody');
+const gfLoad=()=>modLoad(GF,'lib/geofence.js?v=202612282100','GEOFENCE','gfBody'), dnLoad=()=>modLoad(DN,'lib/density.js?v=202612282100','DENSITY','dnBody');
 function setFence(open){ if(open) rcSolo('fence'); el('fence').classList.toggle('collapsed',!open); el('gfArrow').textContent=open?'▾':'▸'; if(open) gfLoad().then(m=>m.opened()).catch(()=>{}); }
 function setDens(open){ if(open) rcSolo('dens'); el('dens').classList.toggle('collapsed',!open); el('dnArrow').textContent=open?'▾':'▸'; if(open) dnLoad().catch(()=>{}); }
 el('gfHead').onclick=()=>setFence(el('fence').classList.contains('collapsed'));

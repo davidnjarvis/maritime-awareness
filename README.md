@@ -29,7 +29,7 @@ Maritime Awareness Payload, with the ISS ground track and its AIS radio horizon.
   browser, and a link carries one or all of them with their filters (`lib/geofence.js`, `data/g/`, loaded on first use, and
   only the squares a shape touches)
 * *Traffic density* panel (☰ on phones): a heat map per ship type over the whole data set, with fishing split into active,
-  sitting still and on the way (`lib/density.js`, `data/d/`, one small file per type, loaded when checked)
+  not making way and making way (`lib/density.js`, `data/d/`, one small file per type, loaded when checked)
 * *EEZ boundaries* menu (☰ on phones): one switch for all exclusive economic zones, a switch per country (with
   search, all/none and "only"), and *Highlight ships inside the EEZs shown*, which grays out the ships outside
   them and makes the legend count only the ships inside (`data/eez.js`, loaded when first used)

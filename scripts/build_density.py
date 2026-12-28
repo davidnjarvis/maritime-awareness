@@ -7,8 +7,8 @@ would favor ships that stay in view of the ISS for longer. Per type three grids:
 s = still (under 1 knot). Fishing vessels have four more, by what the ship seems to be doing at each position:
   fa  active fishing: 1.5 to 4.5 knots and turning, i.e. compared with its position before or after (if within 24 h) the course
       differs by 30 degrees or more, or it got less than 70 % as far as that speed would have taken it in a straight line
-  fs  sitting still: under 1 knot (at anchor, waiting, drifting, in port)
-  ft  on the way: over 4.5 knots, or slow but holding a straight course
+  fs  not making way: under 1 knot (at anchor, waiting, drifting, in port)
+  ft  making way: over 4.5 knots, or slow but holding a straight course
   fu  cannot tell: slow with no other position within 24 h, 1 to 1.5 knots, or no speed sent
 A ship-day may be in more than one of these. This is a rule of thumb on speed and course, not a record of fishing.
 File (format: see viewer_data.py): <grid>_i cell numbers as differences, _v ship-days; cell = row * (360/STEP) + column,
@@ -27,7 +27,7 @@ def km(la1, lo1, la2, lo2):
     return 12742 * np.arcsin(np.sqrt(np.clip(h, 0, 1)))
 
 
-def fishing(D, ship):   # per position: 0 cannot tell, 1 active, 2 still, 3 on the way
+def fishing(D, ship):   # per position: 0 cannot tell, 1 active, 2 not making way, 3 making way
     v, c, n = D.sog / 10, D.cog / 10, len(D.t); slow = (v >= 1.5) & (v <= 4.5); turn, straight = np.zeros(n, bool), np.zeros(n, bool)
     i = np.flatnonzero((ship[1:] == ship[:-1]) & (np.diff(D.t) <= 86400) & (np.diff(D.t) > 0)); k = i + 1
     hours = (D.t[k] - D.t[i]) / 3600; far = km(D.lat[i], D.lon[i], D.lat[k], D.lon[k]) / 1.852
