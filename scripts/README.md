@@ -13,6 +13,8 @@ the programs for some of them are lost. Everything after the ship tracks can be.
 |---|---|---|
 | `viewer_data.py` | reads the site's ship data as arrays; `--ais-data <OUT>` writes the input of `build_insights.py` | read back identical |
 | `build_time_slices.py` | `data/s`, `k`, `t`, `tracks`, `names`, `manifest.json`, from the older layout (commit `c42d54a`) or from the present files | identical |
+| `build_fix_tiles.py` | `data/g`, the positions by place for the geofence search | made new; results in the viewer checked against a separate calculation for 7 shapes, all identical |
+| `build_density.py` | `data/d`, the traffic density grids | made new |
 | `build_iss_track.py` | the ISS track in `data/s`, from NASA's own records; `build_surveys.py --positions` then puts it into `data/surveys` | made new. Within 3 km of NASA's trajectory data near their page dates, bar one the page itself had wrong; no jumps |
 | `build_shipping_lanes.py` * | `data/shipping_lanes.js` | identical to the published file |
 | `build_eez.py` * | `data/eez.js` | 281 of 285 outlines identical, four differ by up to 0.07 % of their area; all else identical |

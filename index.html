@@ -130,7 +130,7 @@
   #results .r .m{color:var(--muted);font-size:11.5px}
   #results .note{color:var(--muted);font-size:11.5px;padding:3px 5px}
   #results mark{background:none;color:var(--accent);font-weight:700}
-  #legend h3{margin:0 0 6px;font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.6px}
+  #rightcol h3,#menuBody h3{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.6px} #legend h3{margin:0 0 6px}
   #legend .item{display:flex;align-items:center;gap:7px;padding:1px 0;cursor:pointer;user-select:none}
   #legend .item.off{opacity:.35}
   #legend .sw{width:10px;height:10px;border-radius:50%}
@@ -252,6 +252,10 @@
   #wlList{display:flex;flex-direction:column;gap:1px;max-height:30vh;min-height:0;overflow-y:auto;border:1px solid var(--line);border-radius:5px;padding:2px} #wlList:empty{display:none}
   #wlList .wr{padding:3px 5px;border-radius:4px;cursor:pointer;line-height:1.3} #wlList .wr:hover,#wlList .wr.on{background:#1c2a45}
   #wlList .wr b{font-weight:600} #wlList .tg{display:inline-block;font-size:10px;border-radius:3px;padding:0 4px;margin-right:3px;border:1px solid}
+  #fence,#dens{background:rgba(18,27,46,.88);border:1px solid var(--line);border-radius:8px;padding:8px 10px;backdrop-filter:blur(3px);flex:0 1 auto;min-height:0;display:flex;flex-direction:column}
+  #fence.collapsed,#dens.collapsed{flex:none} #fence h3,#dens h3{cursor:pointer;user-select:none;margin:0;flex:none} #fence.collapsed #gfBody,#dens.collapsed #dnBody{display:none}
+  #gfBody,#dnBody{margin-top:6px;font-size:12px;display:flex;flex-direction:column;gap:6px;overflow-y:auto;min-height:0} #gfBody>*,#dnBody>*{flex:none}
+  html.phone #menuBody #fence,html.phone #menuBody #dens{background:#0f1729;backdrop-filter:none;font-size:13px} html.phone #gfBody,html.phone #dnBody{font-size:13px;overflow:visible}
   #rightcol #watch:not(.collapsed){flex:1 1 auto} #rightcol #wlBody{min-height:0;flex:1 1 auto} #rightcol #wlList{max-height:none;min-height:80px;flex:1 1 auto}
   #mapd{background:rgba(18,27,46,.88);border:1px solid var(--line);border-radius:8px;padding:8px 10px;backdrop-filter:blur(3px);flex:0 1 auto;min-height:0;display:flex;flex-direction:column}
   #mapd.collapsed{flex:none} #mapd h3{cursor:pointer;user-select:none;margin:0;flex:none} #mapd.collapsed #mdBody{display:none}
@@ -350,6 +354,8 @@ document.documentElement.classList.toggle('phone',PHONE_MQ.matches);
     </div>
     <div id="rightcol">
       <div id="legend"><h3 id="legendHead" class="kb" role="button" tabindex="0" aria-expanded="false">Vessel type <span id="legendArrow">▾</span></h3><div id="legendAll"><a id="catAll" class="kb" role="button" tabindex="0">show all</a><a id="catNone" class="kb" role="button" tabindex="0">hide all</a></div><div id="legendItems"></div><div id="stats"></div><div class="cr">Ships: received by the GLASS payload, 2016–17. Flag countries: ITU.</div></div>
+      <div id="fence" class="collapsed"><h3 id="gfHead" class="kb" role="button" tabindex="0" aria-expanded="false">Geofence search <span id="gfSaved"></span><span id="gfArrow">▸</span></h3><div id="gfBody">Loading…</div></div>
+      <div id="dens" class="collapsed"><h3 id="dnHead" class="kb" role="button" tabindex="0" aria-expanded="false">Traffic density <span id="dnArrow">▸</span></h3><div id="dnBody">Loading…</div></div>
       <div id="dlog" class="collapsed"><h3 id="dlHead" class="kb" role="button" tabindex="0" aria-expanded="false">GLASS Data Log <span id="dlArrow">▸</span></h3><div id="dlBody">
         <div id="dlNote"></div>
         <label title="Positions in the GLASS Data Log that carry no ship ID, drawn as small squares that fade over the chosen window"><input type="checkbox" id="unid"> Unidentified positions</label>
@@ -376,7 +382,7 @@ document.documentElement.classList.toggle('phone',PHONE_MQ.matches);
       </div></div>
       <div id="eez" class="collapsed"><h3 id="ezHead" class="kb" role="button" tabindex="0" aria-expanded="false">EEZ boundaries <span id="ezArrow">▸</span></h3><div id="ezBody">
         <label title="Exclusive economic zones: the sea out to 200 nautical miles from a country's coast, where it has rights over fishing, oil, gas and other resources"><input type="checkbox" id="ezOn"> Show EEZs <span id="ezState" style="color:var(--muted)"></span></label>
-        <label title="Ships outside the EEZs that are switched on below are greyed out, and the ship counts in the legend count only the ships inside them"><input type="checkbox" id="ezHl"> Highlight ships inside the EEZs shown</label><div id="ezCount"></div>
+        <label title="Ships outside the EEZs that are switched on below are grayed out, and the ship counts in the legend count only the ships inside them"><input type="checkbox" id="ezHl"> Highlight ships inside the EEZs shown</label><div id="ezCount"></div>
         <input id="ezFind" type="search" placeholder="Find a country…" aria-label="Find a country's EEZ">
         <div id="ezTools"><span id="ezSel"></span><a id="ezAllOn" class="kb" role="button" tabindex="0">all</a><a id="ezAllOff" class="kb" role="button" tabindex="0">none</a></div>
         <div id="ezList"></div>
@@ -390,8 +396,8 @@ document.documentElement.classList.toggle('phone',PHONE_MQ.matches);
           <label title="Combined IUU Fishing Vessel List: illegal, unreported and unregulated fishing"><input type="checkbox" data-c="u" checked><span class="wsw" style="border-color:#ffb020"></span>IUU fishing <span class="m" data-n="u"></span></label>
           <label title="Piracy and armed-robbery reports (NGA ASAM): ships named in a report or near one"><input type="checkbox" data-c="p" checked><span class="wsw" style="border-color:#c77dff"></span>Piracy <span class="m" data-n="p"></span></label>
           <label title="This viewer's own dark-ship rule: days with no AIS fix while GLASS heard other ships along the way"><input type="checkbox" data-c="d"><span class="wsw" style="border-color:#7a8cff;border-style:dashed"></span>Went dark <span class="m" data-n="d"></span></label>
-          <label title="Also list ships that only share a name with a listed vessel (often a different ship); they are ringed grey and never counted as sanctioned"><input type="checkbox" id="wlWeak"> name-only too</label>
-          <label title="Grey out every ship that is not in the list below"><input type="checkbox" id="wlGrey"> grey out others</label>
+          <label title="Also list ships that only share a name with a listed vessel (often a different ship); they are ringed gray and never counted as sanctioned"><input type="checkbox" id="wlWeak"> name-only too</label>
+          <label title="Gray out every ship that is not in the list below"><input type="checkbox" id="wlGrey"> gray out others</label>
         </div>
         <div id="wlState"></div>
         <div id="wlList"></div>
@@ -463,7 +469,7 @@ document.documentElement.classList.toggle('phone',PHONE_MQ.matches);
       <label title="Filled dot = at a received position report; hollow ring = position interpolated between two reports"><input type="checkbox" id="hollow"> Interpolated = hollow</label>
       <label title="Shade the half of the Earth in darkness at the current time, with bands for twilight (sun 0–18° below the horizon) and the day-night line (terminator)"><input type="checkbox" id="night"> Day–night</label>
       <label title="The International Space Station. Position: NASA Johnson Space Center, doi:10.48322/0ba1-1764"><input type="checkbox" id="iss" checked> ISS</label>
-      <label title="Keep the globe centred under the ISS"><input type="checkbox" id="follow"> Follow ISS</label>
+      <label title="Keep the globe centered under the ISS"><input type="checkbox" id="follow"> Follow ISS</label>
       <label title="While playing, the globe turns slowly on its axis. It holds while you drag or zoom and carries on a moment after you let go. Globe view only."><input type="checkbox" id="spin"> Auto-rotate</label>
       <span class="sub"><span style="display:inline-block;width:10px;height:10px;background:#2f5f93;vertical-align:-1px"></span> raw signal (CRC-verified) &nbsp;<span style="display:inline-block;width:10px;height:10px;background:#9a7a3a;vertical-align:-1px"></span> original Processed only &nbsp;<span style="display:inline-block;width:10px;height:10px;background:rgba(231,182,90,.3);vertical-align:-1px"></span> no data &nbsp;<span style="display:inline-block;width:10px;height:3px;background:#b98cff;vertical-align:2px"></span> GLASS Data Log</span>
       <span id="lic"><a href="https://github.com/davidnjarvis/maritime-awareness/blob/main/LICENSE" target="_blank" rel="noopener">Code: MIT</a> · <a href="https://github.com/davidnjarvis/maritime-awareness/blob/main/DATA-LICENSES.md" target="_blank" rel="noopener">Data and images: own terms</a> · <a href="credits.html" target="_blank" rel="noopener">Credits</a> · © 2026 <a href="https://www.linkedin.com/in/davidnjarvis/" target="_blank" rel="noopener">David Jarvis</a></span>
@@ -474,8 +480,8 @@ document.documentElement.classList.toggle('phone',PHONE_MQ.matches);
 <script src="lib/d3.min.js"></script>
 <script src="lib/topojson-client.min.js"></script>
 <script src="lib/world.js?v=202612281200"></script>
-<script src="lib/geomap.js?v=202612281200"></script>
-<script src="data/surveys/index.js?v=202612270143"></script>
+<script src="lib/geomap.js?v=202612281500"></script>
+<script src="data/surveys/index.js?v=202612281500"></script>
 <script>
 (async function(){
 "use strict";
@@ -517,6 +523,9 @@ const CATS=D.categories, catColor=CATS.map(c=>COLORS[c]||"#ccc"), catOn=CATS.map
 // hourly fix density for the timeline + gap skipping
 const HIST=Uint32Array.from(M.hist), NH=HIST.length;
 
+// ---------- geofence search (lib/geofence.js) and traffic density layer (lib/density.js): their code is loaded on first use. GF, DN: what the drawing code here needs to know
+const GF={on:false,hit:null,col:[],gray:false,draw:null,mod:null,count(){ let n=0; try{ n=JSON.parse(localStorage.getItem('glass.geofences.v1')||'{"s":[]}').s.length; }catch(e){} document.getElementById('gfSaved').textContent=n?`(${n} saved) `:''; }}, DN={on:false,draw:null,mod:null};
+GF.count();
 // ---------- state
 const S={t:M.tStart+6*3600, playing:false, speed:3600, persist:0, trail:21600, night:false, iss:true, follow:false, spin:false, infoMin:false, hollow:false, started:false, sea:true,
   surface:'earth', sunlit:true, clouds:false, charts:true, states:false, cities:false, proj:'globe', rot:[-20,-15], bear:0, scale:1, tx:0, ty:0, selected:-1, skip:true, heading:true};
@@ -582,7 +591,7 @@ vec2 eq(float lon, float lat){                       // place in an equirectangu
   ${der?'float uu=fwidth(u1)<=fwidth(u2)+1e-6?u1:u2;':'float uu=u1;'}
   return vec2(uu,0.5-lat/PI);
 }
-// Colours of the Earth surface. The night side, city-light tint, twilight and rim glow follow src/scene.js of
+// Colors of the Earth surface. The night side, city-light tint, twilight and rim glow follow src/scene.js of
 // earth-moon-solar, (c) 2026 Ethan Rogers, MIT License (https://github.com/ethanplusai/earth-moon-solar; lib/LICENSES.txt).
 vec3 air(float light){ float lit=smoothstep(-.4,.8,light); return mix(mix(vec3(.055,.18,.4),vec3(.15,.51,1.),lit),vec3(.9,.33,.12),exp(-pow(light*4.,2.))*.22*sunOn)*(.40+lit*.60); }
 vec3 earth(vec3 col, float lon, float lat, vec3 N, vec2 uv){
@@ -623,7 +632,7 @@ void main(){
     if(MX<clip.x||MX>=clip.z||MY<clip.y||MY>=clip.w) discard;
     col=texture2D(tex,vec2((MX-tb.x)/tb.z,(MY-tb.y)/tb.z)).rgb;
   }
-  if(style>1.5){                                     // clouds: what is bright and colourless in the day's picture, but not where the ground itself is white
+  if(style>1.5){                                     // clouds: what is bright and colorless in the day's picture, but not where the ground itself is white
     float mn=min(col.r,min(col.g,col.b)), mx=max(col.r,max(col.g,col.b)); vec3 g=texture2D(nite,uv).rgb;
     float d=dot(vec3(cos(lat)*cos(lon),cos(lat)*sin(lon),sin(lat)),sun), L=mix(1.,smoothstep(-.12,.3,d),sunOn);
     float a=smoothstep(.30,.88,mn)*(1.-smoothstep(.12,.30,mx-mn))*(1.-.85*smoothstep(.55,.85,min(g.r,min(g.g,g.b))))*mix(.45,.74,L);
@@ -690,9 +699,9 @@ function satFetch(lay,z,x,y){
   const im=new Image(); im.crossOrigin='anonymous'; im.decoding='async'; im.onload=()=>end(im); im.onerror=()=>end(null); im.src=(lay==='b'?NASA_URL:TILE_URL)(z,x,y);
 }
 function satPump(){ const later=[]; for(const w of SAT.want){ if(SAT.busy[w[0]==='s'?'eox':'nasa']<TILE_PAR) satFetch(...w); else later.push(w); } SAT.want=later; }
-// ---------- the clouds of the day being played (Map details, off by default): NASA's daily true-colour picture of the whole Earth
+// ---------- the clouds of the day being played (Map details, off by default): NASA's daily true-color picture of the whole Earth
 // (VIIRS on Suomi NPP, taken about 13:30 local time everywhere), from which the shader keeps only what is bright and
-// colourless. Only the tiles in view, of one day at a time; kept in the browser's cache, because NASA's server asks browsers not to.
+// colorless. Only the tiles in view, of one day at a time; kept in the browser's cache, because NASA's server asks browsers not to.
 const CLOUD_URL=(day,z,x,y)=>`https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_SNPP_CorrectedReflectance_TrueColor/default/${day}/GoogleMapsCompatible_Level9/${z}/${y}/${x}.jpg`, CLOUD_KEEP=COARSE?400:1000;
 const CL={req:'',shown:'',done:false,puts:0};
 async function cloudPicture(day,z,x,y){
@@ -785,7 +794,7 @@ function renderSat(){
 }
 // ---------- detailed coastlines, borders, outlines, cities and nautical charts (lib/geomap.js)
 const GEO=makeGeo({S,getBuf,getJSON,coarse:COARSE,projection:()=>projection,size:()=>[W,H,DPR],cover:satCover,
-  centre:()=>projection.invert([W/2,H/2])||[0,0], redraw:()=>{ baseDirty=true; requestDraw(); },
+  center:()=>projection.invert([W/2,H/2])||[0,0], redraw:()=>{ baseDirty=true; requestDraw(); },
   status:t=>{ el('mdState').textContent=t; }, credits:()=>{ const p=GEO.parts(); stage.classList.toggle('charts',p.charts); el('atNoaa').hidden=!p.noaa; }});
 // a quiet starfield behind the Earth surface (decorative: random points, not a star chart)
 const SKY=(()=>{ const c=document.createElement('canvas'), n=700; c.width=c.height=n; const x=c.getContext('2d'); let s=7; const r=()=>(s=(s*16807)%2147483647)/2147483647;
@@ -799,7 +808,7 @@ function drawBase(){
   bctx.clearRect(0,0,W,H);
   { const on=satActive()||cloudsOn(), over=!satActive(), next=over?ships:base; satc.style.display=on?'block':'none'; if(satc.nextElementSibling!==next) stage.insertBefore(satc,next); stage.classList.toggle('clouds',!!cloudsOn()); }   /* clouds alone lie over the plain map */ const ea=!!earthActive(); stage.classList.toggle('sat',!!satActive()); stage.classList.toggle('earth',ea); stage.classList.toggle('sky',ea&&S.proj==='globe');
   if(satActive()){
-    renderSat();
+    renderSat(); if(DN.draw) DN.draw(bctx);
     bctx.beginPath(); path(grat); bctx.strokeStyle=ea?'rgba(255,255,255,.06)':'rgba(255,255,255,.10)'; bctx.lineWidth=.6; bctx.stroke();
     if(ea) GEO.drawCoast(bctx);
     if(!GEO.drawLines(bctx,true)){ bctx.beginPath(); lpath(borders); bctx.strokeStyle='rgba(255,255,255,.22)'; bctx.lineWidth=.5; bctx.stroke(); }
@@ -814,6 +823,7 @@ function drawBase(){
   if(!GEO.drawMap(bctx)){   // world view: Natural Earth 1:50m shapes; closer in, lib/geomap.js draws finer coastlines
   bctx.beginPath(); lpath(land); bctx.fillStyle='#24344f'; bctx.fill(); bctx.strokeStyle='#3b5276'; bctx.lineWidth=.6; bctx.stroke();
   if(GEO.world()){ bctx.beginPath(); lpath(GEO.world()); bctx.fillStyle='#0f2240'; bctx.fill(); } }
+  if(DN.draw) DN.draw(bctx);
   if(!GEO.drawLines(bctx,false)){ bctx.beginPath(); lpath(borders); bctx.strokeStyle='rgba(140,165,205,.25)'; bctx.lineWidth=.5; bctx.stroke(); }
   GEO.drawCharts(bctx);
   bctx.beginPath(); path(sphere); bctx.strokeStyle='#36507a'; bctx.lineWidth=1; bctx.stroke();
@@ -905,9 +915,9 @@ function slerp(la1,lo1,la2,lo2,f){
 }
 // ---------- predicted sea routes ("Sea routes" toggle, on by default; they come with the ship data)
 // Where the straight line between two fixes crosses land, a water-only route was precomputed offline on the same
-// coastline the viewer draws (data/geo, harbours, rivers and canals included): no routed or straight stretch touches
+// coastline the viewer draws (data/geo, harbors, rivers and canals included): no routed or straight stretch touches
 // more than 50 m of land in a row. With the toggle on, ships glide along that route at constant speed. These stretches are predictions, never recorded data, and are drawn as a dotted
-// magenta line (labelled "predicted" on the selected ship's track). A predicted stretch is never drawn across land:
+// magenta line (labeled "predicted" on the selected ship's track). A predicted stretch is never drawn across land:
 // hops whose straight line crosses land and that have no acceptable route (fixes more than 3 days apart, no way by
 // water, or too long to sail in the time) are marked as "gap" hops (HK 2), and like the routed hops
 // while the toggle is off, they get no line and no glide: only their two fixes are drawn.
@@ -974,7 +984,7 @@ function denseList(pts){ const out=[], st=lineStep(); pts.forEach((p,k)=>{ if(k)
 // ---------- fast positions for the frame loop. With tens of thousands of ships on screen, d3's projection and the great-circle
 // formula for every ship on every frame took longer than the frame. So each ship's current hop is kept (its two ends as unit
 // vectors, and what kind of hop it is) until the ship reaches the next fix, and the projection is a few multiplications.
-let FV={}, PX=0, PY=0, PL=0, QX=0, QY=0, QZ=0, QA=0, QO=0;   // view; last projected point (PL: longitude from the map's centre); last position as vector (globe) or lat/lon (flat map)
+let FV={}, PX=0, PY=0, PL=0, QX=0, QY=0, QZ=0, QA=0, QO=0;   // view; last projected point (PL: longitude from the map's center); last position as vector (globe) or lat/lon (flat map)
 function fastView(){ const r=projection.rotate(), t=projection.translate(), k=projection.scale(), a=r[0]*RAD, b=r[1]*RAD, g=(r[2]||0)*RAD, ca=Math.cos(a), sa=Math.sin(a), cb=Math.cos(b), sb=Math.sin(b), cg=Math.cos(g), sg=Math.sin(g);
   const xx=sa, xy=ca, yx=ca*sb, yy=-sa*sb, yz=cb, an=(projection.angle?projection.angle():0)*RAD;
   FV={globe:S.proj==='globe',k,cx:t[0],cy:t[1],r0:r[0],f:k*RAD, xx:xx*cg-yx*sg,xy:xy*cg-yy*sg,xz:-yz*sg, yx:xx*sg+yx*cg,yy:xy*sg+yy*cg,yz:yz*cg, zx:ca*cb,zy:-sa*cb,zz:-sb, ac:Math.cos(an),as:Math.sin(an), exact:S.scale>12}; const key=[FV.globe,k,t[0],t[1],r[0],r[1],r[2],an,W,H].join(); if(key!==viewKey){ viewKey=key; viewN++; } }
@@ -1033,6 +1043,7 @@ function paths2(n){ return Array.from({length:n},()=>new Path2D()); }
 function drawShips(){
   sctx.clearRect(0,0,W,H); drawnN=0;
   if(S.night && !earthActive()) drawNight();   // the Earth surface has its own light
+  if(GF.draw) GF.draw(sctx);   // the geofence shapes, under the ships
   if(!S.started||!view(S.t)){ updateLegend(new Array(CATS.length).fill(0),0); return; }
   const now=performance.now(), fades=new Map();
   center=[-S.rot[0],-S.rot[1]]; { const a=center[1]*RAD,o=center[0]*RAD; CX=Math.cos(a)*Math.cos(o); CY=Math.cos(a)*Math.sin(o); CZ=Math.sin(a); } fastView();
@@ -1041,9 +1052,9 @@ function drawShips(){
   const counts=new Array(NC).fill(0), paths=paths2(NC), fpaths=paths2(NC), hpaths=paths2(NC), fhpaths=paths2(NC), ticks=paths2(NC), trails=CATS.map(()=>paths2(TRB));
   let total=0; const predTrail=new Path2D(), predRing=new Path2D(), step=lineStep(), stepR=step*RAD, pred=penOf(predTrail), pen=penOf(null); trailSkipped=0;
   const ezh=typeof EZ!=='undefined'&&EZ.on&&EZ.hl&&!!EZ.d; const outside=new Path2D(); let nOut=0;
-  const wlh=typeof WL!=='undefined'&&WL.hit, wlg=wlh&&WL.grey, wlRing=WL_COL.map(()=>new Path2D());
+  const wlh=typeof WL!=='undefined'&&WL.hit, wlg=wlh&&WL.gray, wlRing=WL_COL.map(()=>new Path2D()), gfh=GF.hit, gfRing=gfh?GF.col.map(()=>new Path2D()):null, gfg=gfh&&GF.gray;
   const tw=t-S.trail, bw=S.trail/TRB, XR=W+20, YB=H+20, vrAll=vrOn.every(v=>v), kR=FV.k; let tr=null; const glDots=!!DOTS.gl; for(const q of DOTB) q.n=0;
-  const back=(j,kind,V,o,t1)=>{   // hop j (fix j -> j+1), drawn backwards from time t1 to max(T[j], tw); a routed hop goes to the predicted path
+  const back=(j,kind,V,o,t1)=>{   // hop j (fix j -> j+1), drawn backward from time t1 to max(T[j], tw); a routed hop goes to the predicted path
     const g=T[j+1]-T[j], t0=Math.max(tw,T[j]);
     if(kind===4){ const rg=routeGeom(routeIdx(j),j), a=g>0?routeAt(rg,(t1-T[j])/g):[LAT[j],LON[j],0], e=T[j]>=tw||g<=0?null:routeAt(rg,(tw-T[j])/g), put=(la,lo)=>penTo(pred,la,lo); penJump(pred,a[0],a[1]); let prev=a;
       for(let w=a[2];w>(e?e[2]:-1);w--){ denseTo(prev,rg.pts[w],step,put); prev=rg.pts[w]; } if(e) denseTo(prev,e,step,put); return; }
@@ -1071,8 +1082,9 @@ function drawShips(){
     else { const on=projV()&&PX>=-20&&PY>=-20&&PX<=XR&&PY<=YB; if(kind===3){ STILL[i]=viewN; SX[i]=on?PX:NaN; SY[i]=PY; } if(!on) continue; }
     const x=PX, y=PY;
     if(wlh && WL.hit[i]){ const rp=wlRing[WL.hit[i]-1], rr2=r+3.4; rp.moveTo(x+rr2,y); rp.arc(x,y,rr2,0,6.2832); }
+    if(gfh && gfh[i]){ const rp=gfRing[gfh[i]-1], rr2=r+(wlh&&WL.hit[i]?5.6:3.4); rp.moveTo(x+rr2,y); rp.arc(x,y,rr2,0,6.2832); }
     DX[drawnN]=x; DY[drawnN]=y; DI[drawnN++]=i;
-    if((ezh && !ezShipIn(i,FV.globe?Math.asin(Math.max(-1,Math.min(1,QZ/Math.hypot(QX,QY,QZ))))/RAD:QA,FV.globe?Math.atan2(QY,QX)/RAD:QO)) || (wlg && !WL.hit[i])){ outside.moveTo(x+r,y); outside.arc(x,y,r,0,6.2832); nOut++; continue; }
+    if((ezh && !ezShipIn(i,FV.globe?Math.asin(Math.max(-1,Math.min(1,QZ/Math.hypot(QX,QY,QZ))))/RAD:QA,FV.globe?Math.atan2(QY,QX)/RAD:QO)) || (wlg && !WL.hit[i]) || (gfg && !gfh[i])){ outside.moveTo(x+r,y); outside.arc(x,y,r,0,6.2832); nOut++; continue; }
     counts[c]++; total++;
     const ho=S.hollow && interp, rr=ho?r+0.5:r, fa=(now-APPEAR[i])/FADE; let tk=ticks[c], pp; tr=trails[c];
     if(fa<1){ const b=Math.max(0,Math.floor(fa*FB)), key=c*FB+b; let q=fades.get(key); if(!q) fades.set(key,q={c,b,p:paths2(4),tk:new Path2D(),tr:paths2(TRB)}); pp=q.p[(ho?1:0)+(faded?2:0)]; tk=q.tk; tr=q.tr; }   // fading ships get their own paths
@@ -1092,6 +1104,7 @@ function drawShips(){
     sctx.globalAlpha=.6; sctx.strokeStyle=PRED; sctx.lineWidth=1.1; sctx.setLineDash([1.5,3]); sctx.stroke(predTrail); sctx.setLineDash([]); sctx.globalAlpha=1; }
   sctx.strokeStyle=PRED; sctx.lineWidth=1.2; sctx.stroke(predRing);
   if(wlh){ sctx.lineWidth=1.8; WL_COL.forEach((c,k)=>{ sctx.strokeStyle=c; sctx.setLineDash(k===3?[2.5,2]:[]); sctx.stroke(wlRing[k]); }); sctx.setLineDash([]); }
+  if(gfh){ sctx.lineWidth=1.6; GF.col.forEach((c,k)=>{ sctx.strokeStyle=c; sctx.stroke(gfRing[k]); }); }
   sctx.lineWidth=r>=2?1.3:1.1;
   if(glDots) dotsDraw(sctx.lineWidth);
   sctx.globalAlpha=.42; CATS.forEach((_,c)=>{ sctx.fillStyle=catColor[c]; sctx.fill(fpaths[c]); sctx.strokeStyle=catColor[c]; sctx.stroke(fhpaths[c]); }); sctx.globalAlpha=1;
@@ -1227,11 +1240,11 @@ function issScreen(lat,lon,alt){
 // ---------- 3-D model of the station, drawn on the ISS canvas (no library, no model file).
 // Built from published dimensions (NASA / Wikipedia, 2026) in its present configuration: integrated truss 108 m; 8 legacy
 // solar-array wings (34.4 × 11.6 m) on P4, P6, S4, S6, each with an iROSA roll-out array (about 18 × 6 m, canted 10°) laid
-// over it; the main radiators on S1/P1; 16 pressurised modules (US: Destiny, Harmony, Unity, Tranquility, Quest, Leonardo,
+// over it; the main radiators on S1/P1; 16 pressurized modules (US: Destiny, Harmony, Unity, Tranquility, Quest, Leonardo,
 // Cupola, BEAM; Europe: Columbus; Japan: Kibo; Russia: Zarya, Zvezda, Poisk, Rassvet, Nauka, Prichal) and visiting craft.
 // It flies in its usual attitude (+X along the velocity, Z to nadir, truss across the track), so it turns as it orbits;
 // the arrays track the Sun on their rotary joints and the radiators turn edge-on to it; in Earth's shadow it goes dark.
-// Body frame: X forward, Y starboard, Z nadir; metres; origin at the centre of the Destiny lab.
+// Body frame: X forward, Y starboard, Z nadir; meters; origin at the center of the Destiny lab.
 // Two levels of detail: computers get round modules (16 sides), the small modules and craft, the exposed facility, the
 // array cell bands and the array radiators; phones get 8-sided modules and the large parts only.
 const ISS3D_FULL=!COARSE && !(window.matchMedia && matchMedia('(max-width:700px)').matches);
@@ -1253,7 +1266,7 @@ const ISS3D=(()=>{
   cyl('x',[12.5,0,0],2.2,2.0,'#c9ced6');      // PMA-2
   cyl('x',[16.4,0,0],5.6,3.7,V);              // Crew Dragon (docked forward)
   cyl('y',[7.85,5.7,0],6.9,4.5,W);            // Columbus (starboard of Harmony)
-  cyl('y',[7.85,-7.8,0],11.2,4.4,W);          // Kibo pressurised module (port of Harmony)
+  cyl('y',[7.85,-7.8,0],11.2,4.4,W);          // Kibo pressurized module (port of Harmony)
   cyl('z',[7.85,-7.8,-4.3],4.2,4.4,W);        // Kibo logistics module (zenith of Kibo)
   box([7.85,-16.2,0],[5.0,5.6,3.8],'#c3c8cf',true);   // Kibo exposed facility
   cyl('x',[-7,0,0],5.5,4.6,W);                // Unity
@@ -1274,7 +1287,7 @@ const ISS3D=(()=>{
   cyl('z',[-25.8,0,16.6],2.8,3.3,R);          // Prichal (on Nauka)
   cyl('z',[-25.8,0,-4.1],4.0,2.55,R);         // Poisk (zenith of Zvezda's node)
   cyl('z',[-25.8,0,-9.7],7.2,2.7,R,true);     // Progress (on Poisk)
-  // integrated truss on top of Destiny (S0 at the centre, out to S6/P6)
+  // integrated truss on top of Destiny (S0 at the center, out to S6/P6)
   box([0,0,-4.6],[4.5,108.4,4.0],'#b7bec8');
   if(full) for(const y of [-44,-28,-14,14,28,44]) box([0,y,-4.6],[4.7,1.2,4.2],'#8f98a5');   // segment joints / rotary joints
   return {faces, full};
@@ -1292,7 +1305,7 @@ const v3={ sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]], add:(a,b)=>[a[0]+b[0],a[1
 // view frame: x right, y up (screen y is flipped), z toward the viewer. Globe: the d3 rotation; flat map: looking straight down.
 function viewDir(lat,lon){ const r=d3.geoRotation(projection.rotate())([lon,lat]), l=r[0]*RAD, f=r[1]*RAD; return [Math.cos(f)*Math.sin(l),Math.sin(f),Math.cos(f)*Math.cos(l)]; }
 function drawStation3D(ctx,q,qn,u,sp,size,alpha){
-  const k=size/108;                                    // pixels per metre (the truss spans `size` pixels)
+  const k=size/108;                                    // pixels per meter (the truss spans `size` pixels)
   const sun=subsolar(u); let P, X, Y, Z, s, sunWorld;
   if(S.proj==='globe'){
     P=viewDir(q[0],q[1]); const Pn=viewDir(qn[0],qn[1]); Z=v3.mul(P,-1);
@@ -1416,9 +1429,9 @@ window.SURVEY_LOADED=r=>{ const p=SV.pend[r.id]; if(p){ delete SV.pend[r.id]; p(
 function svLoad(id){
   if(SV.cache[id]) return Promise.resolve(SV.cache[id]);
   return new Promise((res,rej)=>{ SV.pend[id]=r=>prepWF(r).then(()=>{ SV.cache[id]=r; res(r); },rej);
-    const sc=document.createElement('script'); sc.src='data/surveys/'+id+'.js?v=202612280627'; sc.onerror=()=>{ delete SV.pend[id]; rej(new Error('could not load '+id)); }; document.head.appendChild(sc); });
+    const sc=document.createElement('script'); sc.src='data/surveys/'+id+'.js?v=202612281500'; sc.onerror=()=>{ delete SV.pend[id]; rej(new Error('could not load '+id)); }; document.head.appendChild(sc); });
 }
-function wfImage(src,L,scale){   // grey PNG (level*scale, 0 = no data) -> colour canvas
+function wfImage(src,L,scale){   // gray PNG (level*scale, 0 = no data) -> color canvas
   return new Promise((res,rej)=>{ const im=new Image(); im.onload=()=>{ const c=document.createElement('canvas'); c.width=im.width; c.height=im.height;
       const x=c.getContext('2d'); x.drawImage(im,0,0); const d=x.getImageData(0,0,c.width,c.height), a=d.data;
       const lut=[]; for(let k=0;k<=L;k++) lut.push(k===0?[34,38,48]:inferno((k-1)/(L-1)));
@@ -1447,7 +1460,7 @@ const svTip=r=>`Original name: ${r.label} · folder ${r.folder} · ${svDur(r.sec
 svList.innerHTML=SURV.map(r=>`<div class="sv" data-id="${r.id}" title="${esc(svTip(r))}"><span class="lv">${svLevelTxt(r)}</span><b class="kb" role="button" tabindex="0" aria-label="${esc(`Play survey ${svFmt(r.t0)} UTC, ${r.area||r.label}`)}">${svFmt(r.t0)}</b><br><span class="m">${esc(r.area||r.label)}<br>${svRange(r)} · ${svDur(r.seconds)}</span>${r.story?`<br><a class="stl kb" data-story="${r.id}" role="button" tabindex="0">Read the story ›</a>`:''}${r.analysis?`<br><a class="anl" href="${esc(r.analysis.page)}" target="_blank" rel="noopener">Click for detailed analysis ›</a>`:''}</div>`).join('');   // band, how long it ran; the story shows on the picked row
 el('svNote').textContent=SURV.length?`${SURV.length} recordings. Pick one to jump to its ISS pass at real-time speed. Levels: median AIS channel A / B above the noise floor.`:'No survey data found (data/surveys/index.js).';
 // right-hand column: one panel open at a time on desktop, so the open one gets the column's whole height
-function rcSolo(keep){ if(isPhone()) return; for(const [id,f] of [['legend',()=>setLegend(false)],['dlog',()=>setDlog(false)],['surveys',()=>setSurveys(false)],['mapd',()=>setMapd(false)],['lanes',()=>setLanes(false)],['eez',()=>setEEZ(false)],['watch',()=>setWatch(false)]]) if(id!==keep && !el(id).classList.contains('collapsed')) f(); }
+function rcSolo(keep){ if(isPhone()) return; for(const [id,f] of [['legend',()=>setLegend(false)],['fence',()=>setFence(false)],['dens',()=>setDens(false)],['dlog',()=>setDlog(false)],['surveys',()=>setSurveys(false)],['mapd',()=>setMapd(false)],['lanes',()=>setLanes(false)],['eez',()=>setEEZ(false)],['watch',()=>setWatch(false)]]) if(id!==keep && !el(id).classList.contains('collapsed')) f(); }
 function setSurveys(open){ if(open) rcSolo('surveys'); el('surveys').classList.toggle('collapsed',!open); el('svArrow').textContent=open?'▾':'▸'; }
 function setMapd(open){ if(open) rcSolo('mapd'); el('mapd').classList.toggle('collapsed',!open); el('mdArrow').textContent=open?'▾':'▸'; }
 el('mdHead').onclick=()=>setMapd(el('mapd').classList.contains('collapsed'));
@@ -1589,7 +1602,7 @@ function drawSurveyRibbon(){
   const all=new Path2D(); for(let k=0;k<n-1;k++) if(ok(k)){ all.moveTo(P[k][0],P[k][1]); all.lineTo(P[k+1][0],P[k+1][1]); }
   sctx.strokeStyle='rgba(5,10,20,.6)'; sctx.lineWidth=4; sctx.stroke(all);
   sctx.strokeStyle='rgba(255,255,255,.7)'; sctx.lineWidth=1.6; sctx.setLineDash([3,4]); sctx.stroke(all); sctx.setLineDash([]);
-  // recorded so far, one segment per second, coloured by channel level
+  // recorded so far, one segment per second, colored by channel level
   const paths=Array.from({length:17},()=>new Path2D()), kmax=Math.min(n-1,now);
   for(let k=0;k<kmax;k++){ if(!ok(k)) continue; const v=r.level[k];
     const b=v==null?16:Math.max(0,Math.min(15,Math.floor(v/SV_DB*16))); paths[b].moveTo(P[k][0],P[k][1]); paths[b].lineTo(P[k+1][0],P[k+1][1]); }
@@ -1629,7 +1642,7 @@ function drawWF(){
   ctx.textAlign='left'; ctx.fillText(img.f0.toFixed(3),axL+1,ch-kh-4); ctx.textAlign='right'; ctx.fillText(img.f1.toFixed(3)+' MHz',cw-1,ch-kh-4);
   ctx.textAlign=pop?'right':'left'; ctx.fillText('now',pop?axL-4:2,top-3+(pop?6:0)); ctx.textAlign='right'; if(!pop) ctx.fillText(`−${span} s`,cw-2,top-3); else ctx.fillText(`−${span} s`,axL-4,top+ph+3); ctx.textAlign='start';
   ctx.strokeStyle='rgba(255,255,255,.8)'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(axL,top+.5); ctx.lineTo(cw,top+.5); ctx.stroke();
-  // colour key: floor-6 dB ... floor+30 dB
+  // color key: floor-6 dB ... floor+30 dB
   for(let i=0;i<pw;i++){ const c=inferno(i/(pw-1)); ctx.fillStyle=`rgb(${c.map(Math.round).join(',')})`; ctx.fillRect(axL+i,ch-kh,1,kh); }
   if(pop){ ctx.font='9.5px system-ui'; ctx.fillStyle='#8a9ab8'; ctx.textAlign='right'; ctx.fillText(`${r.wf_lo_db} dB`,axL-4,ch-1); ctx.textAlign='start'; }
   // read-out for the current second
@@ -1649,12 +1662,12 @@ el('legendHead').onclick=()=>setLegend(el('legend').classList.contains('collapse
 if(window.innerWidth<=700 && !isPhone()) setLegend(false);
 // ---------- phone layout: slim header with an (?) button, one bottom bar, filters/search/options in a ☰ sheet
 function isPhone(){ return document.documentElement.classList.contains('phone'); }
-const homes={}; for(const id of ['legend','search','surveys','dlog','mapd','lanes','eez','watch','optsRow']){ const n=el(id); homes[id]={parent:n.parentNode,next:n.nextSibling}; }
+const homes={}; for(const id of ['legend','search','fence','dens','surveys','dlog','mapd','lanes','eez','watch','optsRow']){ const n=el(id); homes[id]={parent:n.parentNode,next:n.nextSibling}; }
 function setMenu(open){ el('menuPanel').classList.toggle('open',open); el('menuBtn').classList.toggle('primary',open); if(open){ setAbout(false); if(INS&&INS.open) setIns(false); } }
 function setAbout(open){ el('aboutPop').classList.toggle('open',open);
   if(open){ el('aboutBody').innerHTML=`<b>About this data</b><p>${el('subtitle').textContent}</p><p>Drag to move · pinch or +/− to zoom · twist two fingers to turn, tap the compass for north up · double-tap to zoom there · tap a ship for its track · ☰ for vessel filters, ship search and display options.</p><p><a href="about.html" target="_blank" rel="noopener">About the payload</a> · <a href="report.html" target="_blank" rel="noopener">Survey report</a> · <a href="key.html" target="_blank" rel="noopener">Key / glossary</a> · <a href="profile.html" target="_blank" rel="noopener">About David Jarvis</a> · <a href="credits.html" target="_blank" rel="noopener">Credits</a></p><p style="font-size:12px;opacity:.85"><a href="https://github.com/davidnjarvis/maritime-awareness/blob/main/LICENSE" target="_blank" rel="noopener">Code: MIT</a> · <a href="https://github.com/davidnjarvis/maritime-awareness/blob/main/DATA-LICENSES.md" target="_blank" rel="noopener">Data and images: own terms</a> · © 2026 <a href="https://www.linkedin.com/in/davidnjarvis/" target="_blank" rel="noopener">David Jarvis</a></p>`; setMenu(false); } }
 function applyPhone(){ const ph=PHONE_MQ.matches; document.documentElement.classList.toggle('phone',ph);
-  for(const id of ['legend','search','surveys','dlog','mapd','lanes','eez','watch','optsRow']){ const n=el(id);
+  for(const id of ['legend','search','fence','dens','surveys','dlog','mapd','lanes','eez','watch','optsRow']){ const n=el(id);
     if(ph) el('menuBody').appendChild(n); else homes[id].parent.insertBefore(n,homes[id].next); }
   if(ph){ setLegend(true); setSurveys(true); setDlog(true); setMapd(true); } else { setMenu(false); setAbout(false); rcSolo('legend'); }
   if(INS.d){ insPrep(); if(INS.open) insRender(); }
@@ -1671,12 +1684,12 @@ function placeRight(){ const rc=el('rightcol'), stg=el('stage'); if(!rc) return;
   const top=12;   // the map buttons are top left on a computer
   let bot=st.height-12; const at=el('attrib'); if(at.offsetParent!==null&&at.getBoundingClientRect().height) bot=Math.min(bot,at.getBoundingClientRect().top-st.top-6);
   const t=top+'px', mh=Math.max(80,bot-top)+'px'; if(rc.style.top!==t) rc.style.top=t; if(rc.style.maxHeight!==mh) rc.style.maxHeight=mh;
-  const open=['legend','dlog','surveys','mapd','lanes','eez','watch'].some(id=>!el(id).classList.contains('collapsed'));
+  const open=['legend','fence','dens','dlog','surveys','mapd','lanes','eez','watch'].some(id=>!el(id).classList.contains('collapsed'));
   stg.classList.toggle('rcOpen',open);
   const v=Math.round(rc.getBoundingClientRect().bottom-st.top+8)+'px'; if(stg.style.getPropertyValue('--rcb')!==v) stg.style.setProperty('--rcb',v); }
 { const ro=new ResizeObserver(()=>placeRight()); for(const id of ['stage','rightcol','attrib']) ro.observe(el(id));
-  const aria=()=>{ for(const [id,h] of [['legend','legendHead'],['dlog','dlHead'],['surveys','svHead'],['mapd','mdHead'],['lanes','lnHead'],['eez','ezHead'],['watch','wlHead']]) el(h).setAttribute('aria-expanded',!el(id).classList.contains('collapsed')); }; aria();
-  const mo=new MutationObserver(()=>{ placeRight(); aria(); }); for(const id of ['legend','dlog','surveys','mapd','lanes','eez','watch']) mo.observe(el(id),{attributes:true,attributeFilter:['class']});
+  const aria=()=>{ for(const [id,h] of [['legend','legendHead'],['fence','gfHead'],['dens','dnHead'],['dlog','dlHead'],['surveys','svHead'],['mapd','mdHead'],['lanes','lnHead'],['eez','ezHead'],['watch','wlHead']]) el(h).setAttribute('aria-expanded',!el(id).classList.contains('collapsed')); }; aria();
+  const mo=new MutationObserver(()=>{ placeRight(); aria(); }); for(const id of ['legend','fence','dens','dlog','surveys','mapd','lanes','eez','watch']) mo.observe(el(id),{attributes:true,attributeFilter:['class']});
   window.addEventListener('resize',placeRight); placeRight(); }
 el('menuBtn').onclick=()=>setMenu(!el('menuPanel').classList.contains('open'));
 el('menuClose').onclick=()=>setMenu(false);
@@ -1685,7 +1698,7 @@ let credText='';
 function setCredits(open){ el('credPanel').classList.toggle('open',open); if(!open) return; setAbout(false); setMenu(false);
   const show=h=>{ el('credBody').innerHTML=h; el('credPanel').scrollTop=0; el('credBody').focus({preventScroll:true}); };
   if(credText) return show(credText);
-  show('Loading…'); fetch('credits.html?v=202612280627').then(r=>{ if(!r.ok) throw 0; return r.text(); }).then(t=>{ const c=new DOMParser().parseFromString(t,'text/html').getElementById('credits');
+  show('Loading…'); fetch('credits.html?v=202612281500').then(r=>{ if(!r.ok) throw 0; return r.text(); }).then(t=>{ const c=new DOMParser().parseFromString(t,'text/html').getElementById('credits');
     c.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id')); credText='<b>Credits</b>'+c.innerHTML; show(credText); }).catch(()=>show('<a href="credits.html" target="_blank" rel="noopener">Open the credits page</a>')); }
 el('credBtn').onclick=e=>{ if(e.ctrlKey||e.metaKey||e.shiftKey) return; e.preventDefault(); setCredits(!el('credPanel').classList.contains('open')); };
 el('credClose').onclick=()=>{ setCredits(false); el('credBtn').focus({preventScroll:true}); };
@@ -1906,17 +1919,17 @@ function nearest(mx,my){ let best=-1,bd=64; for(let k=0;k<drawnN;k++){ const dx=
 
 // ---------- interaction
 let drag=null, pointers=new Map(), pinch0=null;
-stage.addEventListener('pointerdown',e=>{ holdSpin(); flyAnim++; stage.setPointerCapture(e.pointerId); pointers.set(e.pointerId,[e.offsetX,e.offsetY]);
+stage.addEventListener('pointerdown',e=>{ if(GF.on&&!pointers.size&&GF.down(e)) return; holdSpin(); flyAnim++; stage.setPointerCapture(e.pointerId); pointers.set(e.pointerId,[e.offsetX,e.offsetY]);
   if(pointers.size===2){ const [a,b]=[...pointers.values()]; pinch0={d:Math.hypot(a[0]-b[0],a[1]-b[1]),s:S.scale,a:Math.atan2(a[1]-b[1],a[0]-b[0]),t:0,on:false}; }
   bearAnim++; drag={x:e.offsetX,y:e.offsetY,rot:S.rot.slice(),tx:S.tx,ty:S.ty,moved:false,turn:e.pointerType==='mouse'&&(e.button===2||e.shiftKey),a:Math.atan2(e.offsetY-H/2,e.offsetX-W/2)}; stage.classList.add('dragging'); });
-stage.addEventListener('pointermove',e=>{
+stage.addEventListener('pointermove',e=>{ if(GF.on&&!pointers.size&&GF.move(e)) return;   // GF: while a geofence shape is being drawn
   if(pointers.has(e.pointerId)) pointers.set(e.pointerId,[e.offsetX,e.offsetY]);
   if(pointers.size===2 && pinch0){ const [a,b]=[...pointers.values()]; const d=Math.hypot(a[0]-b[0],a[1]-b[1]); 
     { const w=Math.atan2(a[1]-b[1],a[0]-b[0]); let t=(w-pinch0.a)/RAD; t-=360*Math.round(t/360); pinch0.a=w; pinch0.t+=t; if(drag) drag.moved=true;
       if(pinch0.on) turnTo(S.bear-t); else if(Math.abs(pinch0.t)>12) pinch0.on=true; }   // the map turns with the fingers, after a clear twist
     setScale(pinch0.s*d/pinch0.d); return; }
   if(drag){ holdSpin(); const dx=e.offsetX-drag.x, dy=e.offsetY-drag.y; if(Math.abs(dx)+Math.abs(dy)>3) drag.moved=true;
-    if(drag.turn){ const w=Math.atan2(e.offsetY-H/2,e.offsetX-W/2); turnTo(S.bear-(w-drag.a)/RAD); drag.a=w; tip.style.display='none'; return; }   // right button or Shift: turn round the centre
+    if(drag.turn){ const w=Math.atan2(e.offsetY-H/2,e.offsetX-W/2); turnTo(S.bear-(w-drag.a)/RAD); drag.a=w; tip.style.display='none'; return; }   // right button or Shift: turn around the center
     if(S.proj==='globe'){ const k=180/(Math.PI*baseScale()*S.scale); const c=Math.cos(S.bear*RAD), s=Math.sin(S.bear*RAD); S.rot=[drag.rot[0]+(dx*c-dy*s)*k, Math.max(-89,Math.min(89,drag.rot[1]-(dy*c+dx*s)*k))]; }
     else { S.tx=drag.tx+dx; S.ty=drag.ty+dy; }
     baseDirty=true; requestDraw(); tip.style.display='none'; return; }
@@ -1928,17 +1941,18 @@ stage.addEventListener('pointermove',e=>{
     tip.style.left=Math.min(e.offsetX+14,W-260)+'px'; tip.style.top=Math.min(e.offsetY+14,H-110)+'px'; stage.style.cursor='pointer'; }
   else { tip.style.display='none'; stage.style.cursor=''; }
 });
-function endPtr(e){ pointers.delete(e.pointerId); if(pointers.size<2) pinch0=null;
+function endPtr(e){ if(GF.on&&GF.up(e)) return; pointers.delete(e.pointerId); if(pointers.size<2) pinch0=null;
   if(pointers.size===1){ const [p]=[...pointers.values()]; drag={x:p[0],y:p[1],rot:S.rot.slice(),tx:S.tx,ty:S.ty,moved:true}; return; }   // one finger left: carry on dragging from there, without a jump
   if(drag && drag.turn && !drag.moved){ drag=null; stage.classList.remove('dragging'); return; }
-  if(drag && !drag.moved && e.type==='pointerup'){ const fk=S.trk.big&&S.selected>=0?fixNearest(e.offsetX,e.offsetY):-1;
+  if(GF.on&&drag&&!drag.moved&&e.type==='pointerup') GF.tap(e);
+  else if(drag && !drag.moved && e.type==='pointerup'){ const fk=S.trk.big&&S.selected>=0?fixNearest(e.offsetX,e.offsetY):-1;
     if(fk>=0){ tip.innerHTML=fixHTML(fk); tip.style.display='block'; tip.style.left=Math.max(4,Math.min(e.offsetX+14,W-250))+'px'; tip.style.top=Math.max(4,Math.min(e.offsetY+14,H-110))+'px'; }
     else { if(e.pointerType==='touch') tip.style.display='none'; const k=nearest(e.offsetX,e.offsetY); if(k>=0) selectShip(DI[k]); } }
   drag=null; stage.classList.remove('dragging'); holdSpin(); }
 stage.addEventListener('pointerup',endPtr); stage.addEventListener('pointercancel',endPtr);
 stage.addEventListener('pointerleave',e=>{ if(e.pointerType!=='touch') tip.style.display='none'; });   // a tap's own leave event must not hide the tip it opened
-// ---------- turning the view: S.bear is how far the map is turned, in degrees anticlockwise (0: north is up). The compass
-// needle points north; clicking it turns the view back, round the centre of the screen and at the same zoom.
+// ---------- turning the view: S.bear is how far the map is turned, in degrees counterclockwise (0: north is up). The compass
+// needle points north; clicking it turns the view back, around the center of the screen and at the same zoom.
 let bearAnim=0; stage.addEventListener('contextmenu',e=>e.preventDefault());
 function turnTo(b){ b-=360*Math.round(b/360); holdSpin();
   if(S.proj!=='globe'){ const d=(b-S.bear)*RAD, c=Math.cos(d), s=Math.sin(d), x=S.tx, y=S.ty; S.tx=x*c+y*s; S.ty=y*c-x*s; }
@@ -1962,7 +1976,7 @@ function setScale(s, mx, my){
   baseDirty=true; requestDraw();
 }
 stage.addEventListener('wheel',e=>{ e.preventDefault(); flyAnim++; setScale(S.scale*Math.exp(-e.deltaY*0.0015),e.offsetX,e.offsetY); },{passive:false});
-stage.addEventListener('dblclick',e=>{ setScale(S.scale*2.2,e.offsetX,e.offsetY); });
+stage.addEventListener('dblclick',e=>{ if(!GF.on) setScale(S.scale*2.2,e.offsetX,e.offsetY); });
 el('zin').onclick=()=>setScale(S.scale*1.6); el('zout').onclick=()=>setScale(S.scale/1.6);
 el('zreset').onclick=()=>{ bearAnim++; S.bear=0; compassShow(); S.scale=1; S.tx=0; S.ty=0; S.rot=[-20,-15]; baseDirty=true; requestDraw(); };
 function centerOn(lon,lat){ if(S.proj==='globe') S.rot=[-lon,-lat]; else { S.rot=[0,0]; S.tx=0; S.ty=0; makeProjection(); const q=projection([lon,lat]); S.tx=W/2-q[0]; S.ty=H/2-q[1]; } baseDirty=true; }
@@ -2199,10 +2213,10 @@ function recDone(blob){
   el('recX').onclick=el('recClose').onclick=()=>recPanel('');
   el('recDl').onclick=()=>{ const a=document.createElement('a'); a.href=REC.url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); };
   if(share) el('recShare').onclick=()=>navigator.share({files:[file],title:name}).catch(()=>{});
-  if(!COARSE) el('recDl').onclick();      // desktop: download straight away (the panel stays for a second copy)
+  if(!COARSE) el('recDl').onclick();      // desktop: download right away (the panel stays for a second copy)
 }
-// GIF: one 256-colour palette from the first frame (popular colours on a 4-bit grid, plus the ship, track and text
-// colours), each frame mapped through a 15-bit lookup table, then LZW-encoded at the end.
+// GIF: one 256-color palette from the first frame (popular colors on a 4-bit grid, plus the ship, track and text
+// colors), each frame mapped through a 15-bit lookup table, then LZW-encoded at the end.
 function gifGrab(){
   const g=REC.gif, d=REC.x.getImageData(0,0,g.w,g.h).data, n=g.w*g.h;
   if(!g.pal){
@@ -2347,7 +2361,7 @@ function drawEEZ(ctx){ if(typeof EZ==='undefined'||!EZ.on||!EZ.geo||!EZ.geo.coor
 
 // ----- Watchlist: ships on public watchlists (OFAC sanctions, Combined IUU list, NGA piracy reports) or with dark
 // gaps, cross-referenced with the EEZs they were in or crossed (scripts/build_watchlists.py). Loaded on first use.
-var WL={d:null,loading:false,zone:'',cats:{s:true,u:true,p:true,d:false},weak:false,grey:false,hit:null,rows:[],byI:null};
+var WL={d:null,loading:false,zone:'',cats:{s:true,u:true,p:true,d:false},weak:false,gray:false,hit:null,rows:[],byI:null};
 const WL_COL=['#ff4d6d','#ffb020','#c77dff','#7a8cff','#93a0b8'], WL_K=['s','u','p','d'],
   WL_NAME={s:'Sanctioned',u:'IUU fishing',p:'Piracy report',d:'Went dark'},
   WL_WEAK='#93a0b8', wlWeakOnly=en=>en.every(([c,m])=>(c==='s'||c==='u')&&m.every(x=>x.how==='name')),   // only the name is the same: never called sanctioned (or IUU listed)
@@ -2387,7 +2401,7 @@ function wlRun(){ if(!WL.d) return; const z=WL.zone, zset=z===''?null:new Set(EZ
     // show the chosen EEZ on the map
     EZ.sel.fill(0); EZ.sel[+z]=1; ezGeo(); ezList(); if(!EZ.on) ezSet(true); baseDirty=true; }
   for(const k of WL_K){ const n=el('wlCats').querySelector(`[data-n="${k}"]`); n.textContent=zset?(WL.cats[k]?cnt[k]:''):''; }
-  el('wlState').textContent=zset?(WL.rows.length?`${WL.rows.length} ship${WL.rows.length>1?'s':''} in or through it (ringed)`:'No listed ships in this EEZ for the ticked categories'):'Pick an EEZ to list the ships.';
+  el('wlState').textContent=zset?(WL.rows.length?`${WL.rows.length} ship${WL.rows.length>1?'s':''} in or through it (ringed)`:'No listed ships in this EEZ for the checked categories'):'Pick an EEZ to list the ships.';
   const show=WL.rows.slice(0,400);
   el('wlList').innerHTML=show.map(([it,en,zin],k)=>{ const s=SHIPS[it.i], nm=esc(s[1]||'MMSI '+s[0]);
     const tags=en.map(([c,m])=>{ const w=wlWeakOnly([[c,m]]), col=w?WL_WEAK:WL_COL[WL_K.indexOf(c)]; return `<span class="tg" style="border-color:${col};color:${col}">${w?'Same name only':WL_NAME[c]}</span>`; }).join('');
@@ -2396,7 +2410,7 @@ function wlRun(){ if(!WL.d) return; const z=WL.zone, zset=z===''?null:new Set(EZ
       `${WL_HOW[m[0].how]}${m[0].how==='name'?` (${c==='s'?'OFAC':'IUU'} list)`:''}${m[0].nm&&m[0].nm.toUpperCase()!==(s[1]||'').toUpperCase()?` · listed as ${esc(m[0].nm)}`:''}${m[0].prog?` · ${esc(m[0].prog.join(', '))}`:''}${m[0].by?` · ${esc(m[0].by)}`:''}`).join(' · ');
     const w=zin.length?zin.map(q=>`${q[2]-q[1]>86400?'first '+wlDay(q[1])+', last '+wlDay(q[2]):wlDay(q[1])} · ${q[3]?q[3]+' fix'+(q[3]>1?'es':''):'crossed between fixes'}${q[5]?' · passed through':' · stayed'}`).join('; '):'only its dark gap touched this EEZ';
     return `<div class="wr kb" role="button" tabindex="0" data-k="${k}" title="Click to select the ship and jump to its first time here"><b>${nm}</b> <span class="m">MMSI ${s[0]}${s[5]&&s[5]!=='0'?' · IMO '+esc(s[5]):''}</span><br>${tags}<span class="m">${why}</span><br><span class="m">In EEZ: ${w}</span></div>`; }).join('')
-    +(WL.rows.length>show.length?`<div class="m" style="padding:3px 5px">… and ${WL.rows.length-show.length} more (untick a category to narrow the list)</div>`:'');
+    +(WL.rows.length>show.length?`<div class="m" style="padding:3px 5px">… and ${WL.rows.length-show.length} more (uncheck a category to narrow the list)</div>`:'');
   requestDraw(); }
 function wlInfo(i){ if(!WL.d||!WL.byI.has(i)) return ''; const it=WL.byI.get(i), r=[];
   const sn=(SHIPS[i][1]||'').toUpperCase();
@@ -2410,7 +2424,7 @@ function wlInfo(i){ if(!WL.d||!WL.byI.has(i)) return ''; const it=WL.byI.get(i),
 el('wlHead').onclick=()=>setWatch(el('watch').classList.contains('collapsed'));
 function setWatch(open){ if(open) rcSolo('watch'); el('watch').classList.toggle('collapsed',!open); el('wlArrow').textContent=open?'▾':'▸'; if(open) wlLoad(); }
 el('wlZone').onchange=e=>{ WL.zone=e.target.value; wlRun(); if(WL.zone!=='') ezFly(+WL.zone); };
-el('wlCats').addEventListener('change',e=>{ const c=e.target.dataset.c; if(c) WL.cats[c]=e.target.checked; else if(e.target.id==='wlWeak') WL.weak=e.target.checked; else if(e.target.id==='wlGrey') WL.grey=e.target.checked; wlRun(); });
+el('wlCats').addEventListener('change',e=>{ const c=e.target.dataset.c; if(c) WL.cats[c]=e.target.checked; else if(e.target.id==='wlWeak') WL.weak=e.target.checked; else if(e.target.id==='wlGrey') WL.gray=e.target.checked; wlRun(); });
 el('wlList').addEventListener('click',e=>{ const r=e.target.closest('.wr'); if(!r) return; const [it,en,zin]=WL.rows[+r.dataset.k];
   el('wlList').querySelectorAll('.wr.on').forEach(n=>n.classList.remove('on')); r.classList.add('on');
   needTrack(it.i).then(ok=>{ if(!ok){ toast('That ship’s track could not be loaded. Try again in a moment.'); return; }
@@ -2418,6 +2432,19 @@ el('wlList').addEventListener('click',e=>{ const r=e.target.closest('.wr'); if(!
   if(zin.length){ tt=zin[0][1]; } else { const g=(it.d||[])[0]; tt=g?g.t0:T[j]; }
   let k=START[it.i]; while(k<START[it.i+1]-1 && T[k]<tt) k++;
   startShips(); selectShip(it.i); flyTo(LON[k],LAT[k],Math.max(S.scale,4),tt); if(isPhone()) setMenu(false); }); });
+
+// ----- geofence search and traffic density: panels whose code and data are loaded when first opened
+const VAPI={S,GF,DN,el,esc,CATS,catColor,VTYPES,VM,NM,SHIPS,CATI,START,T,LAT,LON,SOG,SLT,NS,T0,tEnd,getBuf,cols,trackList,part,partOf,needNames,vmLoad,codeOf,flagOf,vmType,needTrack,startShips,setPlaying,isPhone,setMenu,toast,visible,requestDraw,
+  selectShip:i=>selectShip(i), flyTo:(...a)=>flyTo(...a), redraw(){ baseDirty=true; requestDraw(); }, projection:()=>projection, path:()=>spath, W:()=>W, H:()=>H,
+  openPanel(){ if(isPhone()) setMenu(true); setFence(true); if(isPhone()) el('fence').scrollIntoView({block:'start'}); }};
+function modLoad(box,file,name,body){ return box.mod||(box.mod=jsLoad(file,name).then(f=>f(VAPI)).catch(e=>{ box.mod=null; console.warn(e); el(body).textContent='This part could not be loaded. Close and open it to try again.'; throw e; })); }
+const gfLoad=()=>modLoad(GF,'lib/geofence.js?v=202612281500','GEOFENCE','gfBody'), dnLoad=()=>modLoad(DN,'lib/density.js?v=202612281500','DENSITY','dnBody');
+function setFence(open){ if(open) rcSolo('fence'); el('fence').classList.toggle('collapsed',!open); el('gfArrow').textContent=open?'▾':'▸'; if(open) gfLoad().then(m=>m.opened()).catch(()=>{}); }
+function setDens(open){ if(open) rcSolo('dens'); el('dens').classList.toggle('collapsed',!open); el('dnArrow').textContent=open?'▾':'▸'; if(open) dnLoad().catch(()=>{}); }
+el('gfHead').onclick=()=>setFence(el('fence').classList.contains('collapsed'));
+el('dnHead').onclick=()=>setDens(el('dens').classList.contains('collapsed'));
+const gfHash=()=>{ if(/^#g=/.test(location.hash)&&!GF.mod) gfLoad().then(m=>{ if(!isPhone()) setFence(true); return m.openLink(location.hash); }).catch(e=>{ console.warn(e); toast('The shared shapes could not be loaded. Reload the page to try again.'); }); };   // a shared link; later ones are taken by lib/geofence.js
+window.addEventListener('hashchange',gfHash);
 
 // ----- fly the view to a place (and optionally a time)
 let flyAnim=0;
@@ -2453,7 +2480,7 @@ function drawCells(ctx,cells,col){ if(!cells.length) return; const globe=S.proj=
     ctx.moveTo(p1[0],p1[1]); ctx.lineTo(p2[0],p2[1]); ctx.lineTo(p3[0],p3[1]); ctx.lineTo(p4[0],p4[1]); ctx.closePath(); }
   ctx.fillStyle=col; ctx.fill(); }
 function insPrep(){ const d=INS.d;
-  // clash cells into 6 colour bins of the clash index (0.3..1)
+  // clash cells into 6 color bins of the clash index (0.3..1)
   const cb=Array.from({length:6},()=>[]); for(const c of d.clash.cells){ if(c.idx<0.3) continue; const b=Math.min(5,Math.floor((c.idx-0.3)/(0.7/6)));
     cb[b].push(cellPoly(c.r*d.clash.cell-90,c.c*d.clash.cell-180,d.clash.cell)); }
   INS.clash=cb;
@@ -2464,7 +2491,7 @@ function insPrep(){ const d=INS.d;
   for(let k=0;k<cell.length;k++){ if(n[k]<lim) continue; const la=Math.floor(cell[k]/360)-90, lo=cell[k]%360-180;
     db[bin(n[k])].push(cellPoly(la,lo,1)); const k2=(Math.floor((la+90)/2))*180+Math.floor((lo+180)/2); m2.set(k2,Math.max(m2.get(k2)||0,n[k])); }
   const d2=Array.from({length:7},()=>[]); for(const [k2,v] of m2) d2[bin(v)].push(cellPoly(Math.floor(k2/180)*2-90,(k2%180)*2-180,2));
-  INS.dens=db; INS.dens2=d2; }   // zoomed out: 2-degree cells coloured by their busiest 1-degree cell
+  INS.dens=db; INS.dens2=d2; }   // zoomed out: 2-degree cells colored by their busiest 1-degree cell
 const CLASHCOL=['rgba(255,230,120,.28)','rgba(255,200,90,.36)','rgba(255,160,70,.44)','rgba(255,120,60,.52)','rgba(240,70,50,.60)','rgba(220,30,40,.68)'];
 const DENSCOL=['rgba(70,90,170,.22)','rgba(60,120,200,.28)','rgba(50,160,220,.34)','rgba(60,200,220,.40)','rgba(120,230,210,.46)','rgba(200,250,200,.52)','rgba(255,255,230,.60)'];
 function drawInsights(ctx){ if(!INS||!INS.open||!INS.d) return;
@@ -2491,7 +2518,7 @@ function insRender(){ const d=INS.d; if(!d) return; const b=el('insBody');
       `<div>quiet <b>${fmtD(x.gap_h)}</b> · moved <b>${x.km.toLocaleString()} km</b> <span class="m">(≥ ${x.kn} kn average)</span></div>`+
       `<div class="m">last seen ${stamp(x.t0)} · ${esc(x.a_area)} · ${fmtPos(x.a)}</div><div class="m">reappeared ${stamp(x.t1)} · ${esc(x.b_area)} · ${fmtPos(x.b)}</div>`+
       `<div class="go"><a class="kb" role="button" tabindex="0" data-w="a">▸ last seen</a><a class="kb" role="button" tabindex="0" data-w="b">▸ reappeared</a><span class="m">others heard on ${Math.round(x.cover*100)}% of the quiet days</span></div></div>`).join('');
-    h+=`<details class="how"><summary>How this was worked out</summary><p>For every ship track, each pair of consecutive fixes ${R.min_days}–${R.max_days} days apart that are at least ${R.min_km} km apart, reachable at ≤ ${R.max_kn} kn average speed. The ship had to be heard normally on both sides (at least 3 fixes in the 2 days before and after). And for at least ${Math.round(R.min_cover*100)}% of the quiet days, GLASS had to be hearing at least 3 other ships near where the ship should have been: on the great circle between the two fixes at constant speed, in the same or a neighbouring 2° cell. That throws out gaps caused by days without data, by routes around land, and by the low-yield seas in <i>Signal clashes</i>. Shared or default MMSIs are left out.</p><p>Why a ship went quiet can't be told from this data. Its AIS may have been switched off, it may have been in port, or its signal may simply not have been decoded. The two rings mark the two fixes. No line is drawn between them, because the route is not known.</p></details>`; }
+    h+=`<details class="how"><summary>How this was worked out</summary><p>For every ship track, each pair of consecutive fixes ${R.min_days}–${R.max_days} days apart that are at least ${R.min_km} km apart, reachable at ≤ ${R.max_kn} kn average speed. The ship had to be heard normally on both sides (at least 3 fixes in the 2 days before and after). And for at least ${Math.round(R.min_cover*100)}% of the quiet days, GLASS had to be hearing at least 3 other ships near where the ship should have been: on the great circle between the two fixes at constant speed, in the same or a neighboring 2° cell. That throws out gaps caused by days without data, by routes around land, and by the low-yield seas in <i>Signal clashes</i>. Shared or default MMSIs are left out.</p><p>Why a ship went quiet can't be told from this data. Its AIS may have been switched off, it may have been in port, or its signal may simply not have been decoded. The two rings mark the two fixes. No line is drawn between them, because the route is not known.</p></details>`; }
   else if(INS.tab==='clash'){ const c=d.clash;
     h+=`<p class="lead">On a typical pass GLASS decoded <b>${Math.round(c.y_ref*100)}%</b> of the ships known to be under it that day. Over the seas shaded red it decoded far fewer: there, too many ships were transmitting at once and their messages overlapped. Worst areas, by where the ISS was:</p>`;
     h+=c.worst.map((x,k)=>`<div class="it" data-k="${k}"><div><b>${esc(x.area)}</b> <span class="m">${fmtPos([x.lat,x.lon])}</span></div><div>heard <b>${Math.round(x.y*100)}%</b> of known ships per pass <span class="m">(median ${x.hmed} of ${x.kmed}; ${x.n} passes)</span></div><div class="go"><a class="kb" role="button" tabindex="0">▸ busiest pass: ${stamp(x.t)} · ${x.bh} of ${x.bk} heard</a></div></div>`).join('');
@@ -2529,7 +2556,7 @@ if(window.ResizeObserver){ let lw=0,lh=0; new ResizeObserver(()=>{ const r=stage
 applyPhone();
 el('subtitle').textContent=`CRC-validated, de-duplicated, GPS→UTC corrected · ${D.n.toLocaleString()} fixes (≤1 per ship per ${M.thin_minutes} min${D.vr?', AIVDM files plus the checked GLASS Data Log':''}) · ${NS.toLocaleString()} tracks · ${D.days[0]} → ${D.days[D.days.length-1]}`;
 requestDraw();
-el('loading').style.display='none'; ensure(S.t);
+el('loading').style.display='none'; gfHash(); ensure(S.t);
 })();
 </script>
 </body>

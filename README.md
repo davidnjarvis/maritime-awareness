@@ -10,11 +10,11 @@ Maritime Awareness Payload, with the ISS ground track and its AIS radio horizon.
   original processed output (no raw signal files survive for those days) and is marked as such
 * Ship positions are thinned to at most one fix per vessel per 20 minutes to keep the download small
 * GLASS spectrum-survey playback: pick a recording to jump to its ISS pass at real-time speed, with a ribbon
-  along the ISS ground track coloured by AIS channel level each second and a scrolling waterfall
+  along the ISS ground track colored by AIS channel level each second and a scrolling waterfall
   (`data/surveys/`: a small index, plus one file per recording loaded only when it is picked); the waterfall
   pops out (⧉) into a window you can drag and resize, full screen on phones, with a sharper waterfall
   (`<id>_hi.js`, loaded only when popped out), and *Exit survey* restores normal playback
-* Outlier fixes (outside the ISS's AIS footprint, or > 60 kn to and from both neighbours) were removed before
+* Outlier fixes (outside the ISS's AIS footprint, or > 60 kn to and from both neighbors) were removed before
   publishing; trails show only the movement within the chosen trail time
 * *Shipping lanes* menu (☰ on phones): major, middle and minor lanes (Benden 2022, from the CIA Map of the
   World's Oceans) with a show/hide toggle, and a list of chokepoints to fly to (`data/shipping_lanes.js`,
@@ -24,10 +24,16 @@ Maritime Awareness Payload, with the ISS ground track and its AIS radio horizon.
 * *Vessel type* menu: ▸ on each type opens its detailed AIS types and its flag countries (from the MMSI's
   ITU country code), each with checkboxes, so e.g. only Chinese-flagged fishing vessels can be shown
   (`data/vessel_meta.js`, loaded when first needed)
+* *Geofence search* panel (☰ on phones): draw shapes on the globe or flat map and list the ships that reported a position
+  inside, filtered by type (with a Government group), flag, time, name, speed and length of stay; shapes are kept in the
+  browser, and a link carries one or all of them with their filters (`lib/geofence.js`, `data/g/`, loaded on first use, and
+  only the squares a shape touches)
+* *Traffic density* panel (☰ on phones): a heat map per ship type over the whole data set, with fishing split into active,
+  sitting still and on the way (`lib/density.js`, `data/d/`, one small file per type, loaded when checked)
 * *EEZ boundaries* menu (☰ on phones): one switch for all exclusive economic zones, a switch per country (with
-  search, all/none and "only"), and *Highlight ships inside the EEZs shown*, which greys out the ships outside
+  search, all/none and "only"), and *Highlight ships inside the EEZs shown*, which grays out the ships outside
   them and makes the legend count only the ships inside (`data/eez.js`, loaded when first used)
-* *Watchlist* panel (☰ on phones): pick an EEZ and tick categories (sanctioned: US Treasury OFAC SDN vessel
+* *Watchlist* panel (☰ on phones): pick an EEZ and check categories (sanctioned: US Treasury OFAC SDN vessel
   entries; IUU fishing: Combined IUU Fishing Vessel List, once downloaded by hand; piracy reports: NGA ASAM;
   dark: the viewer's own AIS-gap rule) to list and ring every matching ship that was in or crossed that zone,
   with how each match was made (IMO, MMSI, name). A ship that only shares a name with a listed vessel is never called
@@ -35,7 +41,7 @@ Maritime Awareness Payload, with the ISS ground track and its AIS radio horizon.
   was operating; the lists are today's (`data/watchlist.js`, loaded when first opened; scripts/build_watchlists.py)
 * Spectrum survey stories open in a side panel that can be dragged anywhere by its title and resized from its
   corner (double-click the title to put it back; full screen on phones); the 7 Dec 2016 story shows the
-  keyed pulses' waterfall, and the surveys analysed so far link to a detailed analysis page (`survey_<id>.html`)
+  keyed pulses' waterfall, and the surveys analyzed so far link to a detailed analysis page (`survey_<id>.html`)
   where every band, channel and transmission can be hovered or clicked to see what it likely is (all 25 recordings in the list;
   the 156-162.5 MHz, 150-155 MHz and 2 m amateur band recordings use their own band plans)
 * *Map details* panel (☰ on phones): coastlines, islands, lakes and borders sharpen as you zoom in (three levels of
@@ -47,7 +53,7 @@ Maritime Awareness Payload, with the ISS ground track and its AIS radio horizon.
   title rows); *Find ship* top left with the Satellite/Map, Insights and zoom buttons under it; the survey waterfall
   and the ship card sit just left of the right-hand column
 * *About the payload* (`about.html`, with NASA's photo of the installed hardware in `img/`) and *Key*
-  (`key.html`, with a small drawn sample of each symbol, line style and colour) pages, linked from the header
+  (`key.html`, with a small drawn sample of each symbol, line style and color) pages, linked from the header
   (? on phones)
 * *Survey report* (`report.html`, with a PDF copy): the spectrum survey after-action report, linked from the
   header next to *About the payload* (? on phones) and from the About and Key pages
@@ -62,7 +68,7 @@ Maritime Awareness Payload, with the ISS ground track and its AIS radio horizon.
 * Data files are loaded with a build stamp (`?v=...`), so a browser never mixes a new page with old cached data
 * GLASS Data Log: its checked ship positions are merged into the tracks where the AIVDM files have no fix
   for that ship and second (the info panel names the source and virtual radio); positions with no ship ID
-  can be shown as small squares coloured by virtual radio (`data/datalog_unid.js`, loaded only when that
+  can be shown as small squares colored by virtual radio (`data/datalog_unid.js`, loaded only when that
   toggle is switched on), and a virtual-radio (VR 0-7) filter applies to both
 
 The site is fully static (no build step, no server code). The programs that made the data are in
@@ -98,22 +104,22 @@ python -m http.server 8000
 
 then open <http://localhost:8000/>.
 
-## Licence
+## License
 
-The code is under the [MIT licence](LICENSE). The data, images, map tiles and texts are **not**: each has its own terms, listed in
+The code is under the [MIT license](LICENSE). The data, images, map tiles and texts are **not**: each has its own terms, listed in
 [DATA-LICENSES.md](DATA-LICENSES.md). In short: the coastline and predicted routes are ODbL (© OpenStreetMap contributors), the EEZ
 boundaries CC BY 4.0 (Flanders Marine Institute), the satellite view non-commercial only (EOX, CC BY-NC-SA 4.0), and no
-licence is given for the GLASS ship and spectrum data.
+license is given for the GLASS ship and spectrum data.
 
 ## Credits
 
 For readers of the site: [credits.html](credits.html), also shown inside the viewer (*All credits*, bottom right).
 
-Earth surface (default): NASA Blue Marble and Black Marble via NASA Global Imagery Browse Services (GIBS), lit for the time being played; optional clouds of the day from NASA GIBS (VIIRS Corrected Reflectance, Suomi NPP); look and shader colours adapted from earth-moon-solar, © 2026 Ethan Rogers, MIT (https://github.com/ethanplusai/earth-moon-solar). world view Natural Earth via world-atlas; closer in, coastlines © OpenStreetMap contributors (ODbL 1.0, https://www.openstreetmap.org/copyright), simplified, with inland waters via OpenFreeMap / OpenMapTiles, and borders, lakes, state/province outlines and cities from Natural Earth 1:10m (public domain); files in `data/geo/`, drawn by `lib/geomap.js`. Nautical charts (when zoomed in, not for navigation): sea marks worldwide © OpenSeaMap (tiles CC BY-SA 2.0, data ODbL); charts of US waters from the NOAA Office of Coast Survey Chart Display Service. Satellite view (loaded only when selected): EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024), CC BY-NC-SA 4.0 (non-commercial use), tiles via EOX::Maps (https://maps.eox.at); backdrop NASA Blue Marble Next Generation (Reto Stöckli, NASA Earth Observatory; public domain). Libraries: d3, topojson-client (ISC, see `lib/LICENSES.txt`).
+Earth surface (default): NASA Blue Marble and Black Marble via NASA Global Imagery Browse Services (GIBS), lit for the time being played; optional clouds of the day from NASA GIBS (VIIRS Corrected Reflectance, Suomi NPP); look and shader colors adapted from earth-moon-solar, © 2026 Ethan Rogers, MIT (https://github.com/ethanplusai/earth-moon-solar). world view Natural Earth via world-atlas; closer in, coastlines © OpenStreetMap contributors (ODbL 1.0, https://www.openstreetmap.org/copyright), simplified, with inland waters via OpenFreeMap / OpenMapTiles, and borders, lakes, state/province outlines and cities from Natural Earth 1:10m (public domain); files in `data/geo/`, drawn by `lib/geomap.js`. Nautical charts (when zoomed in, not for navigation): sea marks worldwide © OpenSeaMap (tiles CC BY-SA 2.0, data ODbL); charts of US waters from the NOAA Office of Coast Survey Chart Display Service. Satellite view (loaded only when selected): EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024), CC BY-NC-SA 4.0 (non-commercial use), tiles via EOX::Maps (https://maps.eox.at); backdrop NASA Blue Marble Next Generation (Reto Stöckli, NASA Earth Observatory; public domain). Libraries: d3, topojson-client (ISC, see `lib/LICENSES.txt`).
 ISS position: NASA Johnson Space Center, Space Radiation Analysis Group (E. Semones), data set ISS_DOSANL_TEPC, https://doi.org/10.48322/0ba1-1764, from NASA's Space Physics Data Facility (public domain, CC0), with state vectors from NASA Human Space Flight's trajectory pages (US government work, copies kept by the Internet Archive); corrected and smoothed by `scripts/build_iss_track.py`.
 Ship and spectrum data: received by the GLASS payload on the ISS, 2016–17; decoded, cleaned and published by David Jarvis. Flag countries: ITU, Table of Maritime Identification Digits. Watchlist: US Treasury OFAC SDN list (US government work). Photo of the hardware: NASA, iss048e045369.
 Predicted stretches (sea routes, on by default; hide with the "Sea routes" toggle): routed on the site's own coastline (© OpenStreetMap contributors), with open-sea parts from searoute-py / Marnet network (Eurostat SeaRoute); estimates, not recorded data.
-Shipping lanes: Benden, P. (2022), Global Shipping Lanes, https://doi.org/10.5281/zenodo.6361763 (its author names three different licences, the strictest CC BY-NC 4.0; see DATA-LICENSES.md), from the CIA Map of the World's Oceans (2012). Chokepoints: U.S. EIA. Insights place names: Natural Earth (public domain).
+Shipping lanes: Benden, P. (2022), Global Shipping Lanes, https://doi.org/10.5281/zenodo.6361763 (its author names three different licenses, the strictest CC BY-NC 4.0; see DATA-LICENSES.md), from the CIA Map of the World's Oceans (2012). Chokepoints: U.S. EIA. Insights place names: Natural Earth (public domain).
 EEZ boundaries: Flanders Marine Institute (2023), Maritime Boundaries Geodatabase: Exclusive Economic Zones (200NM), version 12, https://www.marineregions.org/, https://doi.org/10.14284/632 (CC BY 4.0); simplified for display; no legal value.
 
 ## Spectrum survey names
