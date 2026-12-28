@@ -164,13 +164,19 @@
 </dl>
 
 <h2 id="map">Map detail, nautical charts, outlines and cities</h2>
+<p>The globe has three surfaces, chosen with the picture button or the <i>Surface</i> menu:</p>
+<dl>
+<dt>Earth</dt><dd>The default: the Earth from space, from NASA pictures, lit by the sun as it stood at the time being played. The night side shows city lights. <i>Day–night</i> switches the sunlight off, so the whole globe is evenly lit. The pictures are composites, not photos of that day: land and sea from <i>Blue Marble</i>, lights from the 2016 <i>Black Marble</i>. Zoomed in closely, the sharper satellite imagery (below) takes over. The glow at the edge and the stars are decoration.</dd>
+<dt>Map</dt><dd>The plain, dark map.</dd>
+<dt>Satellite</dt><dd>Cloud-free imagery of 2024 at up to 10 m detail, evenly lit.</dd>
+</dl>
 <p>Coastlines, islands, lakes and borders sharpen as you zoom in: the finer shapes load only for the area on screen, down to about 40 m detail. Rivers, harbours, canals and lakes are shown where ships in this data used them; other inland waters may be missing. The <i>Map details</i> panel has three switches:</p>
 <dl>
 <dt>Nautical charts</dt><dd>On by default; they appear once you zoom in close to a coast (roughly when the screen is a few hundred kilometres wide or less). <b>Worldwide:</b> buoys, lights, traffic lanes and other sea marks from OpenSeaMap, which is made by volunteers, so some coasts have many marks and others few. <b>US waters only</b> (Atlantic, Gulf and Pacific coasts, Great Lakes, Alaska, Hawaii, Puerto Rico and the US Virgin Islands, Guam and the Northern Marianas, American Samoa): NOAA's official electronic charts in traditional chart style, with depths. NOAA's server can take several seconds, and at times does not answer; the panel says so and the viewer tries again. The charts are today's, not those of 2016–2017, and are <b>not for navigation</b>.</dd>
 <dt>State, province and territory outlines</dt><dd>Thin dashed lines (solid when zoomed far out). Large countries show first; more appear as you zoom in. Off by default.</dd>
 <dt>Major cities</dt><dd>City names; more appear as you zoom in. A small square marks a national capital, a circle any other city. Off by default.</dd>
 </dl>
-<p>Disputed or unsettled borders are dotted. Borders are Natural Earth's and take no position on any claim. Sources: coastlines © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL), inland waters via <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a>; borders, lakes, outlines and cities <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> (public domain); sea marks <a href="https://www.openseamap.org/" target="_blank" rel="noopener">OpenSeaMap</a> (CC BY-SA 2.0); charts <a href="https://nauticalcharts.noaa.gov/" target="_blank" rel="noopener">NOAA Office of Coast Survey</a>.</p>
+<p>Disputed or unsettled borders are dotted. Borders are Natural Earth's and take no position on any claim. Sources: Earth surface NASA <a href="https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api" target="_blank" rel="noopener">Global Imagery Browse Services</a> (GIBS), its look after <a href="https://github.com/ethanplusai/earth-moon-solar" target="_blank" rel="noopener">earth-moon-solar</a> by Ethan Rogers (MIT); coastlines © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL), inland waters via <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a>; borders, lakes, outlines and cities <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> (public domain); sea marks <a href="https://www.openseamap.org/" target="_blank" rel="noopener">OpenSeaMap</a> (CC BY-SA 2.0); charts <a href="https://nauticalcharts.noaa.gov/" target="_blank" rel="noopener">NOAA Office of Coast Survey</a>.</p>
 
 <h2 id="lanes">Sea routes, shipping lanes and chokepoints</h2>
 <p>Several different things get called "sea routes". The viewer uses three of them:</p>
@@ -250,7 +256,7 @@
 <h2 id="controls">Display options</h2>
 <dl>
 <dt>View: Globe / Flat map</dt><dd>3D globe or a flat world map.</dd>
-<dt>Surface: Map / Satellite</dt><dd>Plain vector map, or zoomable Sentinel-2 cloudless satellite imagery (2024, by EOX; credit shown on screen).</dd>
+<dt>Surface: Earth / Map / Satellite</dt><dd>The Earth from space with day and night (<a href="#map">above</a>), the plain vector map, or zoomable Sentinel-2 cloudless satellite imagery (2024, by EOX; credit shown on screen).</dd>
 <dt>Speed</dt><dd>How much data time passes per real second, from real time up to 1 day per second.</dd>
 <dt>Skip data gaps when playing</dt><dd>Jumps over hours and days with no data.</dd>
 <dt><svg class="kx" width="46" height="20" viewBox="0 0 46 20" role="img" aria-label="dot with a short heading line"><title>dot with a short heading line</title><rect width="46" height="20" rx="4" fill="#0f2240"/><circle cx="17" cy="12" r="3.2" fill="#4fb3ff" opacity="1"/><line x1="17" y1="12" x2="29" y2="5" stroke="#4fb3ff" stroke-width="1.2" opacity="1" stroke-linecap="butt"/></svg> Heading ticks when zoomed</dt><dd>Shows each ship's course as a short tick.</dd>

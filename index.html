@@ -176,9 +176,10 @@
   #stage.charts #help,#stage.sat #help{bottom:calc(var(--atb,0px) + 6px)} #help{position:absolute;left:12px;bottom:12px;color:var(--muted);font-size:11.5px;background:rgba(18,27,46,.7);padding:5px 8px;border-radius:6px}
   #gapnote{position:absolute;left:50%;top:12px;transform:translateX(-50%);color:#e7b65a;background:rgba(18,27,46,.85);border:1px solid #5a4a2a;border-radius:6px;padding:4px 10px;font-size:12px;pointer-events:none}
   #gapnote:empty{display:none}
+  #stage.sky{background:#03060d var(--sky)}
   #attrib{position:absolute;right:0;bottom:0;max-width:min(560px,92%);font-size:10.5px;line-height:1.35;color:#d6deec;background:rgba(8,14,26,.78);padding:3px 7px;border-top-left-radius:6px;z-index:7}
   #attrib a{color:#9fd0ff}
-  #attrib .full{display:none} #stage.sat #attrib .full.im,#stage.charts #attrib .full.ch{display:inline}
+  #attrib .full{display:none} #stage.sat.eox #attrib .full.im,#stage.earth #attrib .full.ea,#stage.charts #attrib .full.ch{display:inline}
   #starthint{position:absolute;left:50%;top:12px;transform:translateX(-50%);color:var(--muted);background:rgba(18,27,46,.8);border:1px solid var(--line);border-radius:6px;padding:5px 12px;font-size:12.5px;pointer-events:none;transition:opacity .6s}
   #legend h3{cursor:pointer;user-select:none}
   #legend.collapsed #legendItems,#legend.collapsed #stats{display:none}
@@ -396,7 +397,7 @@ document.documentElement.classList.toggle('phone',PHONE_MQ.matches);
     </div>
     <div id="help">Drag to rotate/pan · scroll or +/− to zoom · double-click to zoom there · click a ship for its track · search by name, MMSI, IMO or call sign · Space = play/pause</div>
     <div id="gapnote"></div>
-    <div id="attrib"><span class="full im">Imagery: <a href="https://cloudless.eox.at" target="_blank" rel="noopener">EOxCloudless https://cloudless.eox.at</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024), <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>, via <a href="https://maps.eox.at" target="_blank" rel="noopener">EOX::Maps</a> · backdrop: NASA Blue Marble · </span><span class="full ch">Sea marks © <a href="https://www.openseamap.org/" target="_blank" rel="noopener">OpenSeaMap</a>, <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener">CC BY-SA 2.0</a><span id="atNoaa"> · charts: <a href="https://nauticalcharts.noaa.gov/" target="_blank" rel="noopener">NOAA Office of Coast Survey</a></span> · not for navigation · </span><span id="atMap">Map © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a></span></div>
+    <div id="attrib"><span class="full ea">Earth: <a href="https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api" target="_blank" rel="noopener">NASA GIBS</a> (Blue Marble, Black Marble) · </span><span class="full im">Imagery: <a href="https://cloudless.eox.at" target="_blank" rel="noopener">EOxCloudless https://cloudless.eox.at</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024), <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>, via <a href="https://maps.eox.at" target="_blank" rel="noopener">EOX::Maps</a> · backdrop: NASA Blue Marble · </span><span class="full ch">Sea marks © <a href="https://www.openseamap.org/" target="_blank" rel="noopener">OpenSeaMap</a>, <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener">CC BY-SA 2.0</a><span id="atNoaa"> · charts: <a href="https://nauticalcharts.noaa.gov/" target="_blank" rel="noopener">NOAA Office of Coast Survey</a></span> · not for navigation · </span><span id="atMap">Map © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a></span></div>
     <div id="starthint">Press ▶ Play to start</div>
     <div id="tip"></div>
     <div id="info"></div>
@@ -436,8 +437,8 @@ document.documentElement.classList.toggle('phone',PHONE_MQ.matches);
     <div class="row" id="optsRow" style="margin-top:7px">
       <label>View
         <select id="proj"><option value="globe">Globe</option><option value="map">Flat map</option></select></label>
-      <label title="Map: simple vector map (default). Satellite: zoomable Sentinel-2 cloudless imagery (10 m detail, 2024) by EOX, loaded only when chosen">Surface
-        <select id="surface"><option value="map" selected>Map</option><option value="sat">Satellite</option></select></label>
+      <label title="Earth: the globe from space, with day, night and city lights (NASA). Map: simple vector map. Satellite: zoomable Sentinel-2 cloudless imagery (10 m detail, 2024) by EOX, loaded only when chosen">Surface
+        <select id="surface"><option value="earth" selected>Earth</option><option value="map">Map</option><option value="sat">Satellite</option></select></label>
       <label title="Ships glide between satellite fixes; after a ship's final fix it stays parked (faded) at its last known position">After final fix
         <select id="persist">
           <option value="0" selected>keep (faded)</option><option value="86400">hide after 1 day</option>
@@ -502,7 +503,7 @@ const HIST=Uint32Array.from(M.hist), NH=HIST.length;
 
 // ---------- state
 const S={t:M.tStart+6*3600, playing:false, speed:3600, persist:0, trail:21600, night:false, iss:true, follow:false, spin:false, infoMin:false, hollow:false, started:false, sea:true,
-  surface:'map', charts:true, states:false, cities:false, proj:'globe', rot:[-20,-15], scale:1, tx:0, ty:0, selected:-1, skip:true, heading:true};
+  surface:'earth', sunlit:true, charts:true, states:false, cities:false, proj:'globe', rot:[-20,-15], scale:1, tx:0, ty:0, selected:-1, skip:true, heading:true};
 const el=id=>document.getElementById(id);
 const stage=el('stage'), satc=el('sat'), base=el('base'), ships=el('ships'), issc=el('issc'), bctx=base.getContext('2d'), sctx=ships.getContext('2d'), ictx=issc.getContext('2d');
 let W=0,H=0,DPR=1, HQT=null, projection, path, lpath, spath, ipath, baseDirty=true;
@@ -546,44 +547,66 @@ function resize(){
 // Imagery: EOxCloudless 2024 (EOX IT Services GmbH, modified Copernicus Sentinel data 2024),
 // CC BY-NC-SA 4.0: free for this personal, non-commercial site; attribution shown on the map. https://cloudless.eox.at
 const TILE_URL=(z,x,y)=>`https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/${z}/${y}/${x}.jpg`;
+const NASA_URL=(z,x,y)=>`https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_ShadedRelief_Bathymetry/default/GoogleMapsCompatible_Level8/${z}/${y}/${x}.jpeg`, NASA_MAXZ=8;
 const TILE_MAXZ=14;                       // Sentinel-2 is 10 m/pixel = Web-Mercator zoom 14
 const COARSE=!!(window.matchMedia && matchMedia('(pointer:coarse)').matches);
 const TILE_CAP=COARSE?160:420, TILE_PAR=COARSE?4:6, MLAT=85.0511;
-const SAT={gl:null,prog:null,tex:null,ready:false,loading:false,failed:false,U:{},tiles:new Map(),busy:0,want:[],okTiles:0,badTiles:0,frame:0};
-function satImageURL(tag){ return Promise.resolve('lib/bluemarble_'+tag+'.jpg'); }
+const SAT={gl:null,prog:null,tex:null,day:null,nite:null,asked:{},ready:false,loading:0,failed:false,eox:false,sunT:0,U:{},tiles:new Map(),busy:0,want:[],okTiles:0,badTiles:0,frame:0};
 function satInit(){
   const gl=satc.getContext('webgl',{alpha:true,antialias:false,premultipliedAlpha:true,preserveDrawingBuffer:true}); if(!gl) throw new Error('WebGL not available');
   const der=!!gl.getExtension('OES_standard_derivatives');
   const vs='attribute vec2 a; uniform vec4 rect; void main(){ gl_Position=vec4(mix(rect.xy,rect.zw,a),0.,1.); }';
   const fs=(der?'#extension GL_OES_standard_derivatives : enable\n':'')+`precision highp float;
-uniform sampler2D tex; uniform float H, dpr, mode, k, tiled; uniform vec2 c, rot; uniform vec4 clip, tb;
+uniform sampler2D tex, nite; uniform float H, dpr, mode, k, tiled, style, sunOn, deep; uniform vec2 c, rot; uniform vec3 sun, sunv; uniform vec4 clip, tb;
 const float PI=3.141592653589793;
+vec2 eq(float lon, float lat){                       // place in an equirectangular picture, without a mip seam at the antimeridian
+  float u=lon/(2.0*PI)+0.5, u1=fract(u), u2=fract(u+0.5)-0.5;
+  ${der?'float uu=fwidth(u1)<=fwidth(u2)+1e-6?u1:u2;':'float uu=u1;'}
+  return vec2(uu,0.5-lat/PI);
+}
+// Colours of the Earth surface. The night side, city-light tint, twilight and rim glow follow src/scene.js of
+// earth-moon-solar, (c) 2026 Ethan Rogers, MIT License (https://github.com/ethanplusai/earth-moon-solar; lib/LICENSES.txt).
+vec3 air(float light){ float lit=smoothstep(-.4,.8,light); return mix(mix(vec3(.055,.18,.4),vec3(.15,.51,1.),lit),vec3(.9,.33,.12),exp(-pow(light*4.,2.))*.22*sunOn)*(.40+lit*.60); }
+vec3 earth(vec3 col, float lon, float lat, vec3 N, vec2 uv){
+  vec3 nt=texture2D(nite,uv).rgb, n=vec3(cos(lat)*cos(lon),cos(lat)*sin(lon),sin(lat));
+  float d=mix(1.,dot(n,sun),sunOn), water=nt.g*(1.-deep);
+  col=mix(col,col*vec3(.75,1.12,1.18)+vec3(.0,.035,.075),water);                   // a livelier sea
+  float lum=dot(col,vec3(.2126,.7152,.0722)); col=clamp(mix(vec3(lum),col,1.12),0.,1.);
+  float day=smoothstep(-.12,.35,d)*(.76+.24*d), dark=1.-smoothstep(-.18,.12,d);
+  vec3 o=col*day;
+  vec3 h=normalize(sunv+vec3(0.,0.,1.)); if(mode<.5) o+=vec3(.26,.43,.53)*pow(max(dot(N,h),0.),28.)*water*day*sunOn;   // sun glint
+  o+=(mix(col,vec3(lum),.45)*vec3(.16,.24,.38)*(1.25+1.5*deep)+vec3(1.,.67,.33)*pow(nt.r,.7)*1.5*(1.-.6*deep))*dark;
+  o+=vec3(.055,.022,.0)*exp(-pow(d*8.,2.))*sunOn*(1.-deep)*(1.-.7*nt.g);
+  if(mode<.5) o+=air(d)*pow(1.-N.z,4.)*.75;
+  return o;
+}
 void main(){
   vec2 p=vec2(gl_FragCoord.x, H-gl_FragCoord.y)/dpr;
-  float lon, lat;
+  float lon, lat; vec3 N=vec3(0.,0.,1.);
+  float X=(p.x-c.x)/k, Y=-(p.y-c.y)/k;
   if(mode<0.5){
-    float X=(p.x-c.x)/k, Y=-(p.y-c.y)/k, r2=X*X+Y*Y;
-    if(r2>1.0) discard;
-    float z=sqrt(1.0-r2), cb=cos(rot.y), sb=sin(rot.y);
+    float r2=X*X+Y*Y;
+    if(r2>1.0){                                      // the glow of the air round the globe
+      float r=sqrt(r2), g=1.0-(r-1.0)/.085; if(style<.5||tiled>.5||g<=0.) discard;
+      vec3 a=air(mix(1.,dot(vec3(X,Y,0.)/r,sunv),sunOn))*g*g*g*.62; gl_FragColor=vec4(a,max(a.r,max(a.g,a.b))*.6); return; }
+    float z=sqrt(1.0-r2), cb=cos(rot.y), sb=sin(rot.y); N=vec3(X,Y,z);
     vec3 v=vec3(z*cb+Y*sb, X, -z*sb+Y*cb);           // undo d3's phi rotation
     lon=atan(v.y,v.x)-rot.x; lat=asin(clamp(v.z,-1.,1.));
   } else {
-    lon=(p.x-c.x)/k; lat=-(p.y-c.y)/k;
+    lon=X; lat=Y;
     if(abs(lat)>PI/2.0 || abs(lon)>PI) discard;
     lon-=rot.x;
   }
-  vec3 col;
-  if(tiled<0.5){                                     // Blue Marble backdrop (equirectangular image)
-    float u=lon/(2.0*PI)+0.5, u1=fract(u), u2=fract(u+0.5)-0.5;
-    ${der?'float uu=fwidth(u1)<=fwidth(u2)+1e-6?u1:u2;':'float uu=u1;'}   // avoid a mip seam at the antimeridian
-    col=texture2D(tex,vec2(uu,0.5-lat/PI)).rgb;
-  } else {                                           // one Web-Mercator tile, clipped to its own square
+  vec3 col; vec2 uv=eq(lon,lat);
+  if(tiled<0.5) col=texture2D(tex,uv).rgb;           // backdrop (equirectangular image)
+  else {                                             // one Web-Mercator tile, clipped to its own square
     if(abs(lat)>1.48442222) discard;                 // beyond 85.05 deg: Mercator tiles have no data
-    float X=fract(lon/(2.0*PI)+0.5), Y=0.5-log(tan(PI/4.0+lat/2.0))/(2.0*PI);
-    if(X<clip.x||X>=clip.z||Y<clip.y||Y>=clip.w) discard;
-    col=texture2D(tex,vec2((X-tb.x)/tb.z,(Y-tb.y)/tb.z)).rgb;
+    float MX=fract(lon/(2.0*PI)+0.5), MY=0.5-log(tan(PI/4.0+lat/2.0))/(2.0*PI);
+    if(MX<clip.x||MX>=clip.z||MY<clip.y||MY>=clip.w) discard;
+    col=texture2D(tex,vec2((MX-tb.x)/tb.z,(MY-tb.y)/tb.z)).rgb;
   }
-  float edge=mode<0.5?clamp((1.0-sqrt((p.x-c.x)*(p.x-c.x)+(p.y-c.y)*(p.y-c.y))/k)*k*1.5,0.,1.):1.0;   // soft limb
+  if(style>.5) col=earth(col,lon,lat,N,uv);
+  float edge=mode<0.5?clamp((1.0-sqrt(X*X+Y*Y))*k*1.5,0.,1.):1.0;   // soft limb
   gl_FragColor=vec4(col*edge,edge);
 }`;
   const sh=(t,src)=>{ const o=gl.createShader(t); gl.shaderSource(o,src); gl.compileShader(o); if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
@@ -592,11 +615,13 @@ void main(){
   gl.useProgram(pr);
   const b=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,b); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,1]),gl.STATIC_DRAW);
   const a=gl.getAttribLocation(pr,'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
-  for(const n of ['tex','H','dpr','mode','k','tiled','c','rot','clip','tb','rect']) SAT.U[n]=gl.getUniformLocation(pr,n);
+  for(const n of ['tex','nite','H','dpr','mode','k','tiled','c','rot','clip','tb','rect','style','sun','sunv','sunOn','deep']) SAT.U[n]=gl.getUniformLocation(pr,n);
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
   SAT.gl=gl; SAT.prog=pr;
   SAT.aniso=gl.getExtension('EXT_texture_filter_anisotropic');
-  satc.addEventListener('webglcontextlost',e=>{ e.preventDefault(); SAT.ready=false; SAT.gl=null; SAT.loading=false; SAT.tiles.clear(); SAT.busy=0; });
+  if(!SAT.heard){ SAT.heard=true;
+    satc.addEventListener('webglcontextlost',e=>{ e.preventDefault(); SAT.ready=false; SAT.gl=null; SAT.tex=SAT.day=SAT.nite=null; SAT.tiles.clear(); SAT.busy=0; baseDirty=true; requestDraw(); });   // the plain map meanwhile
+    satc.addEventListener('webglcontextrestored',()=>{ if(S.surface!=='map') satLoad(); }); }
 }
 function satTexture(im,wrapS){
   const gl=SAT.gl, t=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,t);
@@ -607,34 +632,39 @@ function satTexture(im,wrapS){
   if(SAT.aniso) gl.texParameterf(gl.TEXTURE_2D,SAT.aniso.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(8,gl.getParameter(SAT.aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
   return t;
 }
+function satBegin(){   // WebGL ready? (once; on failure the plain map stays)
+  if(SAT.ready) return true; if(SAT.failed) return false;
+  try{ if(!SAT.gl) satInit(); SAT.ready=true; return true; }catch(err){ SAT.failed=true; console.warn('globe imagery:',err); updateSurfaceLabel(); return false; } }
+function satPicture(name,url){   // a world picture (equirectangular) as texture SAT[name], loaded once
+  if(SAT[name]||SAT.asked[name]) return; SAT.asked[name]=1; SAT.loading++; updateSurfaceLabel();
+  const im=new Image(); im.onload=()=>{ SAT.loading--; if(SAT.gl) SAT[name]=satTexture(im,SAT.gl.REPEAT); SAT.asked[name]=0; updateSurfaceLabel(); baseDirty=true; requestDraw(); };
+  im.onerror=()=>{ SAT.loading--; console.warn('picture failed to load',url); updateSurfaceLabel(); setTimeout(()=>{ SAT.asked[name]=0; },30000); }; im.src=url; }
 function satLoad(){
-  if(SAT.ready||SAT.loading||SAT.failed) return; SAT.loading=true; updateSurfaceLabel();
-  try{ if(!SAT.gl) satInit(); }catch(err){ SAT.failed=true; SAT.loading=false; console.warn('satellite view:',err); updateSurfaceLabel(); return; }
-  SAT.ready=true; baseDirty=true; requestDraw();          // tiles start loading from the next drawBase()
-  satImageURL('4k').then(url=>new Promise((res,rej)=>{ const im=new Image(); im.onload=()=>res(im); im.onerror=rej; im.src=url; })).then(im=>{
-    if(!SAT.gl) return; SAT.tex=satTexture(im,SAT.gl.REPEAT); delete window.BLUEMARBLE_4K;
-    SAT.loading=false; updateSurfaceLabel(); baseDirty=true; requestDraw();
-  }).catch(err=>{ SAT.loading=false; console.warn('Blue Marble backdrop failed to load',err); updateSurfaceLabel(); });
-}
-function updateSurfaceLabel(){ const o=el('surface').options[1];
-  o.textContent=SAT.failed?'Satellite (unavailable)':(SAT.badTiles>8&&!SAT.okTiles)?'Satellite (offline: low-res only)':SAT.loading?'Satellite (loading…)':'Satellite'; }
-const tkey=(z,x,y)=>z+'/'+x+'/'+y;
-function satFetch(z,x,y){
-  const key=tkey(z,x,y); let e=SAT.tiles.get(key);
+  if(!satBegin()) return;
+  if(S.surface==='sat') satPicture('tex','lib/bluemarble_4k.jpg');
+  if(S.surface==='earth'){ satPicture('day','lib/earth_day_4k.jpg?v=202612280200'); satPicture('nite','lib/earth_night_4k.jpg?v=202612280200'); }
+  baseDirty=true; requestDraw(); }          // tiles start loading from the next drawBase()
+function updateSurfaceLabel(){ const [e,,o]=el('surface').options;
+  e.textContent=SAT.failed?'Earth (unavailable)':SAT.loading&&S.surface==='earth'?'Earth (loading…)':'Earth';
+  o.textContent=SAT.failed?'Satellite (unavailable)':(SAT.badTiles>8&&!SAT.okTiles)?'Satellite (offline: low-res only)':SAT.loading&&S.surface==='sat'?'Satellite (loading…)':'Satellite'; }
+// layers: s = Sentinel-2 (EOX), b = Blue Marble (NASA GIBS)
+const tkey=(lay,z,x,y)=>lay+'/'+z+'/'+x+'/'+y;
+function satFetch(lay,z,x,y){
+  const key=tkey(lay,z,x,y); let e=SAT.tiles.get(key);
   if(e && (e.tex||e.loading||(e.failedAt && performance.now()-e.failedAt<30000))) return;
-  if(!e){ e={z,x,y,tex:null,loading:false,failedAt:0,last:0}; SAT.tiles.set(key,e); }
+  if(!e){ e={lay,z,x,y,tex:null,loading:false,failedAt:0,last:0}; SAT.tiles.set(key,e); }
   e.loading=true; SAT.busy++;
   const im=new Image(); im.crossOrigin='anonymous'; im.decoding='async';
   im.onload=()=>{ SAT.busy--; e.loading=false; if(!SAT.gl){ SAT.tiles.delete(key); return; } e.tex=satTexture(im,SAT.gl.CLAMP_TO_EDGE); e.last=SAT.frame; SAT.okTiles++;
     if(SAT.okTiles===1) updateSurfaceLabel(); satEvict(); satPump(); baseDirty=true; requestDraw(); };
   im.onerror=()=>{ SAT.busy--; e.loading=false; e.failedAt=performance.now(); SAT.badTiles++; if(SAT.badTiles===9) updateSurfaceLabel(); satPump(); };
-  im.src=TILE_URL(z,x,y);
+  im.src=(lay==='b'?NASA_URL:TILE_URL)(z,x,y);
 }
-function satPump(){ while(SAT.busy<TILE_PAR && SAT.want.length){ const [z,x,y]=SAT.want.shift(); satFetch(z,x,y); } }
+function satPump(){ while(SAT.busy<TILE_PAR && SAT.want.length){ satFetch(...SAT.want.shift()); } }
 function satEvict(){
   if(SAT.tiles.size<=TILE_CAP) return;
-  const old=[...SAT.tiles.values()].filter(e=>e.tex && e.last<SAT.frame-1 && e.z>2).sort((a,b)=>a.last-b.last);
-  for(let i=0;i<old.length && SAT.tiles.size>TILE_CAP;i++){ SAT.gl.deleteTexture(old[i].tex); SAT.tiles.delete(tkey(old[i].z,old[i].x,old[i].y)); }
+  const old=[...SAT.tiles].filter(([,e])=>!e.loading && e.last<SAT.frame-1 && !(e.tex && e.z<=2)).sort((a,b)=>a[1].last-b[1].last);
+  for(let i=0;i<old.length && SAT.tiles.size>TILE_CAP;i++){ if(old[i][1].tex) SAT.gl.deleteTexture(old[i][1].tex); SAT.tiles.delete(old[i][0]); }
 }
 // Which tiles cover the screen at zoom z: sample the screen on a grid, invert the projection, and keep a
 // screen bounding box per tile (padded by one grid step) for the quad the tile is drawn into.
@@ -653,10 +683,10 @@ function satCover(z,step){
   for(const e of out.values()){ e.x0-=step; e.y0-=step; e.x1+=step; e.y1+=step; }
   return out;
 }
-function satDrawTile(z,cx,cy,box){
-  // draw needed tile (z,cx,cy) from its own texture, or from the nearest loaded ancestor
+function satDrawTile(lay,z,cx,cy,box){
+  // draw needed tile (z,cx,cy) of a layer from its own texture, or from the nearest loaded ancestor
   let e=null, az=z, ax=cx, ay=cy;
-  while(az>=0){ e=SAT.tiles.get(tkey(az,ax,ay)); if(e&&e.tex) break; e=null; az--; ax>>=1; ay>>=1; }
+  while(az>=0){ e=SAT.tiles.get(tkey(lay,az,ax,ay)); if(e&&e.tex) break; e=null; az--; ax>>=1; ay>>=1; }
   if(!e) return false;
   const gl=SAT.gl, U=SAT.U, n=1<<z, an=1<<az; e.last=SAT.frame;
   gl.bindTexture(gl.TEXTURE_2D,e.tex);
@@ -664,24 +694,39 @@ function satDrawTile(z,cx,cy,box){
   gl.uniform4f(U.rect,box.x0/W*2-1,1-box.y0/H*2,box.x1/W*2-1,1-box.y1/H*2);
   gl.drawArrays(gl.TRIANGLE_STRIP,0,4); return az===z;
 }
+// the tiles on screen, kept while the view stands still (the sun moves on every frame, the view does not)
+let coverKey='', coverMap=new Map();
+function coverOf(z,step){ const t=projection.translate(), r=projection.rotate(), key=[S.proj,W,H,projection.scale(),t[0],t[1],r[0],r[1]].join();
+  if(key!==coverKey){ coverKey=key; coverMap=new Map(); }
+  const k=z+'/'+step; let c=coverMap.get(k); if(!c){ const m=satCover(z,step), d=b=>Math.hypot((b.x0+b.x1-W)/2,(b.y0+b.y1-H)/2); c=[...m.values()]; for(const b of c) b.d=d(b); c.sort((a,b)=>a.d-b.d); coverMap.set(k,c); }
+  return c; }
 function renderSat(){
-  const gl=SAT.gl; SAT.frame++;
+  const gl=SAT.gl, earth=S.surface==='earth'; SAT.frame++; SAT.sunT=S.t;
   gl.viewport(0,0,satc.width,satc.height); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT);
-  const tr=projection.translate(), ro=projection.rotate(), U=SAT.U;
+  const tr=projection.translate(), ro=projection.rotate(), U=SAT.U, R=projection.scale();
   gl.uniform1i(U.tex,0); gl.uniform1f(U.H,satc.height); gl.uniform1f(U.dpr,satc.width/W);
-  gl.uniform1f(U.mode,S.proj==='globe'?0:1); gl.uniform1f(U.k,projection.scale());
+  gl.uniform1f(U.mode,S.proj==='globe'?0:1); gl.uniform1f(U.k,R);
   gl.uniform2f(U.c,tr[0],tr[1]); gl.uniform2f(U.rot,ro[0]*RAD,ro[1]*RAD);
-  if(SAT.tex){ gl.uniform1f(U.tiled,0); gl.bindTexture(gl.TEXTURE_2D,SAT.tex); gl.uniform4f(U.rect,-1,-1,1,1); gl.drawArrays(gl.TRIANGLE_STRIP,0,4); }
+  gl.uniform1f(U.style,earth?1:0);
+  if(earth){ const ss=subsolar(T0+S.t), a=ss[0]*RAD, o=ss[1]*RAD, v=d3.geoRotation(ro)([ss[1],ss[0]]), l=v[0]*RAD, f=v[1]*RAD;
+    gl.uniform3f(U.sun,Math.cos(a)*Math.cos(o),Math.cos(a)*Math.sin(o),Math.sin(a)); gl.uniform3f(U.sunv,Math.cos(f)*Math.sin(l),Math.sin(f),Math.cos(f)*Math.cos(l));
+    gl.uniform1f(U.sunOn,S.sunlit?1:0); gl.uniform1f(U.deep,Math.max(0,Math.min(1,(Math.log2(S.scale)-2)/3.5)));   // close up, the night side is lighter and the city glow fainter
+    gl.uniform1i(U.nite,1); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D,SAT.nite); gl.activeTexture(gl.TEXTURE0); }
+  const back=earth?SAT.day:SAT.tex;
+  if(back){ gl.uniform1f(U.tiled,0); gl.bindTexture(gl.TEXTURE_2D,back); gl.uniform4f(U.rect,-1,-1,1,1); gl.drawArrays(gl.TRIANGLE_STRIP,0,4); }
   // zoom level: about one tile pixel per screen pixel (device pixels capped so phones stay light)
-  const dprE=Math.min(DPR,HQT?4:COARSE?1.5:2), R=projection.scale();
+  const dprE=Math.min(DPR,HQT?4:COARSE?1.5:2);
   const z=Math.max(1,Math.min(TILE_MAXZ,Math.floor(Math.log2(2*Math.PI*R*dprE/256)+0.4))), zc=Math.max(0,z-3);
-  const step=COARSE?20:16, fine=satCover(z,step), coarse=satCover(zc,step*2);
-  gl.uniform1f(U.tiled,1);
-  const want=[], cxs=W/2, cys=H/2, dist=b=>Math.hypot((b.x0+b.x1)/2-cxs,(b.y0+b.y1)/2-cys);
-  for(const b of coarse.values()){ if(!satDrawTile(zc,b.x,b.y,b)) want.push([0,zc,b.x,b.y]); }
-  const fl=[...fine.values()].sort((a,b)=>dist(a)-dist(b));
-  for(const b of fl){ if(!satDrawTile(z,b.x,b.y,b)) want.push([1+dist(b),z,b.x,b.y]); }
-  SAT.want=want.sort((a,b)=>a[0]-b[0]).map(w=>[w[1],w[2],w[3]]);
+  const step=COARSE?20:16, want=[], put=(lay,z,step,pr)=>{ for(const b of coverOf(z,step)) if(!satDrawTile(lay,z,b.x,b.y,b)) want.push([pr?pr+b.d:0,lay,z,b.x,b.y]); };
+  gl.uniform1f(U.tiled,1); SAT.eox=!earth;
+  if(!earth){ put('s',zc,step*2,0); put('s',z,step,1); }
+  else if(z>4){   // up to zoom 4 the world picture is just as sharp
+    if(zc>4) put('b',Math.min(zc,NASA_MAXZ),step*2,0);
+    put('b',Math.min(z,NASA_MAXZ),step,1);
+    if(z>NASA_MAXZ){   // closer in than Blue Marble goes: Sentinel-2, once its tiles cover the whole view (no patchwork of the two)
+      const has=b=>{ for(let a=zc,x=b.x,y=b.y;a>=0;a--,x>>=1,y>>=1){ const e=SAT.tiles.get(tkey('s',a,x,y)); if(e&&e.tex) return true; } return false; }, under=coverOf(zc,step*2);
+      if(under.every(has)){ SAT.eox=true; put('s',zc,step*2,0); put('s',z,step,1); } else for(const b of under) want.push([0,'s',zc,b.x,b.y]); } }
+  SAT.want=want.sort((a,b)=>a[0]-b[0]).map(w=>w.slice(1));
   satPump();
 }
 // ---------- detailed coastlines, borders, outlines, cities and nautical charts (lib/geomap.js)
@@ -689,18 +734,24 @@ const GEO=makeGeo({S,getBuf,getJSON,coarse:COARSE,projection:()=>projection,size
   centre:()=>projection.invert([W/2,H/2])||[0,0], redraw:()=>{ baseDirty=true; requestDraw(); },
   status:t=>{ el('mdState').textContent=t; }, credits:()=>{ const p=GEO.parts(); stage.classList.toggle('charts',p.charts); el('atNoaa').hidden=!p.noaa; }});
 setTimeout(()=>{ if(!COARSE) GEO.prefetch(); },6000);
-function satActive(){ return S.surface==='sat' && SAT.ready && SAT.gl; }
+// a quiet starfield behind the Earth surface (decorative: random points, not a star chart)
+const SKY=(()=>{ const c=document.createElement('canvas'), n=700; c.width=c.height=n; const x=c.getContext('2d'); let s=7; const r=()=>(s=(s*16807)%2147483647)/2147483647;
+  for(let k=0;k<260;k++){ const m=r(); x.globalAlpha=.15+.6*m*m*m; x.fillStyle=r()<.2?'#ffe6c4':r()<.3?'#c4d8ff':'#fff'; const d=.5+m*m*.9; x.beginPath(); x.arc(r()*n,r()*n,d,0,6.3); x.fill(); } return c; })();
+stage.style.setProperty('--sky',`url(${SKY.toDataURL()})`);
+function earthActive(){ return S.surface==='earth' && SAT.ready && SAT.gl && SAT.day && SAT.nite; }   // until its pictures are in, the plain map shows
+function satActive(){ return (S.surface==='sat' && SAT.ready && SAT.gl) || earthActive(); }
 
 function drawBase(){
   makeProjection(); makeLandPath();
   bctx.clearRect(0,0,W,H);
-  satc.style.display=satActive()?'block':'none'; stage.classList.toggle('sat',!!satActive());
+  satc.style.display=satActive()?'block':'none'; const ea=!!earthActive(); stage.classList.toggle('sat',!!satActive()); stage.classList.toggle('earth',ea); stage.classList.toggle('sky',ea&&S.proj==='globe');
   if(satActive()){
-    renderSat();
-    bctx.beginPath(); path(grat); bctx.strokeStyle='rgba(255,255,255,.10)'; bctx.lineWidth=.6; bctx.stroke();
+    renderSat(); stage.classList.toggle('eox',SAT.eox);
+    bctx.beginPath(); path(grat); bctx.strokeStyle=ea?'rgba(255,255,255,.06)':'rgba(255,255,255,.10)'; bctx.lineWidth=.6; bctx.stroke();
+    if(ea) GEO.drawCoast(bctx);
     if(!GEO.drawLines(bctx,true)){ bctx.beginPath(); lpath(borders); bctx.strokeStyle='rgba(255,255,255,.22)'; bctx.lineWidth=.5; bctx.stroke(); }
     GEO.drawCharts(bctx);
-    bctx.beginPath(); path(sphere); bctx.strokeStyle='rgba(120,170,255,.45)'; bctx.lineWidth=1.2; bctx.stroke();
+    if(!ea){ bctx.beginPath(); path(sphere); bctx.strokeStyle='rgba(120,170,255,.45)'; bctx.lineWidth=1.2; bctx.stroke(); }
     drawInsights(bctx); drawEEZ(bctx); drawLanes(bctx); GEO.drawCities(bctx);
     baseDirty=false; return;
   }
@@ -831,7 +882,7 @@ const FADE=900, PRES=new Uint8Array(NS), APPEAR=new Float64Array(NS);
 function startShips(){ if(S.started) return; S.started=true; const h=el('starthint'); h.style.opacity=0; setTimeout(()=>h.remove(),700); requestDraw(); }
 function drawShips(){
   sctx.clearRect(0,0,W,H);
-  if(S.night) drawNight();
+  if(S.night && !earthActive()) drawNight();   // the Earth surface has its own light
   if(!S.started){ drawn=[]; updateLegend(new Array(CATS.length).fill(0),0); return; }
   const now=performance.now(), fading=[];
   center=[-S.rot[0],-S.rot[1]]; { const a=center[1]*RAD,o=center[0]*RAD; CX=Math.cos(a)*Math.cos(o); CY=Math.cos(a)*Math.sin(o); CZ=Math.sin(a); }
@@ -1730,17 +1781,19 @@ function centerOn(lon,lat){ if(S.proj==='globe') S.rot=[-lon,-lat]; else { S.rot
 // The button shows a small picture of the style it switches TO.
 const THUMB_LAND=['M-2 14C8 6 18 10 24 18S34 30 28 40 14 50 6 46-4 30-2 14Z','M36 4C46 0 58 6 62 14V34C54 30 46 32 40 26S30 10 36 4Z','M34 46C40 42 50 44 54 52V62H30C30 56 30 50 34 46Z'];
 const THUMB={
+  earth:`<svg viewBox="0 0 60 60" aria-hidden="true"><defs><radialGradient id="tE" cx=".34" cy=".32" r=".8"><stop offset="0" stop-color="#4f9bd0"/><stop offset=".5" stop-color="#154a80"/><stop offset="1" stop-color="#040b1c"/></radialGradient></defs><rect width="60" height="60" fill="#03060d"/><circle cx="30" cy="27" r="22.5" fill="#3f8fe0" opacity=".35"/><circle cx="30" cy="27" r="21" fill="url(#tE)"/><path d="M17 14C22 10 28 12 30 17S26 24 27 28 21 36 18 32 12 20 17 14Z" fill="#6f8b45"/><path d="M36 20C42 17 47 21 48 27S43 40 39 37 32 24 36 20Z" fill="#4d5a35" opacity=".8"/><circle cx="7" cy="9" r=".7" fill="#fff"/><circle cx="53" cy="7" r=".9" fill="#fff"/></svg>`,
   sat:`<svg viewBox="0 0 60 60" aria-hidden="true"><rect width="60" height="60" fill="#0a2742"/><path d="${THUMB_LAND[0]}" fill="#4d6a2c"/><path d="M6 22C10 18 16 20 18 26S14 36 9 33Z" fill="#9a8550"/><path d="${THUMB_LAND[1]}" fill="#5b7833"/><path d="M44 12C48 10 54 14 52 20S44 22 44 12Z" fill="#a8925c"/><path d="${THUMB_LAND[2]}" fill="#677a36"/><path d="M20 30C24 32 26 36 24 40" stroke="#2f5d7a" stroke-width="1.2" fill="none"/><ellipse cx="20" cy="8" rx="9" ry="2.5" fill="#fff" opacity=".55"/><ellipse cx="47" cy="39" rx="7" ry="2" fill="#fff" opacity=".45"/></svg>`,
   map:`<svg viewBox="0 0 60 60" aria-hidden="true"><rect width="60" height="60" fill="#0f2240"/><path d="M0 15H60M0 30H60M0 45H60M15 0V60M30 0V60M45 0V60" stroke="#78a0d0" stroke-opacity=".18" stroke-width=".8"/>${THUMB_LAND.map(d=>`<path d="${d}" fill="#24344f" stroke="#5a7aa8" stroke-width="1"/>`).join('')}<path d="M12 26L22 34" stroke="#8ca5cd" stroke-opacity=".5" stroke-width=".8"/><circle cx="40" cy="38" r="1.8" fill="#4fb3ff"/><circle cx="33" cy="22" r="1.8" fill="#ff6b5e"/></svg>`};
+const NEXTSURF={earth:'sat',sat:'map',map:'earth'};   // what the picture button switches to
 function setSurface(v,init){
-  S.surface=v; el('surface').value=v; if(v==='sat') satLoad();
-  const other=v==='sat'?'map':'sat';
-  el('layerThumb').innerHTML=THUMB[other]; el('layerLbl').textContent=other==='sat'?'Satellite':'Map';
-  el('layerBtn').title=other==='sat'?'Switch to satellite imagery':'Switch to the map';
+  S.surface=v; el('surface').value=v; if(v!=='map'){ if(init) setTimeout(satLoad); else satLoad(); } updateSurfaceLabel();
+  const o=NEXTSURF[v]; el('layerThumb').innerHTML=THUMB[o]; el('layerLbl').textContent={sat:'Satellite',map:'Map',earth:'Earth'}[o];
+  el('layerBtn').title={sat:'Switch to detailed satellite imagery',map:'Switch to the plain map',earth:'Switch to the Earth from space'}[o];
+  el('night').checked=v==='earth'?S.sunlit:S.night;
   if(!init){ baseDirty=true; requestDraw(); }
 }
 el('surface').onchange=e=>setSurface(e.target.value);
-el('layerBtn').onclick=()=>setSurface(S.surface==='sat'?'map':'sat');
+el('layerBtn').onclick=()=>setSurface(NEXTSURF[S.surface]);
 setSurface(S.surface,true);
 el('proj').onchange=e=>{ S.proj=e.target.value; S.scale=1; S.tx=0; S.ty=0; if(S.proj==='map') S.rot=[0,0]; else S.rot=[-20,-15]; baseDirty=true; requestDraw(); };
 el('speed').onchange=e=>S.speed=+e.target.value;
@@ -1748,7 +1801,7 @@ el('persist').onchange=e=>{ S.persist=+e.target.value; requestDraw(); };
 el('trail').onchange=e=>{ S.trail=+e.target.value; requestDraw(); };
 el('skip').onchange=e=>S.skip=e.target.checked;
 el('heading').onchange=e=>{ S.heading=e.target.checked; requestDraw(); };
-el('night').onchange=e=>{ S.night=e.target.checked; requestDraw(); };
+el('night').onchange=e=>{ if(S.surface==='earth'){ S.sunlit=e.target.checked; baseDirty=true; } else S.night=e.target.checked; requestDraw(); };
 el('iss').onchange=e=>{ S.iss=e.target.checked; if(!S.iss){ ISSTXT=''; ictx.clearRect(0,0,W,H); } requestDraw(); };
 el('follow').onchange=e=>{ S.follow=e.target.checked; if(S.follow){ S.spin=false; el('spin').checked=false; } requestDraw(); };
 el('spin').onchange=e=>{ S.spin=e.target.checked; if(S.spin && S.follow){ S.follow=false; el('follow').checked=false; } spinHold=0; };
@@ -1798,7 +1851,7 @@ function requestDraw(){ if(!pending){ pending=true; requestAnimationFrame(frame)
 function frame(){ pending=false; render(); }
 function render(){
   if(S.follow && ISS){ const q=issAt(T0+S.t); if(q){ if(S.proj==='globe'){ const la=Math.max(-80,q[0]-FOLLOW_TILT/S.scale); if(Math.abs(S.rot[0]+q[1])>0.05||Math.abs(S.rot[1]+la)>0.05){ S.rot=[-q[1],-la]; baseDirty=true; } } else { centerOn(q[1],q[0]); } } }
-  if(baseDirty) drawBase(); else makeProjection();
+  if(baseDirty) drawBase(); else { makeProjection(); if(earthActive() && S.sunlit && Math.abs(S.t-SAT.sunT)>=90) renderSat(); }   // the sun has moved on
   drawShips(); drawTimeline();
   el('timecode').innerHTML=stamp(S.t)+'<small>UTC · day '+(Math.floor(S.t/86400)+1)+' of '+Math.ceil(tEnd/86400)+'</small>';
   const h=(S.t/3600)|0; let inGap=true; for(let k=Math.max(0,h-6);k<=h;k++) if(hasData(k)){inGap=false;break;}
@@ -1853,7 +1906,8 @@ function recSize(fmt,small,res){   // even pixel size of the clip, keeping the g
 }
 function recCompose(){ composeTo(REC.x,REC.c.width,REC.c.height); }
 function composeTo(x,w,h){
-  x.globalAlpha=1; x.fillStyle='#0b1220'; x.fillRect(0,0,w,h);
+  x.globalAlpha=1; x.fillStyle=earthActive()&&S.proj==='globe'?'#03060d':'#0b1220'; x.fillRect(0,0,w,h);
+  if(earthActive()&&S.proj==='globe'){ x.fillStyle=x.createPattern(SKY,'repeat'); x.fillRect(0,0,w,h); }
   const sw=base.width, sh=base.height; if(!sw||!sh) return;
   const s=Math.min(w/sw,h/sh), dw=sw*s, dh=sh*s, ox=(w-dw)/2, oy=(h-dh)/2;   // fit (the window may turn while recording)
   if(satActive()) x.drawImage(satc,ox,oy,dw,dh);
@@ -1865,7 +1919,8 @@ function composeTo(x,w,h){
   x.fillStyle='#ffffff'; x.fillText(txt,pad*0.6+pad,h-pad*0.6-pad*0.8-fs*0.12);
   { const g=GEO.parts(), cr=['Map © OpenStreetMap contributors, Natural Earth'];
     if(g.charts) cr.unshift('Sea marks © OpenSeaMap (CC BY-SA 2.0)'+(g.noaa?', charts: NOAA':'')+', not for navigation');
-    if(satActive()) cr.unshift('Imagery: EOxCloudless 2024, EOX IT Services (CC BY-NC-SA 4.0), Copernicus Sentinel data');
+    if(earthActive()) cr.unshift('Earth: NASA Blue Marble, Black Marble (NASA GIBS)');
+    if(satActive()&&SAT.eox) cr.unshift('Imagery: EOxCloudless 2024, EOX IT Services (CC BY-NC-SA 4.0), Copernicus Sentinel data');
     let f2=Math.max(8,Math.round(fs*0.5)); x.font=`${f2}px system-ui,sans-serif`; const room=w-tw-pad*5, wide=Math.max(...cr.map(t=>x.measureText(t).width));
     if(wide>room){ f2=Math.max(7,Math.floor(f2*room/wide)); x.font=`${f2}px system-ui,sans-serif`; }
     x.textAlign='right'; x.lineWidth=2.5; x.strokeStyle='rgba(5,12,24,.75)'; x.fillStyle='rgba(255,255,255,.8)';
