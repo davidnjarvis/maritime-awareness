@@ -463,7 +463,7 @@ document.documentElement.classList.toggle('phone',PHONE_MQ.matches);
 <script src="lib/d3.min.js"></script>
 <script src="lib/topojson-client.min.js"></script>
 <script src="lib/world.js"></script>
-<script src="lib/geomap.js?v=202612280010"></script>
+<script src="lib/geomap.js?v=202612280200"></script>
 <script src="data/surveys/index.js?v=202612270143"></script>
 <script>
 (async function(){
@@ -483,7 +483,7 @@ async function getBuf(url){
   if(!('DecompressionStream' in window)) throw new Error('This browser is too old to unpack the data (needs DecompressionStream).');
   return await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
 }
-const M=await getJSON('data/manifest.json');
+const M=await getJSON('data/manifest.json?v=202612280200');
 const D={t0:M.t0, categories:M.categories, days:M.days, src_days:M.src_days, dl_days:M.dl_days, vr:M.has_vr, n_dl:M.n_dl, n:M.n};
 const START=new Uint32Array(M.ntracks+1), T=new Uint32Array(M.n), LAT=new Float32Array(M.n), LON=new Float32Array(M.n),
       SOG=new Uint16Array(M.n), COG=new Uint16Array(M.n), SRC=new Uint8Array(M.n), VR=new Uint8Array(M.n).fill(255);
@@ -736,13 +736,12 @@ function slerp(la1,lo1,la2,lo2,f){
   return [Math.atan2(z,Math.hypot(x,y))/RAD, Math.atan2(y,x)/RAD];
 }
 // ---------- predicted sea routes ("Sea routes" toggle, on by default; the file loads in the background)
-// Where the straight line between two fixes crosses land and both fixes lie in open water, a water-only
-// route was precomputed offline (scripts/sea_routes.py: Natural Earth land test + Marnet shipping-lane
-// network, with checks that keep river/canal traffic straight). With the toggle on, ships glide along that
-// route at constant speed. These stretches are predictions, never recorded data, and are drawn as a dotted
+// Where the straight line between two fixes crosses land, a water-only route was precomputed offline on the same
+// coastline the viewer draws (data/geo, harbours, rivers and canals included): no routed or straight stretch touches
+// more than 50 m of land in a row. With the toggle on, ships glide along that route at constant speed. These stretches are predictions, never recorded data, and are drawn as a dotted
 // magenta line (labelled "predicted" on the selected ship's track). A predicted stretch is never drawn across land:
-// hops whose straight line crosses land and that have no acceptable sea route (it would cross land itself, is too
-// long to sail in the time, or no route was found) are listed as "gap" hops (SR.gap), and like the routed hops
+// hops whose straight line crosses land and that have no acceptable route (fixes more than 3 days apart, no way by
+// water, or too long to sail in the time) are listed as "gap" hops (SR.gap), and like the routed hops
 // while the toggle is off, they get no line and no glide: only their two fixes are drawn.
 const PRED='#ff3df2';
 const SR={ready:false,loading:false,failed:false,seg:null,off:null,lat:null,lon:null,gap:null,cache:new Map()};
@@ -760,13 +759,14 @@ function routeIdx(j){   // index of the predicted route for hop j -> j+1, or -1 
   if(!S.sea||!SR.ready) return -1; return sortedFind(SR.seg,j);
 }
 function gapHop(j){     // hop j crosses land with no predicted stretch to show: no line and no glide, only the two fixes
-  if(!SR.ready) return false; return sortedFind(SR.gap,j)>=0 || (!S.sea && sortedFind(SR.seg,j)>=0);
+  if(!SR.ready) return true;     // not known yet which hops cross land: no line between fixes until the route file is in
+  return sortedFind(SR.gap,j)>=0 || (!S.sea && sortedFind(SR.seg,j)>=0);
 }
 function routeGeom(r,j){   // [lat,lon] points from fix j via the waypoints to fix j+1, with cumulative great-circle length
   let g=SR.cache.get(r); if(g && g.j===j) return g;
   const pts=[[LAT[j],LON[j]]]; for(let k=SR.off[r];k<SR.off[r+1];k++) pts.push([SR.lat[k]/1e5,SR.lon[k]/1e5]); pts.push([LAT[j+1],LON[j+1]]);
   const cum=[0]; for(let k=1;k<pts.length;k++) cum.push(cum[k-1]+gcDeg(pts[k-1],pts[k]));
-  g={j,pts,cum,total:cum[cum.length-1]}; if(SR.cache.size>4000) SR.cache.clear(); SR.cache.set(r,g); return g;
+  g={j,pts,cum,total:cum[cum.length-1]}; if(SR.cache.size>=20000){ let n=2000; for(const k of SR.cache.keys()){ SR.cache.delete(k); if(!--n) break; } } SR.cache.set(r,g); return g;
 }
 function gcDeg(a,b){ const p1=a[0]*RAD,p2=b[0]*RAD,dl=(b[1]-a[1])*RAD; const h=Math.sin((p2-p1)/2)**2+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2; return 2*Math.asin(Math.min(1,Math.sqrt(h)))/RAD; }
 function routeAt(g,f){   // position at fraction f of the route length, and the index of the waypoint before it
@@ -811,6 +811,13 @@ function drawNight(){
 // Trails fade along the tail: each trail is split by age into TRB bands (newest first), each stroked fainter.
 const TRB=6, TRA=[.62,.5,.38,.27,.17,.08];
 let drawn=[]; // [x,y,i,j,interp,pred]
+// Long stretches are drawn in short steps along the path the ship really follows (slerp), so that the drawn line is
+// the line that was checked against the coastline, and not a straight chord on the screen.
+function lineStep(){ return Math.max(.05,Math.min(1,8/(projection.scale()*RAD))); }   // degrees, about 8 px
+function denseTo(a,b,step,put){   // the points between a and b ([lat,lon]) at most `step` degrees apart, then b
+  let dl=Math.abs(b[1]-a[1]); if(dl>180) dl=360-dl; const d=Math.max(Math.abs(b[0]-a[0]),dl*Math.cos(Math.min(Math.abs(a[0]),Math.abs(b[0]))*RAD)), n=Math.min(400,Math.ceil(d/step));
+  for(let k=1;k<n;k++){ const q=slerp(a[0],a[1],b[0],b[1],k/n); put(q[0],q[1]); } put(b[0],b[1]); }
+function denseList(pts){ const out=[], st=lineStep(); pts.forEach((p,k)=>{ if(k) denseTo(pts[k-1],p,st,(la,lo)=>out.push([la,lo])); else out.push(p); }); return out; }
 function penOf(path){ return {path,on:false,px:0}; }
 function penJump(pen,lat,lon){ pen.on=false; penTo(pen,lat,lon); }
 function penTo(pen,lat,lon){
@@ -831,7 +838,7 @@ function drawShips(){
   FIXTOL=S.playing?Math.max(300,S.speed*0.35):300;
   const t=S.t, zoomed=S.scale>=4 && S.heading, r=S.scale>=8?2.6:S.scale>=3?2.1:1.6;
   const counts=new Array(CATS.length).fill(0), paths=CATS.map(()=>new Path2D()), fpaths=CATS.map(()=>new Path2D()), hpaths=CATS.map(()=>new Path2D()), fhpaths=CATS.map(()=>new Path2D()), ticks=CATS.map(()=>new Path2D()), trails=CATS.map(()=>Array.from({length:TRB},()=>new Path2D()));
-  drawn=[]; let total=0; const predTrail=new Path2D(), predRing=new Path2D(); trailSkipped=0;
+  drawn=[]; let total=0; const predTrail=new Path2D(), predRing=new Path2D(), step=lineStep(); trailSkipped=0;
   const ezh=typeof EZ!=='undefined'&&EZ.on&&EZ.hl&&!!EZ.d; const outside=new Path2D(); let nOut=0;
   const wlh=typeof WL!=='undefined'&&WL.hit, wlg=wlh&&WL.grey, wlRing=WL_COL.map(()=>new Path2D());
   for(let i=0;i<NS;i++){
@@ -860,14 +867,15 @@ function drawShips(){
       const back=(j,from)=>{   // hop j (fix j -> j+1), drawn backwards from position `from` ([lat,lon,waypoint]) to max(T[j], tw)
         const g=T[j+1]-T[j], fs=T[j]>=tw||g<=0?0:(tw-T[j])/g, r=routeIdx(j);
         if(r>=0){ const rg=routeGeom(r,j), e=fs>0?routeAt(rg,fs):null; penJump(pred,from[0],from[1]);
-          for(let w=from[2];w>(e?e[2]:-1);w--) penTo(pred,rg.pts[w][0],rg.pts[w][1]); if(e) penTo(pred,e[0],e[1]); return; }
+          let prev=from; const put=(la,lo)=>penTo(pred,la,lo);
+          for(let w=from[2];w>(e?e[2]:-1);w--){ denseTo(prev,rg.pts[w],step,put); prev=rg.pts[w]; } if(e) denseTo(prev,e,step,put); return; }
         if(fastHop(j)||gapHop(j)){ trailSkipped++; return; }
         // time runs back from the `from` end (t1) to the window start or fix j (t0); cut at the age-band edges
         const t1=Math.min(t,T[j+1]), t0=Math.max(tw,T[j]); if(!(t1>t0)) return;
         const at=u=>u>=t1?from:slerp(LAT[j],LON[j],LAT[j+1],LON[j+1],g>0?(u-T[j])/g:0);
         let u=t1, q=from;
         while(u>t0){ const b=Math.min(TRB-1,Math.max(0,Math.floor((t-u)/bw+1e-9))), ue=Math.max(t0,t-(b+1)*bw);
-          const pen=pens[b]; penJump(pen,q[0],q[1]); const q2=ue<=T[j]?[LAT[j],LON[j]]:at(ue); penTo(pen,q2[0],q2[1]); u=ue; q=q2; } };
+          const pen=pens[b]; penJump(pen,q[0],q[1]); const q2=ue<=T[j]?[LAT[j],LON[j]]:at(ue); denseTo(q,q2,step,(la,lo)=>penTo(pen,la,lo)); u=ue; q=q2; } };
       if(p.r>=0||p.f>0) back(k,[p.lat,p.lon,p.wk]);
       while(k>START[i] && T[k]>tw){ const rg=routeIdx(k-1)>=0?routeGeom(routeIdx(k-1),k-1):null; back(k-1,[LAT[k],LON[k],rg?rg.pts.length-2:0]); k--; }
     }
@@ -969,13 +977,13 @@ function drawSelected(){
     else if(k<kb && (fastHop(k)||gapHop(k))) rec.push(null);       // conflicting fixes or a land-crossing gap: dots, no line between them
   }
   const recPts=[]; let run=[];
-  for(const p of rec){ if(p) run.push(p); else { recPts.push(...projPts(run),null); run=[]; } }
-  recPts.push(...projPts(run));
+  for(const p of rec){ if(p) run.push(p); else { for(const q of projPts(denseList(run))) recPts.push(q); recPts.push(null); run=[]; } }
+  for(const q of projPts(denseList(run))) recPts.push(q);
   // the white run restarts at the far end of each predicted hop
   sctx.beginPath(); strokePts(sctx,recPts);
   sctx.strokeStyle='rgba(255,255,255,.85)'; sctx.lineWidth=1.4; sctx.setLineDash([4,3]); sctx.stroke(); sctx.setLineDash([]);
   if(preds.length){
-    const pp=preds.map(projPts);
+    const pp=preds.map(p=>projPts(denseList(p)));
     sctx.beginPath(); for(const q of pp) strokePts(sctx,q);
     sctx.strokeStyle=PRED; sctx.lineWidth=1.8; sctx.setLineDash([2,4]); sctx.lineCap='round'; sctx.stroke(); sctx.setLineDash([]); sctx.lineCap='butt';
     sctx.font='600 11px system-ui,sans-serif'; sctx.textAlign='center'; sctx.lineWidth=3; sctx.strokeStyle='rgba(5,12,24,.85)'; sctx.fillStyle=PRED;
@@ -2195,8 +2203,8 @@ const DENSCOL=['rgba(70,90,170,.22)','rgba(60,120,200,.28)','rgba(50,160,220,.34
 function drawInsights(ctx){ if(!INS||!INS.open||!INS.d) return;
   if(INS.heat==='clash') INS.clash.forEach((g,k)=>drawCells(ctx,g,CLASHCOL[k]));
   if(INS.heat==='dens') (S.scale<2.5?INS.dens2:INS.dens).forEach((g,k)=>drawCells(ctx,g,DENSCOL[k]));
-  if(INS.mark){ const m=INS.mark; ctx.save(); ctx.setLineDash([5,4]); ctx.beginPath(); path({type:'LineString',coordinates:[[m.a[1],m.a[0]],[m.b[1],m.b[0]]]});
-    ctx.strokeStyle='rgba(255,255,255,.85)'; ctx.lineWidth=1.4; ctx.stroke(); ctx.setLineDash([]);
+  if(INS.mark){ const m=INS.mark; ctx.save();   // only the two places: a line between them would often run over land
+    ctx.lineWidth=1.4;
     for(const [p,col,lab] of [[m.a,'#ffffff','last seen'],[m.b,'#ffe066','reappeared']]){ if(d3.geoDistance([-S.rot[0],-S.rot[1]],[p[1],p[0]])>Math.PI/2-0.01 && S.proj==='globe') continue;
       const q=projection([p[1],p[0]]); if(!q) continue; ctx.beginPath(); ctx.arc(q[0],q[1],7,0,7); ctx.strokeStyle=col; ctx.lineWidth=2; ctx.stroke();
       ctx.font='600 11px system-ui,sans-serif'; ctx.fillStyle=col; ctx.shadowColor='#000'; ctx.shadowBlur=3; ctx.fillText(lab,q[0]+10,q[1]-8); ctx.shadowBlur=0; } ctx.restore(); } }
@@ -2216,7 +2224,7 @@ function insRender(){ const d=INS.d; if(!d) return; const b=el('insBody');
       `<div>quiet <b>${fmtD(x.gap_h)}</b> · moved <b>${x.km.toLocaleString()} km</b> <span class="m">(≥ ${x.kn} kn average)</span></div>`+
       `<div class="m">last seen ${stamp(x.t0)} · ${esc(x.a_area)} · ${fmtPos(x.a)}</div><div class="m">reappeared ${stamp(x.t1)} · ${esc(x.b_area)} · ${fmtPos(x.b)}</div>`+
       `<div class="go"><a data-w="a">▸ last seen</a><a data-w="b">▸ reappeared</a><span class="m">others heard on ${Math.round(x.cover*100)}% of the quiet days</span></div></div>`).join('');
-    h+=`<details class="how"><summary>How this was worked out</summary><p>For every ship track, each pair of consecutive fixes ${R.min_days}–${R.max_days} days apart that are at least ${R.min_km} km apart, reachable at ≤ ${R.max_kn} kn average speed. The ship had to be heard normally on both sides (at least 3 fixes in the 2 days before and after). And for at least ${Math.round(R.min_cover*100)}% of the quiet days, GLASS had to be hearing at least 3 other ships near where the ship should have been: on the great circle between the two fixes at constant speed, in the same or a neighbouring 2° cell. That throws out gaps caused by days without data, by routes around land, and by the low-yield seas in <i>Signal clashes</i>. Shared or default MMSIs are left out.</p><p>Why a ship went quiet can't be told from this data. Its AIS may have been switched off, it may have been in port, or its signal may simply not have been decoded. The dashed line joins the two fixes; it is not the route.</p></details>`; }
+    h+=`<details class="how"><summary>How this was worked out</summary><p>For every ship track, each pair of consecutive fixes ${R.min_days}–${R.max_days} days apart that are at least ${R.min_km} km apart, reachable at ≤ ${R.max_kn} kn average speed. The ship had to be heard normally on both sides (at least 3 fixes in the 2 days before and after). And for at least ${Math.round(R.min_cover*100)}% of the quiet days, GLASS had to be hearing at least 3 other ships near where the ship should have been: on the great circle between the two fixes at constant speed, in the same or a neighbouring 2° cell. That throws out gaps caused by days without data, by routes around land, and by the low-yield seas in <i>Signal clashes</i>. Shared or default MMSIs are left out.</p><p>Why a ship went quiet can't be told from this data. Its AIS may have been switched off, it may have been in port, or its signal may simply not have been decoded. The two rings mark the two fixes. No line is drawn between them, because the route is not known.</p></details>`; }
   else if(INS.tab==='clash'){ const c=d.clash;
     h+=`<p class="lead">On a typical pass GLASS decoded <b>${Math.round(c.y_ref*100)}%</b> of the ships known to be under it that day. Over the seas shaded red it decoded far fewer: there, too many ships were transmitting at once and their messages overlapped. Worst areas, by where the ISS was:</p>`;
     h+=c.worst.map((x,k)=>`<div class="it" data-k="${k}"><div><b>${esc(x.area)}</b> <span class="m">${fmtPos([x.lat,x.lon])}</span></div><div>heard <b>${Math.round(x.y*100)}%</b> of known ships per pass <span class="m">(median ${x.hmed} of ${x.kmed}; ${x.n} passes)</span></div><div class="go"><a>▸ busiest pass: ${stamp(x.t)} · ${x.bh} of ${x.bk} heard</a></div></div>`).join('');
