@@ -1,9 +1,11 @@
 Third-party components bundled with this site
 =============================================
 
+A short table of all terms is in DATA-LICENSES.md. The MIT licence in LICENSE covers this site's own code only.
+
 d3 v7.9.0 (lib/d3.min.js) - https://d3js.org
 topojson-client v3.1.0 (lib/topojson-client.min.js) - https://github.com/topojson/topojson-client
-world-atlas v2.0.2 land/countries 1:50m (inside lib/world.js) - https://github.com/topojson/world-atlas
+world-atlas v2.0.2 countries 1:50m (inside lib/world.js) - https://github.com/topojson/world-atlas
   (derived from Natural Earth, public domain - https://www.naturalearthdata.com)
 Satellite view (not stored in this site; tiles are loaded from EOX's tile service when Satellite is chosen):
   EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024),
@@ -45,7 +47,7 @@ lib/earth_day_4k.jpg, lib/earth_night_4k.jpg - made from NASA pictures: Blue Mar
 Clouds of the day (Map details; loaded from NASA GIBS only when switched on, not stored in this site): VIIRS Corrected
   Reflectance (True Color), Suomi NPP, for the date shown; the viewer keeps only the bright, colourless parts.
 
-data/sea_routes.bin.gz - predicted water-only paths for the "Sea routes" toggle, plus the land-crossing hops with no acceptable route (shown as fixes only), computed offline on
+Sea routes (columns kind, wn, wlat, wlon and the r... ones in data/s and data/t) - predicted water-only paths for the "Sea routes" toggle, plus the land-crossing hops with no acceptable route (shown as fixes only), computed offline on
   the coastline in data/geo ((c) OpenStreetMap contributors, ODbL 1.0); part of the open-sea routes come from
   searoute-py (Apache-2.0, https://github.com/genthalili/searoute-py) on its Marnet shipping-lane network
   (derived from Eurostat SeaRoute, EUPL-1.2, https://github.com/eurostat/searoute, originally based on Oak Ridge
@@ -55,8 +57,8 @@ data/sea_routes.bin.gz - predicted water-only paths for the "Sea routes" toggle,
 data/shipping_lanes.js - the "Shipping lanes" menu: Benden, P. (2022). Global Shipping Lanes [Data set]. Zenodo.
   https://doi.org/10.5281/zenodo.6361763 (https://github.com/newzealandpaul/Shipping-Lanes), georeferenced from the
   CIA "Map of the World's Oceans" (2012, public domain). The repository's LICENSE file is CC BY 4.0 (excluding
-  Statista); its README names CC BY-SA 4.0 and its Zenodo record CC BY-NC 4.0. This non-commercial site credits the
-  source and offers the converted file under the same terms. Chokepoint list: U.S. Energy Information
+  Statista); its README names CC BY-SA 4.0 and its Zenodo record CC BY-NC 4.0. The three do not agree,
+  so treat the converted file as non-commercial (CC BY-NC 4.0) until the author has cleared it up. Chokepoint list: U.S. Energy Information
   Administration, "World Oil Transit Chokepoints" (public domain), plus two IMO traffic separation scheme straits.
 
 data/insights.js - the Insights panel, computed from this site's own data (scripts/build_insights.py); place names
@@ -95,8 +97,8 @@ survey_<id>.html, data/surveys/<id>_analysis.js/.png - detailed analysis pages o
   batches), made from the original captures by scripts/build_survey_analysis.py.
 
 about.html, key.html, pages.css - the "About the payload" and "Key" pages linked from the viewer header.
-report.html, spectrum_survey_report.pdf - the spectrum survey after-action report (scripts/build_report_page.py), also linked from the header.
-profile.html - the "About David Jarvis" page (scripts/build_profile_page.py), linked from the header.
+report.html, spectrum_survey_report.pdf - the spectrum survey after-action report, also linked from the header.
+profile.html - the "About David Jarvis" page, linked from the header.
 
 lib/bluemarble_4k.jpg - NASA Blue Marble Next Generation, December 2004 (backdrop of the satellite view)
   (world.200412.3x21600x10800, downsampled). Imagery by Reto Stockli, NASA Earth Observatory.
@@ -120,5 +122,6 @@ OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
 TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
 
-ISS orbital elements: Space-Track.org, retrieved through the IAU CPS SatChecker service
+ISS orbital elements: Space-Track.org (USSPACECOM; its documentation gives blanket approval to redistribute two-line
+elements with a citation), retrieved through the IAU CPS SatChecker service
 (https://satchecker.cps.iau.org); positions computed with SGP4.

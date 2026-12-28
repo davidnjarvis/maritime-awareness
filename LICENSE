@@ -1,3 +1,8 @@
+This licence covers the code only: the HTML, CSS and JavaScript written for this
+site, and the programs in scripts/. It does not cover the data, images, map
+tiles, texts or third-party libraries in this repository. Their terms are in
+DATA-LICENSES.md and lib/LICENSES.txt.
+
 MIT License
 
 Copyright (c) 2026 David Jarvis

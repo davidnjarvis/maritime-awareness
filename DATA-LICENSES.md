@@ -1,0 +1,37 @@
+# Terms for the data, images and texts
+
+The MIT licence in [`LICENSE`](LICENSE) covers **the code only**: the HTML, CSS and JavaScript written for this site and
+the programs in `scripts/`. It does not cover the data, images, map tiles or texts below, or other people's libraries.
+Longer notes and full third-party licence texts are in [`lib/LICENSES.txt`](lib/LICENSES.txt).
+
+If you reuse something from this repository, check its row here first.
+
+## Files stored in this repository
+
+| What | Where | Terms |
+|---|---|---|
+| Ship positions, names and types heard by GLASS | `data/s/`, `data/k/`, `data/t/`, `data/tracks.bin.gz`, `data/names.bin.gz`, `data/datalog_unid.js`, `data/vessel_meta.js` (ship types) | **No licence is given.** Published for viewing on this site. Who may license this data for reuse has not been settled. |
+| Spectrum survey recordings and analyses | `data/surveys/` | **No licence is given**, as above. |
+| Texts, report, PDF, drawings | `about.html`, `key.html`, `profile.html`, `report.html`, `survey_*.html`, `spectrum_survey_report.pdf` | © 2026 David Jarvis, not under the MIT licence. (The page code around the text is MIT.) |
+| Coastlines, closer in | `data/geo/land1.bin.gz`, `L2_*`, `L3_*` | © OpenStreetMap contributors, [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/); inland water via OpenFreeMap, © [OpenMapTiles](https://openmaptiles.org/). A simplified, changed copy (a *derivative database*): if you share it or a changed version, keep this credit and share it under ODbL. |
+| Predicted sea routes | the `kind`, `wn`, `wlat`, `wlon` (and `r…`) columns in `data/s/` and `data/t/` | Worked out on the coastline above, so offered under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), © OpenStreetMap contributors. Some open-sea parts come from [searoute-py](https://github.com/genthalili/searoute-py) (Apache-2.0) on the Marnet network of [Eurostat SeaRoute](https://github.com/eurostat/searoute) (EUPL-1.2). Estimates, not recorded positions. |
+| World view, borders, provinces, lakes, cities | `lib/world.js`, `data/geo/` (`borders`, `states`, `lakes`, `cities.json`) | [Natural Earth](https://www.naturalearthdata.com/), public domain; `world.js` via [world-atlas](https://github.com/topojson/world-atlas) (ISC). |
+| Exclusive economic zones (EEZ) | `data/eez.js` | Flanders Marine Institute (2023), *Maritime Boundaries Geodatabase: Exclusive Economic Zones (200NM), version 12*, https://doi.org/10.14284/632, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Simplified for display. Marine Regions: "The data has no legal value whatsoever." |
+| Shipping lanes | `data/shipping_lanes.js` | Benden, P. (2022), *Global Shipping Lanes*, https://doi.org/10.5281/zenodo.6361763. The author names three different licences: [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) on Zenodo, CC BY 4.0 in the repository's LICENSE file, CC BY-SA 4.0 in its README. Until that is cleared up, treat it as **non-commercial**. Chokepoints: U.S. Energy Information Administration, public domain. |
+| Watchlist matches | `data/watchlist.js` | Matches against the US Treasury OFAC SDN list (a US government work, no copyright in the US) and dark gaps found in the GLASS data. The official list is the one [OFAC publishes](https://ofac.treasury.gov/). |
+| Insights | `data/insights.js` | Worked out from the GLASS data, with Natural Earth place names and the shipping lanes above; the terms of those apply. |
+| ISS ground track | `iss0`, `ilat`, `ilon`, `ialt` columns in `data/s/` | Computed with SGP4 from two-line elements (TLEs) from [Space-Track.org](https://www.space-track.org/), obtained through IAU CPS SatChecker. Space-Track's documentation gives blanket approval to redistribute TLEs with a citation: keep the citation. |
+| Earth pictures | `lib/earth_day_*.jpg`, `lib/earth_night_*.jpg`, `lib/bluemarble_*.jpg` | NASA Blue Marble and Black Marble, via NASA GIBS and NASA Earth Observatory. Generally not subject to copyright in the US. Credit NASA; do not suggest that NASA endorses anything. |
+| Photo of the hardware on the ISS | `img/` | NASA, iss048e045369. As above; it also shows a recognisable person, so do not use it to advertise anything. |
+| Country codes of ship numbers | `data/vessel_meta.js` (`mids`) | From the ITU Table of Maritime Identification Digits. |
+| d3, topojson-client | `lib/d3.min.js`, `lib/topojson-client.min.js` | ISC, © Mike Bostock. |
+| Earth shader colours | parts of `index.html` | Adapted from [earth-moon-solar](https://github.com/ethanplusai/earth-moon-solar), MIT, © 2026 Ethan Rogers. |
+
+## Pictures loaded from other servers, not stored here
+
+| What | Terms |
+|---|---|
+| Satellite view | [EOxCloudless](https://cloudless.eox.at) by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2024), [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/): **non-commercial use only**. Commercial use needs a licence from EOX. |
+| Blue Marble tiles, clouds of the day | NASA Global Imagery Browse Services (GIBS), part of NASA's ESDIS. |
+| Sea marks | © [OpenSeaMap](https://www.openseamap.org/), tiles [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/), data © OpenStreetMap contributors, ODbL. Not for navigation. |
+| Charts of US waters | NOAA Office of Coast Survey, Chart Display Service. Not for navigation. |

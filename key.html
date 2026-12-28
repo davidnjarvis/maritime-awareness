@@ -210,10 +210,10 @@
 <ul>
 <li><b>IMO number matches</b>: the IMO number in the ship's own AIS static report equals the listed vessel's (strongest: a ship keeps its IMO number for life, whatever its name or flag). The listed name is shown when it differs: many listed tankers have been renamed since 2016–17.</li>
 <li><b>MMSI matches</b>: the ship's MMSI equals the listed MMSI. Weaker: an MMSI changes when the flag changes and can be reused by another ship, so a 2016 MMSI may belong to a different ship today. Split tracks of shared or default MMSIs are never matched this way.</li>
-<li><b>Name and call sign match</b>, or <b>name only</b>: the same name (ignoring case, punctuation and prefixes such as MV), with or without the same call sign. Name-only matches are often a different ship with the same name, so they are hidden unless <i>name-only too</i> is ticked. An MMSI or name match is dropped when both the ship and the listed vessel have an IMO number and the numbers differ.</li>
+<li><b>Name and call sign match</b>, or <b>name only</b>: the same name (ignoring case, punctuation and prefixes such as MV), with or without the same call sign. Name-only matches are often a different ship with the same name, so <b>they are never called sanctioned</b>: they are hidden unless <i>name-only too</i> is ticked, then shown with a grey ring and the tag <i>Same name only</i>, and left out of the counts. An MMSI or name match is dropped when both the ship and the listed vessel have an IMO number and the numbers differ.</li>
 </ul>
 <p><b>In or through the EEZ.</b> Every fix of a matched ship is tested against the zones; so is each stretch between two fixes that changes zone or is longer than 50 km, so a ship that crossed a zone with no fix inside it still counts (<i>crossed between fixes</i>). For each zone the list gives the first and last time, the number of fixes inside, and <i>passed through</i> or <i>stayed</i> (stayed: two fixes in a row inside the zone more than 6 hours apart and less than 30 km apart, a stop or slow drift). Zones are the viewer's simplified outlines, so a ship close to a boundary may be counted on the wrong side.</p>
-<p>Results as built: 433 ships match the OFAC list (323 by IMO number, 60 by MMSI, 50 by name only). The list is a starting point for checking, built from public data, and says nothing about any ship's conduct; confirm anything important with the official sources. Built by <code>scripts/build_watchlists.py</code> (<code>data/watchlist.js</code>, loaded when the panel is first opened).</p>
+<p>Results as built: 383 ships match the OFAC list by IMO number (323) or MMSI (60). Another 50 only share a name with a listed vessel and are not counted as sanctioned. The list is a starting point for checking, built from public data, and says nothing about any ship's conduct; confirm anything important with the official sources. Built by <code>scripts/build_watchlists.py</code> (<code>data/watchlist.js</code>, loaded when the panel is first opened).</p>
 
 <h2 id="insights">Insights panel</h2>
 <p>Findings mined from the data (<code>scripts/build_insights.py</code>). Clicking an item flies the globe to that place and time. Each tab says how it was worked out:</p>
@@ -280,6 +280,6 @@
 
 <p class="foot">This is a personal project. It is not affiliated with or endorsed by NASA, ESA, CASIS, the ISS National Laboratory, JAMSS, the IMO or the EIA.</p>
 </main>
-<footer class="sitefoot"><a href="https://github.com/Im-the-Dude/maritime-awareness/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a> · © 2026 <a href="https://www.linkedin.com/in/davidnjarvis/" target="_blank" rel="noopener">David Jarvis</a></footer>
+<footer class="sitefoot"><a href="https://github.com/davidnjarvis/maritime-awareness/blob/main/LICENSE" target="_blank" rel="noopener">Code: MIT</a> · <a href="https://github.com/davidnjarvis/maritime-awareness/blob/main/DATA-LICENSES.md" target="_blank" rel="noopener">Data and images: own terms</a> · © 2026 <a href="https://www.linkedin.com/in/davidnjarvis/" target="_blank" rel="noopener">David Jarvis</a></footer>
 </body>
 </html>
