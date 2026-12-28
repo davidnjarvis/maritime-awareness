@@ -42,6 +42,8 @@ lib/earth_day_4k.jpg, lib/earth_night_4k.jpg - made from NASA pictures: Blue Mar
   Blue Marble tiles are loaded from NASA's Global Imagery Browse Services. We acknowledge the use of imagery provided by
   services from NASA's Global Imagery Browse Services (GIBS), part of NASA's Earth Science Data and Information System
   (ESDIS), https://earthdata.nasa.gov/gibs . NASA imagery is not copyrighted; no endorsement by NASA is implied.
+Clouds of the day (Map details; loaded from NASA GIBS only when switched on, not stored in this site): VIIRS Corrected
+  Reflectance (True Color), Suomi NPP, for the date shown; the viewer keeps only the bright, colourless parts.
 
 data/sea_routes.bin.gz - predicted water-only paths for the "Sea routes" toggle, plus the land-crossing hops with no acceptable route (shown as fixes only), computed offline on
   the coastline in data/geo ((c) OpenStreetMap contributors, ODbL 1.0); part of the open-sea routes come from

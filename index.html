@@ -179,7 +179,7 @@
   #stage.sky{background:#03060d var(--sky)}
   #attrib{position:absolute;right:0;bottom:0;max-width:min(560px,92%);font-size:10.5px;line-height:1.35;color:#d6deec;background:rgba(8,14,26,.78);padding:3px 7px;border-top-left-radius:6px;z-index:7}
   #attrib a{color:#9fd0ff}
-  #attrib .full{display:none} #stage.sat.eox #attrib .full.im,#stage.earth #attrib .full.ea,#stage.charts #attrib .full.ch{display:inline}
+  #attrib .full{display:none} #stage.sat.eox #attrib .full.im,#stage.earth #attrib .full.ea,#stage.clouds #attrib .full.cl,#stage.charts #attrib .full.ch{display:inline}
   #starthint{position:absolute;left:50%;top:12px;transform:translateX(-50%);color:var(--muted);background:rgba(18,27,46,.8);border:1px solid var(--line);border-radius:6px;padding:5px 12px;font-size:12.5px;pointer-events:none;transition:opacity .6s}
   #legend h3{cursor:pointer;user-select:none}
   #legend.collapsed #legendItems,#legend.collapsed #stats{display:none}
@@ -249,7 +249,7 @@
   #mapd{background:rgba(18,27,46,.88);border:1px solid var(--line);border-radius:8px;padding:8px 10px;backdrop-filter:blur(3px);flex:0 1 auto;min-height:0;display:flex;flex-direction:column}
   #mapd.collapsed{flex:none} #mapd h3{cursor:pointer;user-select:none;margin:0;flex:none} #mapd.collapsed #mdBody{display:none}
   #mdBody{margin-top:6px;font-size:12px;display:flex;flex-direction:column;gap:6px;overflow-y:auto;min-height:0}
-  #mdBody label{cursor:pointer} #mdState{color:#9fe0ff;font-size:11px;line-height:1.35;margin:-2px 0 2px 20px} #mdState:empty{display:none}
+  #mdBody label{cursor:pointer} #mdState,#mdCloud{color:#9fe0ff;font-size:11px;line-height:1.35;margin:-2px 0 2px 20px} #mdState:empty,#mdCloud:empty{display:none}
   #mdNote{color:var(--muted);font-size:10.5px;line-height:1.4} #mdNote a{color:var(--accent)}
   html.phone #menuBody #mapd{background:#0f1729;backdrop-filter:none;font-size:13px} html.phone #mdBody{font-size:13px;gap:10px}
   html.phone #menuBody #watch{background:#0f1729;backdrop-filter:none;font-size:13px} html.phone #wlList{max-height:40vh} html.phone #wlList .wr{padding:6px 5px}
@@ -355,9 +355,11 @@ document.documentElement.classList.toggle('phone',PHONE_MQ.matches);
       <div id="mapd" class="collapsed"><h3 id="mdHead">Map details <span id="mdArrow">▸</span></h3><div id="mdBody">
         <label title="Buoys, lights, channels and other sea marks worldwide (OpenSeaMap), and NOAA nautical charts in US waters. They appear once you zoom in close to a coast."><input type="checkbox" id="mdCharts" checked> Nautical charts (when zoomed in)</label>
         <div id="mdState" role="status"></div>
+        <label title="The real clouds of the day being played, from NASA's daily satellite picture (VIIRS on Suomi NPP). One picture a day, taken in the early afternoon local time."><input type="checkbox" id="mdClouds"> Clouds of the day (NASA)</label>
+        <div id="mdCloud" role="status"></div>
         <label title="Outlines of states, provinces, territories and similar first-level regions; more countries appear as you zoom in"><input type="checkbox" id="mdStates"> State, province &amp; territory outlines</label>
         <label title="Names of major cities; more appear as you zoom in. Squares are national capitals."><input type="checkbox" id="mdCities"> Major cities</label>
-        <div id="mdNote">Coastlines: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, ODbL. Borders, lakes, outlines and cities: <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a>. Sea marks, worldwide: <a href="https://www.openseamap.org/" target="_blank" rel="noopener">OpenSeaMap</a>, CC BY-SA 2.0. Charts, US waters only: <a href="https://nauticalcharts.noaa.gov/" target="_blank" rel="noopener">NOAA Office of Coast Survey</a>. <b>Not for navigation.</b></div>
+        <div id="mdNote">Coastlines: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, ODbL. Borders, lakes, outlines and cities: <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a>. Sea marks, worldwide: <a href="https://www.openseamap.org/" target="_blank" rel="noopener">OpenSeaMap</a>, CC BY-SA 2.0. Charts, US waters only: <a href="https://nauticalcharts.noaa.gov/" target="_blank" rel="noopener">NOAA Office of Coast Survey</a>. <b>Not for navigation.</b> Clouds: <a href="https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api" target="_blank" rel="noopener">NASA GIBS</a>, VIIRS / Suomi NPP.</div>
       </div></div>
       <div id="lanes" class="collapsed"><h3 id="lnHead">Shipping lanes <span id="lnArrow">▸</span></h3><div id="lnBody">
         <label title="Major shipping lanes of the world (Benden 2022, from the CIA Map of the World's Oceans, 2012)"><input type="checkbox" id="lnOn"> Show shipping lanes <span id="lnState" style="color:var(--muted)"></span></label>
@@ -397,7 +399,7 @@ document.documentElement.classList.toggle('phone',PHONE_MQ.matches);
     </div>
     <div id="help">Drag to rotate/pan · scroll or +/− to zoom · double-click to zoom there · click a ship for its track · search by name, MMSI, IMO or call sign · Space = play/pause</div>
     <div id="gapnote"></div>
-    <div id="attrib"><span class="full ea">Earth: <a href="https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api" target="_blank" rel="noopener">NASA GIBS</a> (Blue Marble, Black Marble) · </span><span class="full im">Imagery: <a href="https://cloudless.eox.at" target="_blank" rel="noopener">EOxCloudless https://cloudless.eox.at</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024), <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>, via <a href="https://maps.eox.at" target="_blank" rel="noopener">EOX::Maps</a> · backdrop: NASA Blue Marble · </span><span class="full ch">Sea marks © <a href="https://www.openseamap.org/" target="_blank" rel="noopener">OpenSeaMap</a>, <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener">CC BY-SA 2.0</a><span id="atNoaa"> · charts: <a href="https://nauticalcharts.noaa.gov/" target="_blank" rel="noopener">NOAA Office of Coast Survey</a></span> · not for navigation · </span><span id="atMap">Map © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a></span></div>
+    <div id="attrib"><span class="full cl">Clouds: NASA GIBS, VIIRS / Suomi NPP · </span><span class="full ea">Earth: <a href="https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api" target="_blank" rel="noopener">NASA GIBS</a> (Blue Marble, Black Marble) · </span><span class="full im">Imagery: <a href="https://cloudless.eox.at" target="_blank" rel="noopener">EOxCloudless https://cloudless.eox.at</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024), <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>, via <a href="https://maps.eox.at" target="_blank" rel="noopener">EOX::Maps</a> · backdrop: NASA Blue Marble · </span><span class="full ch">Sea marks © <a href="https://www.openseamap.org/" target="_blank" rel="noopener">OpenSeaMap</a>, <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener">CC BY-SA 2.0</a><span id="atNoaa"> · charts: <a href="https://nauticalcharts.noaa.gov/" target="_blank" rel="noopener">NOAA Office of Coast Survey</a></span> · not for navigation · </span><span id="atMap">Map © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a></span></div>
     <div id="starthint">Press ▶ Play to start</div>
     <div id="tip"></div>
     <div id="info"></div>
@@ -490,6 +492,7 @@ const START=new Uint32Array(M.ntracks+1), T=new Uint32Array(M.n), LAT=new Float3
       SOG=new Uint16Array(M.n), COG=new Uint16Array(M.n), SRC=new Uint8Array(M.n), VR=new Uint8Array(M.n).fill(255);
 const SRCDAYS=new Set(D.src_days||[]);
 const SHIPS=new Array(M.ntracks).fill(null).map(()=>[0,'',0,'','','']), NS=M.ntracks, T0=D.t0;
+const CATI=new Uint8Array(NS);   // category of each ship
 const TMIN=new Uint32Array(NS).fill(4294967295), TMAX=new Uint32Array(NS);
 let tEnd=M.tEnd;
 
@@ -503,7 +506,7 @@ const HIST=Uint32Array.from(M.hist), NH=HIST.length;
 
 // ---------- state
 const S={t:M.tStart+6*3600, playing:false, speed:3600, persist:0, trail:21600, night:false, iss:true, follow:false, spin:false, infoMin:false, hollow:false, started:false, sea:true,
-  surface:'earth', sunlit:true, charts:true, states:false, cities:false, proj:'globe', rot:[-20,-15], scale:1, tx:0, ty:0, selected:-1, skip:true, heading:true};
+  surface:'earth', sunlit:true, clouds:false, charts:true, states:false, cities:false, proj:'globe', rot:[-20,-15], scale:1, tx:0, ty:0, selected:-1, skip:true, heading:true};
 const el=id=>document.getElementById(id);
 const stage=el('stage'), satc=el('sat'), base=el('base'), ships=el('ships'), issc=el('issc'), bctx=base.getContext('2d'), sctx=ships.getContext('2d'), ictx=issc.getContext('2d');
 let W=0,H=0,DPR=1, HQT=null, projection, path, lpath, spath, ipath, baseDirty=true;
@@ -532,7 +535,7 @@ function resize(){
   const r=stage.getBoundingClientRect(); W=r.width; H=r.height;
   // HQT = [w,h] while capturing at a chosen size: the globe layers are drawn at that many pixels (one side exactly,
   // the other fitted), whatever the window size; on screen the browser just scales them down.
-  DPR=HQT&&W>0&&H>0?Math.min(HQT[0]/W,HQT[1]/H):(window.devicePixelRatio||1);
+  DPR=HQT&&W>0&&H>0?Math.min(HQT[0]/W,HQT[1]/H):Math.min(window.devicePixelRatio||1,matchMedia('(pointer:coarse)').matches?2:4);   // phones: 2 is sharp enough, and 3 means twice the pixels to fill
   for(const c of [base,ships,issc]){ c.width=Math.round(W*DPR); c.height=Math.round(H*DPR); c.getContext('2d').setTransform(DPR,0,0,DPR,0,0); }
   satc.width=Math.round(W*DPR); satc.height=Math.round(H*DPR);
   baseDirty=true; makeProjection(); drawTimeline();
@@ -551,7 +554,7 @@ const NASA_URL=(z,x,y)=>`https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/Blue
 const TILE_MAXZ=14;                       // Sentinel-2 is 10 m/pixel = Web-Mercator zoom 14
 const COARSE=!!(window.matchMedia && matchMedia('(pointer:coarse)').matches);
 const TILE_CAP=COARSE?160:420, TILE_PAR=COARSE?4:6, MLAT=85.0511;
-const SAT={gl:null,prog:null,tex:null,day:null,nite:null,asked:{},ready:false,loading:0,failed:false,eox:false,sunT:0,U:{},tiles:new Map(),busy:0,want:[],okTiles:0,badTiles:0,frame:0};
+const SAT={gl:null,prog:null,tex:null,day:null,nite:null,asked:{},ready:false,loading:0,failed:false,eox:false,sunT:0,U:{},tiles:new Map(),busy:{eox:0,nasa:0},dirty:false,want:[],okTiles:0,badTiles:0,frame:0};
 function satInit(){
   const gl=satc.getContext('webgl',{alpha:true,antialias:false,premultipliedAlpha:true,preserveDrawingBuffer:true}); if(!gl) throw new Error('WebGL not available');
   const der=!!gl.getExtension('OES_standard_derivatives');
@@ -587,7 +590,7 @@ void main(){
   if(mode<0.5){
     float r2=X*X+Y*Y;
     if(r2>1.0){                                      // the glow of the air round the globe
-      float r=sqrt(r2), g=1.0-(r-1.0)/.085; if(style<.5||tiled>.5||g<=0.) discard;
+      float r=sqrt(r2), g=1.0-(r-1.0)/.085; if(style<.5||style>1.5||tiled>.5||g<=0.) discard;
       vec3 a=air(mix(1.,dot(vec3(X,Y,0.)/r,sunv),sunOn))*g*g*g*.62; gl_FragColor=vec4(a,max(a.r,max(a.g,a.b))*.6); return; }
     float z=sqrt(1.0-r2), cb=cos(rot.y), sb=sin(rot.y); N=vec3(X,Y,z);
     vec3 v=vec3(z*cb+Y*sb, X, -z*sb+Y*cb);           // undo d3's phi rotation
@@ -605,6 +608,12 @@ void main(){
     if(MX<clip.x||MX>=clip.z||MY<clip.y||MY>=clip.w) discard;
     col=texture2D(tex,vec2((MX-tb.x)/tb.z,(MY-tb.y)/tb.z)).rgb;
   }
+  if(style>1.5){                                     // clouds: what is bright and colourless in the day's picture, but not where the ground itself is white
+    float mn=min(col.r,min(col.g,col.b)), mx=max(col.r,max(col.g,col.b)); vec3 g=texture2D(nite,uv).rgb;
+    float d=dot(vec3(cos(lat)*cos(lon),cos(lat)*sin(lon),sin(lat)),sun), L=mix(1.,smoothstep(-.12,.3,d),sunOn);
+    float a=smoothstep(.30,.88,mn)*(1.-smoothstep(.12,.30,mx-mn))*(1.-.85*smoothstep(.55,.85,min(g.r,min(g.g,g.b))))*mix(.45,.74,L);
+    if(mode<.5) a*=clamp((1.0-sqrt(X*X+Y*Y))*k*1.5,0.,1.);
+    gl_FragColor=vec4(mix(vec3(.62,.70,.82),vec3(.90,.93,.97),smoothstep(.4,.95,mn))*mix(.17,1.,L)*a,a); return; }
   if(style>.5) col=earth(col,lon,lat,N,uv);
   float edge=mode<0.5?clamp((1.0-sqrt(X*X+Y*Y))*k*1.5,0.,1.):1.0;   // soft limb
   gl_FragColor=vec4(col*edge,edge);
@@ -620,8 +629,8 @@ void main(){
   SAT.gl=gl; SAT.prog=pr;
   SAT.aniso=gl.getExtension('EXT_texture_filter_anisotropic');
   if(!SAT.heard){ SAT.heard=true;
-    satc.addEventListener('webglcontextlost',e=>{ e.preventDefault(); SAT.ready=false; SAT.gl=null; SAT.tex=SAT.day=SAT.nite=null; SAT.tiles.clear(); SAT.busy=0; baseDirty=true; requestDraw(); });   // the plain map meanwhile
-    satc.addEventListener('webglcontextrestored',()=>{ if(S.surface!=='map') satLoad(); }); }
+    satc.addEventListener('webglcontextlost',e=>{ e.preventDefault(); SAT.ready=false; SAT.gl=null; SAT.tex=SAT.day=SAT.nite=null; SAT.tiles.clear(); SAT.busy={eox:0,nasa:0}; baseDirty=true; requestDraw(); });   // the plain map meanwhile
+    satc.addEventListener('webglcontextrestored',()=>{ if(S.surface!=='map'||S.clouds) satLoad(); }); }
 }
 function satTexture(im,wrapS){
   const gl=SAT.gl, t=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,t);
@@ -637,30 +646,57 @@ function satBegin(){   // WebGL ready? (once; on failure the plain map stays)
   try{ if(!SAT.gl) satInit(); SAT.ready=true; return true; }catch(err){ SAT.failed=true; console.warn('globe imagery:',err); updateSurfaceLabel(); return false; } }
 function satPicture(name,url){   // a world picture (equirectangular) as texture SAT[name], loaded once
   if(SAT[name]||SAT.asked[name]) return; SAT.asked[name]=1; SAT.loading++; updateSurfaceLabel();
-  const im=new Image(); im.onload=()=>{ SAT.loading--; if(SAT.gl) SAT[name]=satTexture(im,SAT.gl.REPEAT); SAT.asked[name]=0; updateSurfaceLabel(); baseDirty=true; requestDraw(); };
+  const im=new Image(); im.onload=()=>{ SAT.loading--; let p=im; if(COARSE){ p=document.createElement('canvas'); p.width=2048; p.height=1024; p.getContext('2d').drawImage(im,0,0,2048,1024); }   // phones: a quarter of the graphics memory
+    if(SAT.gl) SAT[name]=satTexture(p,SAT.gl.REPEAT); SAT.asked[name]=0; updateSurfaceLabel(); baseDirty=true; requestDraw(); };
   im.onerror=()=>{ SAT.loading--; console.warn('picture failed to load',url); updateSurfaceLabel(); setTimeout(()=>{ SAT.asked[name]=0; },30000); }; im.src=url; }
 function satLoad(){
   if(!satBegin()) return;
   if(S.surface==='sat') satPicture('tex','lib/bluemarble_4k.jpg');
+  if(S.clouds) satPicture('day','lib/earth_day_4k.jpg?v=202612280200');
   if(S.surface==='earth'){ satPicture('day','lib/earth_day_4k.jpg?v=202612280200'); satPicture('nite','lib/earth_night_4k.jpg?v=202612280200'); }
   baseDirty=true; requestDraw(); }          // tiles start loading from the next drawBase()
 function updateSurfaceLabel(){ const [e,,o]=el('surface').options;
   e.textContent=SAT.failed?'Earth (unavailable)':SAT.loading&&S.surface==='earth'?'Earth (loading…)':'Earth';
   o.textContent=SAT.failed?'Satellite (unavailable)':(SAT.badTiles>8&&!SAT.okTiles)?'Satellite (offline: low-res only)':SAT.loading&&S.surface==='sat'?'Satellite (loading…)':'Satellite'; }
-// layers: s = Sentinel-2 (EOX), b = Blue Marble (NASA GIBS)
+// layers: s = Sentinel-2 (EOX), b = Blue Marble (NASA GIBS), c<date> = the clouds of that day (NASA GIBS)
 const tkey=(lay,z,x,y)=>lay+'/'+z+'/'+x+'/'+y;
 function satFetch(lay,z,x,y){
-  const key=tkey(lay,z,x,y); let e=SAT.tiles.get(key);
+  const key=tkey(lay,z,x,y), host=lay==='s'?'eox':'nasa'; let e=SAT.tiles.get(key), over=false;
   if(e && (e.tex||e.loading||(e.failedAt && performance.now()-e.failedAt<30000))) return;
-  if(!e){ e={lay,z,x,y,tex:null,loading:false,failedAt:0,last:0}; SAT.tiles.set(key,e); }
-  e.loading=true; SAT.busy++;
-  const im=new Image(); im.crossOrigin='anonymous'; im.decoding='async';
-  im.onload=()=>{ SAT.busy--; e.loading=false; if(!SAT.gl){ SAT.tiles.delete(key); return; } e.tex=satTexture(im,SAT.gl.CLAMP_TO_EDGE); e.last=SAT.frame; SAT.okTiles++;
-    if(SAT.okTiles===1) updateSurfaceLabel(); satEvict(); satPump(); baseDirty=true; requestDraw(); };
-  im.onerror=()=>{ SAT.busy--; e.loading=false; e.failedAt=performance.now(); SAT.badTiles++; if(SAT.badTiles===9) updateSurfaceLabel(); satPump(); };
-  im.src=(lay==='b'?NASA_URL:TILE_URL)(z,x,y);
+  if(!e){ e={lay,z,x,y,tex:null,loading:false,failedAt:0,last:SAT.frame}; SAT.tiles.set(key,e); }
+  e.loading=true; SAT.busy[host]++;
+  const end=im=>{ if(over) return; over=true; clearTimeout(to); SAT.busy[host]=Math.max(0,SAT.busy[host]-1); e.loading=false;
+    if(!SAT.gl){ SAT.tiles.delete(key); return; }
+    if(im){ e.tex=satTexture(im,SAT.gl.CLAMP_TO_EDGE); e.failedAt=0; e.last=SAT.frame; if(im.close) im.close(); if(lay==='s'&&!SAT.okTiles++) updateSurfaceLabel(); satEvict(); }
+    else { e.failedAt=performance.now(); if(lay==='s'&&++SAT.badTiles===9) updateSurfaceLabel(); }
+    satPump(); SAT.dirty=true; requestDraw(); }, to=setTimeout(()=>end(null),20000);
+  if(lay[0]==='c'){ cloudPicture(lay.slice(1),z,x,y).then(end,()=>end(null)); return; }
+  const im=new Image(); im.crossOrigin='anonymous'; im.decoding='async'; im.onload=()=>end(im); im.onerror=()=>end(null); im.src=(lay==='b'?NASA_URL:TILE_URL)(z,x,y);
 }
-function satPump(){ while(SAT.busy<TILE_PAR && SAT.want.length){ satFetch(...SAT.want.shift()); } }
+function satPump(){ const later=[]; for(const w of SAT.want){ if(SAT.busy[w[0]==='s'?'eox':'nasa']<TILE_PAR) satFetch(...w); else later.push(w); } SAT.want=later; }
+// ---------- the clouds of the day being played (Map details, off by default): NASA's daily true-colour picture of the whole Earth
+// (VIIRS on Suomi NPP, taken about 13:30 local time everywhere), from which the shader keeps only what is bright and
+// colourless. Only the tiles in view, of one day at a time; kept in the browser's cache, because NASA's server asks browsers not to.
+const CLOUD_URL=(day,z,x,y)=>`https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_SNPP_CorrectedReflectance_TrueColor/default/${day}/GoogleMapsCompatible_Level9/${z}/${y}/${x}.jpg`, CLOUD_KEEP=COARSE?400:1000;
+const CL={req:'',shown:'',done:false,puts:0};
+async function cloudPicture(day,z,x,y){
+  const url=CLOUD_URL(day,z,x,y); let c=null, r=null; try{ c=window.caches?await caches.open('glass-clouds'):null; r=c?await c.match(url):null; }catch(e){ c=null; }
+  if(!r){ r=await fetch(url); if(!r.ok) throw new Error('HTTP '+r.status);
+    if(c){ const k=r.clone(); c.put(url,k).then(async()=>{ if(++CL.puts%60===0){ const a=await c.keys(); for(const q of a.slice(0,Math.max(0,a.length-CLOUD_KEEP))) await c.delete(q); } }).catch(()=>{}); } }
+  return await createImageBitmap(await r.blob()); }
+const cloudDay=()=>new Date((T0+S.t)*1000).toISOString().slice(0,10);
+function cloudsOn(){ return S.clouds && SAT.ready && !!SAT.gl; }
+function cloudsDraw(z,step,want){
+  const gl=SAT.gl, U=SAT.U, day=cloudDay();
+  if(day!==CL.req && (!S.playing||CL.done||!CL.req)){ CL.req=day; CL.done=false; }   // while playing fast, a day is finished loading before the next is asked for
+  const cover=coverOf(Math.min(9,Math.max(1,z-(S.playing&&S.speed>=43200?1:0))),step), lev=Math.min(9,Math.max(1,z-(S.playing&&S.speed>=43200?1:0))), lay='c'+CL.req; let miss=0, bad=0;
+  for(const b of cover){ const e=SAT.tiles.get(tkey(lay,lev,b.x,b.y)); if(e){ e.last=SAT.frame; if(e.tex) continue; if(e.failedAt){ bad++; want.push([1e6,lay,lev,b.x,b.y]); continue; } } miss++; want.push([.5+b.d/1e4,lay,lev,b.x,b.y]); }
+  if(!miss){ CL.done=true; CL.shown=CL.req; } else CL.done=false;
+  if(CL.shown){ gl.uniform1f(U.tiled,1); gl.uniform1f(U.style,2); gl.uniform1i(U.nite,1); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D,SAT.day); gl.activeTexture(gl.TEXTURE0);
+    for(const b of cover) satDrawTile('c'+CL.shown,lev,b.x,b.y,b); }
+  const f=d=>{ const p=d.split('-'); return `${+p[2]} ${MO[+p[1]-1]} ${p[0]}`; };
+  const txt=bad&&bad===cover.length?`No cloud picture for ${f(CL.req)}.`:miss&&CL.shown!==CL.req?`Clouds of ${f(CL.req)}: loading…${CL.shown?` (showing ${f(CL.shown)})`:''}`:`Clouds of ${f(CL.shown)}.`;
+  if(el('mdCloud').textContent!==txt) el('mdCloud').textContent=txt; }
 function satEvict(){
   if(SAT.tiles.size<=TILE_CAP) return;
   const old=[...SAT.tiles].filter(([,e])=>!e.loading && e.last<SAT.frame-1 && !(e.tex && e.z<=2)).sort((a,b)=>a[1].last-b[1].last);
@@ -701,31 +737,33 @@ function coverOf(z,step){ const t=projection.translate(), r=projection.rotate(),
   const k=z+'/'+step; let c=coverMap.get(k); if(!c){ const m=satCover(z,step), d=b=>Math.hypot((b.x0+b.x1-W)/2,(b.y0+b.y1-H)/2); c=[...m.values()]; for(const b of c) b.d=d(b); c.sort((a,b)=>a.d-b.d); coverMap.set(k,c); }
   return c; }
 function renderSat(){
-  const gl=SAT.gl, earth=S.surface==='earth'; SAT.frame++; SAT.sunT=S.t;
+  const gl=SAT.gl, earth=S.surface==='earth'; SAT.frame++; SAT.sunT=S.t; SAT.dirty=false; const pic=!!satActive(), want=[];
   gl.viewport(0,0,satc.width,satc.height); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT);
   const tr=projection.translate(), ro=projection.rotate(), U=SAT.U, R=projection.scale();
   gl.uniform1i(U.tex,0); gl.uniform1f(U.H,satc.height); gl.uniform1f(U.dpr,satc.width/W);
   gl.uniform1f(U.mode,S.proj==='globe'?0:1); gl.uniform1f(U.k,R);
   gl.uniform2f(U.c,tr[0],tr[1]); gl.uniform2f(U.rot,ro[0]*RAD,ro[1]*RAD);
   gl.uniform1f(U.style,earth?1:0);
-  if(earth){ const ss=subsolar(T0+S.t), a=ss[0]*RAD, o=ss[1]*RAD, v=d3.geoRotation(ro)([ss[1],ss[0]]), l=v[0]*RAD, f=v[1]*RAD;
+  if(earth&&pic||S.clouds){ const ss=subsolar(T0+S.t), a=ss[0]*RAD, o=ss[1]*RAD, v=d3.geoRotation(ro)([ss[1],ss[0]]), l=v[0]*RAD, f=v[1]*RAD;
     gl.uniform3f(U.sun,Math.cos(a)*Math.cos(o),Math.cos(a)*Math.sin(o),Math.sin(a)); gl.uniform3f(U.sunv,Math.cos(f)*Math.sin(l),Math.sin(f),Math.cos(f)*Math.cos(l));
-    gl.uniform1f(U.sunOn,S.sunlit?1:0); gl.uniform1f(U.deep,Math.max(0,Math.min(1,(Math.log2(S.scale)-2)/3.5)));   // close up, the night side is lighter and the city glow fainter
+    gl.uniform1f(U.sunOn,earth&&pic&&S.sunlit?1:0); gl.uniform1f(U.deep,Math.max(0,Math.min(1,(Math.log2(S.scale)-2)/3.5)));   // close up, the night side is lighter and the city glow fainter
     gl.uniform1i(U.nite,1); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D,SAT.nite); gl.activeTexture(gl.TEXTURE0); }
-  const back=earth?SAT.day:SAT.tex;
+  const back=!pic?null:earth?SAT.day:SAT.tex;
   if(back){ gl.uniform1f(U.tiled,0); gl.bindTexture(gl.TEXTURE_2D,back); gl.uniform4f(U.rect,-1,-1,1,1); gl.drawArrays(gl.TRIANGLE_STRIP,0,4); }
   // zoom level: about one tile pixel per screen pixel (device pixels capped so phones stay light)
   const dprE=Math.min(DPR,HQT?4:COARSE?1.5:2);
   const z=Math.max(1,Math.min(TILE_MAXZ,Math.floor(Math.log2(2*Math.PI*R*dprE/256)+0.4))), zc=Math.max(0,z-3);
-  const step=COARSE?20:16, want=[], put=(lay,z,step,pr)=>{ for(const b of coverOf(z,step)) if(!satDrawTile(lay,z,b.x,b.y,b)) want.push([pr?pr+b.d:0,lay,z,b.x,b.y]); };
-  gl.uniform1f(U.tiled,1); SAT.eox=!earth;
-  if(!earth){ put('s',zc,step*2,0); put('s',z,step,1); }
-  else if(z>4){   // up to zoom 4 the world picture is just as sharp
+  const step=COARSE?20:16, put=(lay,z,step,pr)=>{ for(const b of coverOf(z,step)) if(!satDrawTile(lay,z,b.x,b.y,b)) want.push([pr?pr+b.d:0,lay,z,b.x,b.y]); };
+  gl.uniform1f(U.tiled,1); SAT.eox=pic&&!earth;
+  if(!pic); else if(!earth){ put('s',zc,step*2,0); put('s',z,step,1); }
+  else if(z>(COARSE?3:4)){   // up to zoom 4 (3 on phones, whose picture is half the size) the world picture is just as sharp
     if(zc>4) put('b',Math.min(zc,NASA_MAXZ),step*2,0);
     put('b',Math.min(z,NASA_MAXZ),step,1);
     if(z>NASA_MAXZ){   // closer in than Blue Marble goes: Sentinel-2, once its tiles cover the whole view (no patchwork of the two)
       const has=b=>{ for(let a=zc,x=b.x,y=b.y;a>=0;a--,x>>=1,y>>=1){ const e=SAT.tiles.get(tkey('s',a,x,y)); if(e&&e.tex) return true; } return false; }, under=coverOf(zc,step*2);
       if(under.every(has)){ SAT.eox=true; put('s',zc,step*2,0); put('s',z,step,1); } else for(const b of under) want.push([0,'s',zc,b.x,b.y]); } }
+  if(cloudsOn()) cloudsDraw(z,step,want);
+  stage.classList.toggle('eox',SAT.eox);
   SAT.want=want.sort((a,b)=>a[0]-b[0]).map(w=>w.slice(1));
   satPump();
 }
@@ -744,9 +782,9 @@ function satActive(){ return (S.surface==='sat' && SAT.ready && SAT.gl) || earth
 function drawBase(){
   makeProjection(); makeLandPath();
   bctx.clearRect(0,0,W,H);
-  satc.style.display=satActive()?'block':'none'; const ea=!!earthActive(); stage.classList.toggle('sat',!!satActive()); stage.classList.toggle('earth',ea); stage.classList.toggle('sky',ea&&S.proj==='globe');
+  { const on=satActive()||cloudsOn(), over=!satActive(), next=over?ships:base; satc.style.display=on?'block':'none'; if(satc.nextElementSibling!==next) stage.insertBefore(satc,next); stage.classList.toggle('clouds',!!cloudsOn()); }   /* clouds alone lie over the plain map */ const ea=!!earthActive(); stage.classList.toggle('sat',!!satActive()); stage.classList.toggle('earth',ea); stage.classList.toggle('sky',ea&&S.proj==='globe');
   if(satActive()){
-    renderSat(); stage.classList.toggle('eox',SAT.eox);
+    renderSat();
     bctx.beginPath(); path(grat); bctx.strokeStyle=ea?'rgba(255,255,255,.06)':'rgba(255,255,255,.10)'; bctx.lineWidth=.6; bctx.stroke();
     if(ea) GEO.drawCoast(bctx);
     if(!GEO.drawLines(bctx,true)){ bctx.beginPath(); lpath(borders); bctx.strokeStyle='rgba(255,255,255,.22)'; bctx.lineWidth=.5; bctx.stroke(); }
@@ -765,6 +803,7 @@ function drawBase(){
   GEO.drawCharts(bctx);
   bctx.beginPath(); path(sphere); bctx.strokeStyle='#36507a'; bctx.lineWidth=1; bctx.stroke();
   drawInsights(bctx); if(!ezUnder) drawEEZ(bctx); drawLanes(bctx); GEO.drawCities(bctx);
+  if(cloudsOn()) renderSat();
   baseDirty=false;
 }
 
@@ -801,7 +840,7 @@ function srFetch(){ return getBuf(M.sea_routes.file).then(buf=>{ const h=new Uin
   const lat=new Int32Array(buf,o,m); o+=4*m; const lon=new Int32Array(buf,o,m); o+=4*m; const gap=new Uint32Array(buf,o,ng); return {seg,off,lat,lon,gap}; }); }
 function srLoad(){
   if(SR.ready||SR.loading) return; SR.loading=true; SR.failed=false; updateSeaLabel();
-  srFetch().then(o=>{ Object.assign(SR,o); SR.ready=true; SR.loading=false; updateSeaLabel(); requestDraw(); })
+  srFetch().then(o=>{ Object.assign(SR,o); SR.ready=true; SR.loading=false; updateSeaLabel(); hopsReset(); })
     .catch(err=>{ SR.loading=false; SR.failed=true; console.warn('sea routes failed to load',err); updateSeaLabel(); });
 }
 function updateSeaLabel(){ el('seaLabel').textContent=SR.failed?'Sea routes (unavailable)':SR.loading?'Sea routes (loading…)':'Sea routes'; }
@@ -861,7 +900,7 @@ function drawNight(){
 }
 // Trails fade along the tail: each trail is split by age into TRB bands (newest first), each stroked fainter.
 const TRB=6, TRA=[.62,.5,.38,.27,.17,.08];
-let drawn=[]; // [x,y,i,j,interp,pred]
+let drawnN=0; const DX=new Float32Array(NS), DY=new Float32Array(NS), DI=new Int32Array(NS);   // the ships on screen: where, and which
 // Long stretches are drawn in short steps along the path the ship really follows (slerp), so that the drawn line is
 // the line that was checked against the coastline, and not a straight chord on the screen.
 function lineStep(){ return Math.max(.05,Math.min(1,8/(projection.scale()*RAD))); }   // degrees, about 8 px
@@ -869,66 +908,119 @@ function denseTo(a,b,step,put){   // the points between a and b ([lat,lon]) at m
   let dl=Math.abs(b[1]-a[1]); if(dl>180) dl=360-dl; const d=Math.max(Math.abs(b[0]-a[0]),dl*Math.cos(Math.min(Math.abs(a[0]),Math.abs(b[0]))*RAD)), n=Math.min(400,Math.ceil(d/step));
   for(let k=1;k<n;k++){ const q=slerp(a[0],a[1],b[0],b[1],k/n); put(q[0],q[1]); } put(b[0],b[1]); }
 function denseList(pts){ const out=[], st=lineStep(); pts.forEach((p,k)=>{ if(k) denseTo(pts[k-1],p,st,(la,lo)=>out.push([la,lo])); else out.push(p); }); return out; }
-function penOf(path){ return {path,on:false,px:0}; }
+// ---------- fast positions for the frame loop. With tens of thousands of ships on screen, d3's projection and the great-circle
+// formula for every ship on every frame took longer than the frame. So each ship's current hop is kept (its two ends as unit
+// vectors, and what kind of hop it is) until the ship reaches the next fix, and the projection is a few multiplications.
+let FV={}, PX=0, PY=0, PL=0, QX=0, QY=0, QZ=0, QA=0, QO=0;   // view; last projected point (PL: longitude from the map's centre); last position as vector (globe) or lat/lon (flat map)
+function fastView(){ const r=projection.rotate(), t=projection.translate(), k=projection.scale(), a=r[0]*RAD, b=r[1]*RAD, g=(r[2]||0)*RAD, ca=Math.cos(a), sa=Math.sin(a), cb=Math.cos(b), sb=Math.sin(b), cg=Math.cos(g), sg=Math.sin(g);
+  const xx=sa, xy=ca, yx=ca*sb, yy=-sa*sb, yz=cb, an=(projection.angle?projection.angle():0)*RAD;
+  FV={globe:S.proj==='globe',k,cx:t[0],cy:t[1],r0:r[0],f:k*RAD, xx:xx*cg-yx*sg,xy:xy*cg-yy*sg,xz:-yz*sg, yx:xx*sg+yx*cg,yy:xy*sg+yy*cg,yz:yz*cg, zx:ca*cb,zy:-sa*cb,zz:-sb, ac:Math.cos(an),as:Math.sin(an), exact:S.scale>12}; const key=[FV.globe,k,t[0],t[1],r[0],r[1],r[2],an,W,H].join(); if(key!==viewKey){ viewKey=key; viewN++; } }
+function projV(){   // QX,QY,QZ (globe) or QA,QO (flat map) -> PX,PY; false when it is on the far side
+  if(FV.globe){ if(FV.zx*QX+FV.zy*QY+FV.zz*QZ<=0.0005) return false; PX=FV.cx+FV.k*(FV.xx*QX+FV.xy*QY+FV.xz*QZ); PY=FV.cy-FV.k*(FV.yx*QX+FV.yy*QY+FV.yz*QZ); return true; }
+  let o=QO+FV.r0; if(o>180) o-=360; else if(o<-180) o+=360; PL=o; PX=FV.cx+FV.f*(o*FV.ac-QA*FV.as); PY=FV.cy-FV.f*(o*FV.as+QA*FV.ac); return true; }
+function setLL(la,lo){ if(FV.globe){ const a=la*RAD, o=lo*RAD, c=Math.cos(a); QX=c*Math.cos(o); QY=c*Math.sin(o); QZ=Math.sin(a); } else { QA=la; QO=lo; } }
+const HOPK=new Uint8Array(T.length);   // kind of hop j: 0 not known yet, 1 short (straight in lat/lon), 2 great circle, 3 no line (gap, conflict, no movement), 4 predicted route
+function hopKind(j){ let k=HOPK[j]; if(k) return k; if(routeIdx(j)>=0) k=4; else if(fastHop(j)||gapHop(j)) k=3; else if(Math.abs(LAT[j+1]-LAT[j])<.5&&Math.abs(LON[j+1]-LON[j])<.5) k=1; else k=2; return HOPK[j]=k; }
+const HJ=new Int32Array(NS).fill(-1), HV=new Float64Array(8*NS), TV=new Float64Array(8),   // each ship's current fix; ends of its hop as unit vectors, their angle and its sine
+  HA=new Float64Array(NS), HB=new Float64Array(NS), HT=new Uint8Array(NS),   // from when to when that hop lasts, and its kind (0: after the last fix)
+  STILL=new Int32Array(NS), SX=new Float32Array(NS), SY=new Float32Array(NS); let viewN=1, viewKey='';   // where a ship that waits is on screen, as long as the view stays the same (NaN: not on screen)
+function hopsReset(){ HOPK.fill(0); HJ.fill(-1); HA.fill(Infinity); STILL.fill(0); requestDraw(); }   // after a change to the routes, the switch or the ship data
+function ends(j,last,V,o){ let a=LAT[j]*RAD, l=LON[j]*RAD, c=Math.cos(a); V[o]=c*Math.cos(l); V[o+1]=c*Math.sin(l); V[o+2]=Math.sin(a); if(last) return;
+  a=LAT[j+1]*RAD; l=LON[j+1]*RAD; c=Math.cos(a); V[o+3]=c*Math.cos(l); V[o+4]=c*Math.sin(l); V[o+5]=Math.sin(a);
+  const w=Math.acos(Math.max(-1,Math.min(1,V[o]*V[o+3]+V[o+1]*V[o+4]+V[o+2]*V[o+5]))); V[o+6]=w; V[o+7]=Math.sin(w); }
+function hopAt(j,kind,f,V,o){   // position at fraction f of hop j (kinds 1 to 3); same path as slerp()
+  if(kind===3||f<=0){ if(FV.globe){ QX=V[o]; QY=V[o+1]; QZ=V[o+2]; } else { QA=LAT[j]; QO=LON[j]; } return; }
+  if(kind===1){ if(FV.globe&&!FV.exact){ QX=V[o]+(V[o+3]-V[o])*f; QY=V[o+1]+(V[o+4]-V[o+1])*f; QZ=V[o+2]+(V[o+5]-V[o+2])*f; } else setLL(LAT[j]+(LAT[j+1]-LAT[j])*f,LON[j]+(LON[j+1]-LON[j])*f); return; }
+  const w=V[o+6], s=V[o+7]; if(w<1e-9){ setLL(LAT[j],LON[j]); return; } const A=Math.sin((1-f)*w)/s, B=Math.sin(f*w)/s, x=A*V[o]+B*V[o+3], y=A*V[o+1]+B*V[o+4], z=A*V[o+2]+B*V[o+5];
+  if(FV.globe){ QX=x; QY=y; QZ=z; } else { QA=Math.atan2(z,Math.hypot(x,y))/RAD; QO=Math.atan2(y,x)/RAD; } }
+function penOf(path){ return {path,on:false,pl:0}; }
+function penQ(pen){   // draw on to the current position (broken at the horizon and at the edge of the flat map)
+  if(!projV()){ pen.on=false; return; } if(pen.on && (FV.globe||Math.abs(PL-pen.pl)<180)) pen.path.lineTo(PX,PY); else pen.path.moveTo(PX,PY); pen.pl=PL; pen.on=true; }
+function penTo(pen,lat,lon){ setLL(lat,lon); penQ(pen); }
 function penJump(pen,lat,lon){ pen.on=false; penTo(pen,lat,lon); }
-function penTo(pen,lat,lon){
-  if(!visible(lon,lat)){ pen.on=false; return; } const q=projection([lon,lat]); if(!q){ pen.on=false; return; }
-  if(pen.on && (S.proj==='globe'||Math.abs(q[0]-pen.px)<projection.scale()*Math.PI)) pen.path.lineTo(q[0],q[1]); else pen.path.moveTo(q[0],q[1]);
-  pen.px=q[0]; pen.on=true;
-}
 // Fade-in: the globe starts empty; ships appear once playback starts. Every ship that comes into
 // existence (first fix reached, category switched back on, data chunk loaded) fades in over FADE ms.
 const FADE=900, PRES=new Uint8Array(NS), APPEAR=new Float64Array(NS);
 function startShips(){ if(S.started) return; S.started=true; const h=el('starthint'); h.style.opacity=0; setTimeout(()=>h.remove(),700); requestDraw(); }
+// The ship dots are drawn by the graphics chip (one point each) on a spare canvas, which is then copied into the ships
+// layer; painting tens of thousands of small circles on a 2D canvas is far slower. Without WebGL they are painted as before.
+const DOTS={gl:null,c:null,U:{}};
+const DOTCOL=CATS.map((_,c)=>{ const v=parseInt((catColor[c].length===4?catColor[c].replace(/[0-9a-f]/gi,'$&$&'):catColor[c]).slice(1),16); return [(v>>16)/255,(v>>8&255)/255,(v&255)/255]; });
+function dotsInit(){ try{
+  const c=document.createElement('canvas'), gl=c.getContext('webgl',{alpha:true,antialias:false,premultipliedAlpha:true}); if(!gl) return; DOTS.c=c;
+  const sh=(t,s)=>{ const o=gl.createShader(t); gl.shaderSource(o,s); gl.compileShader(o); if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; }, p=gl.createProgram();
+  gl.attachShader(p,sh(gl.VERTEX_SHADER,`attribute vec4 a; attribute float s; uniform vec2 size; uniform mediump float dpr, ring, lw; uniform vec3 col[${CATS.length}]; varying vec3 c; varying float r, al;
+    void main(){ gl_Position=vec4(a.x/size.x*2.-1.,1.-a.y/size.y*2.,0.,1.); r=(a.z+ring*lw*.5)*dpr; gl_PointSize=2.*r+2.; al=a.w; c=col[int(s+.5)]; }`));
+  gl.attachShader(p,sh(gl.FRAGMENT_SHADER,`precision mediump float; uniform mediump float dpr, ring, lw; varying vec3 c; varying float r, al;
+    void main(){ float d=length((gl_PointCoord-.5)*(2.*r+2.)), k=clamp(r-d+.5,0.,1.); if(ring>.5) k*=clamp(d-(r-lw*dpr)+.5,0.,1.); k*=al; if(k<=0.) discard; gl_FragColor=vec4(c*k,k); }`));
+  gl.linkProgram(p); if(!gl.getProgramParameter(p,gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); gl.useProgram(p);
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer()); const a=gl.getAttribLocation(p,'a'), s=gl.getAttribLocation(p,'s'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a,4,gl.FLOAT,false,20,0); gl.enableVertexAttribArray(s); gl.vertexAttribPointer(s,1,gl.FLOAT,false,20,16);
+  for(const n of ['size','dpr','ring','lw','col']) DOTS.U[n]=gl.getUniformLocation(p,n); gl.uniform3fv(DOTS.U.col,new Float32Array(DOTCOL.flat())); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+  c.addEventListener('webglcontextlost',e=>{ e.preventDefault(); DOTS.gl=null; requestDraw(); }); c.addEventListener('webglcontextrestored',()=>dotsInit()); DOTS.gl=gl;
+ }catch(e){ console.warn('ship dots:',e); DOTS.gl=null; } }
+dotsInit();
+const DOTB=[0,1,2].map(()=>({n:0,b:new Float32Array(5*1024)}));   // faded, hollow, filled: drawn in this order
+function dotAdd(k,x,y,r,a,c){ const q=DOTB[k]; if(5*q.n+5>q.b.length){ const b=new Float32Array(2*q.b.length); b.set(q.b); q.b=b; } const o=5*q.n++; q.b[o]=x; q.b[o+1]=y; q.b[o+2]=r; q.b[o+3]=a; q.b[o+4]=c; }
+function dotsDraw(lw){ const gl=DOTS.gl, c=DOTS.c, U=DOTS.U; if(!gl) return; if(c.width!==ships.width||c.height!==ships.height){ c.width=ships.width; c.height=ships.height; }
+  gl.viewport(0,0,c.width,c.height); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform2f(U.size,W,H); gl.uniform1f(U.dpr,DPR); gl.uniform1f(U.lw,lw);
+  DOTB.forEach((q,k)=>{ if(!q.n) return; gl.uniform1f(U.ring,k===1?1:0); gl.bufferData(gl.ARRAY_BUFFER,q.b.subarray(0,5*q.n),gl.STREAM_DRAW); gl.drawArrays(gl.POINTS,0,q.n); });
+  sctx.drawImage(c,0,0,W,H); }
+const FB=6;   // ships fading in are drawn in this many steps of strength
+function paths2(n){ return Array.from({length:n},()=>new Path2D()); }
 function drawShips(){
-  sctx.clearRect(0,0,W,H);
+  sctx.clearRect(0,0,W,H); drawnN=0;
   if(S.night && !earthActive()) drawNight();   // the Earth surface has its own light
-  if(!S.started){ drawn=[]; updateLegend(new Array(CATS.length).fill(0),0); return; }
-  const now=performance.now(), fading=[];
-  center=[-S.rot[0],-S.rot[1]]; { const a=center[1]*RAD,o=center[0]*RAD; CX=Math.cos(a)*Math.cos(o); CY=Math.cos(a)*Math.sin(o); CZ=Math.sin(a); }
+  if(!S.started){ updateLegend(new Array(CATS.length).fill(0),0); return; }
+  const now=performance.now(), fades=new Map();
+  center=[-S.rot[0],-S.rot[1]]; { const a=center[1]*RAD,o=center[0]*RAD; CX=Math.cos(a)*Math.cos(o); CY=Math.cos(a)*Math.sin(o); CZ=Math.sin(a); } fastView();
   FIXTOL=S.playing?Math.max(300,S.speed*0.35):300;
-  const t=S.t, zoomed=S.scale>=4 && S.heading, r=S.scale>=8?2.6:S.scale>=3?2.1:1.6;
-  const counts=new Array(CATS.length).fill(0), paths=CATS.map(()=>new Path2D()), fpaths=CATS.map(()=>new Path2D()), hpaths=CATS.map(()=>new Path2D()), fhpaths=CATS.map(()=>new Path2D()), ticks=CATS.map(()=>new Path2D()), trails=CATS.map(()=>Array.from({length:TRB},()=>new Path2D()));
-  drawn=[]; let total=0; const predTrail=new Path2D(), predRing=new Path2D(), step=lineStep(); trailSkipped=0;
+  const t=S.t, zoomed=S.scale>=4 && S.heading, r=S.scale>=8?2.6:S.scale>=3?2.1:1.6, NC=CATS.length;
+  const counts=new Array(NC).fill(0), paths=paths2(NC), fpaths=paths2(NC), hpaths=paths2(NC), fhpaths=paths2(NC), ticks=paths2(NC), trails=CATS.map(()=>paths2(TRB));
+  let total=0; const predTrail=new Path2D(), predRing=new Path2D(), step=lineStep(), stepR=step*RAD, pred=penOf(predTrail), pen=penOf(null); trailSkipped=0;
   const ezh=typeof EZ!=='undefined'&&EZ.on&&EZ.hl&&!!EZ.d; const outside=new Path2D(); let nOut=0;
   const wlh=typeof WL!=='undefined'&&WL.hit, wlg=wlh&&WL.grey, wlRing=WL_COL.map(()=>new Path2D());
+  const tw=t-S.trail, bw=S.trail/TRB, XR=W+20, YB=H+20, vrAll=vrOn.every(v=>v), kR=FV.k; let tr=null; const glDots=!!DOTS.gl; for(const q of DOTB) q.n=0;
+  const back=(j,kind,V,o,t1)=>{   // hop j (fix j -> j+1), drawn backwards from time t1 to max(T[j], tw); a routed hop goes to the predicted path
+    const g=T[j+1]-T[j], t0=Math.max(tw,T[j]);
+    if(kind===4){ const rg=routeGeom(routeIdx(j),j), a=g>0?routeAt(rg,(t1-T[j])/g):[LAT[j],LON[j],0], e=T[j]>=tw||g<=0?null:routeAt(rg,(tw-T[j])/g), put=(la,lo)=>penTo(pred,la,lo); penJump(pred,a[0],a[1]); let prev=a;
+      for(let w=a[2];w>(e?e[2]:-1);w--){ denseTo(prev,rg.pts[w],step,put); prev=rg.pts[w]; } if(e) denseTo(prev,e,step,put); return; }
+    if(kind===3){ if(T[j+1]<=t||fastHop(j)||gapHop(j)) trailSkipped++; return; }
+    if(!(t1>t0)||g<=0) return;
+    const px=V[o+6]*(t1-t0)/g*kR; if(px<1.2) return;   // hidden under the dot
+    if(px<5){ pen.path=tr[Math.min(TRB-1,Math.max(0,Math.floor((t-(t0+t1)/2)/bw)))]; pen.on=false; hopAt(j,kind,(t1-T[j])/g,V,o); penQ(pen); hopAt(j,kind,(t0-T[j])/g,V,o); penQ(pen); return; }   // a few pixels: one piece
+    let u=t1, b=Math.min(TRB-1,Math.max(0,Math.floor((t-u)/bw+1e-9))); hopAt(j,kind,(u-T[j])/g,V,o);   // cut at the age-band edges
+    for(;;){ const ue=Math.max(t0,t-(b+1)*bw), n=Math.max(1,Math.min(400,Math.ceil(V[o+6]*(u-ue)/g/stepR))); pen.path=tr[b]; pen.on=false; penQ(pen);
+      for(let k=1;k<=n;k++){ hopAt(j,kind,(u+(ue-u)*k/n-T[j])/g,V,o); penQ(pen); }
+      if(ue<=t0) return; u=ue; b=Math.min(TRB-1,b+1); } };
   for(let i=0;i<NS;i++){
-    const c=SHIPS[i][2]; if(!catOn[c]||(VF[c]&&!vfOK(i,c))){ PRES[i]=0; continue; }
-    const p=shipPos(i,t); if(!p){ PRES[i]=0; continue; }
-    if(VR[p.j]<8 && !vrOn[VR[p.j]]){ PRES[i]=0; continue; }
+    const c=CATI[i]; if(!catOn[c]||(VF[c]&&!vfOK(i,c))||t<TMIN[i]||(S.persist>0&&t>TMAX[i]+S.persist)){ PRES[i]=0; continue; }
+    // the hop the ship is on now
+    let j=HJ[i];
+    if(j<0||t<HA[i]||t>=HB[i]){ const end=START[i+1]; if(j>=0&&t>=HB[i]&&(j+2>=end||T[j+2]>t)) j++; else j=lastIdx(i,t); if(j<0){ PRES[i]=0; continue; }
+      const l=j+1>=end; HJ[i]=j; ends(j,l,HV,8*i); HA[i]=T[j]; HB[i]=l?Infinity:T[j+1]; HT[i]=l?0:hopKind(j); STILL[i]=0; }
+    const last=HT[i]===0, kind=last?3:HT[i], ta=HA[i], tb=HB[i], g=last?0:tb-ta, f=kind===3||g<=0?0:(t-ta)/g;
+    const near=!last&&kind!==3&&Math.min(t-ta,tb-t)<=FIXTOL, jj=near&&tb-t<t-ta?j+1:j, interp=!last&&kind!==3&&!near, isPred=kind===4&&!near, faded=last||g>LONGGAP;
+    if(!vrAll && VR[jj]<8 && !vrOn[VR[jj]]){ PRES[i]=0; continue; }
     if(!PRES[i]){ PRES[i]=1; APPEAR[i]=now; }
-    if(!visible(p.lon,p.lat)) continue;
-    const xy=projection([p.lon,p.lat]); if(!xy) continue;
-    const x=xy[0], y=xy[1]; if(x<-20||y<-20||x>W+20||y>H+20) continue;
+    if(kind===4){ const a=routeAt(routeGeom(routeIdx(j),j),f); setLL(a[0],a[1]); } else if(kind!==3||ezh||STILL[i]!==viewN) hopAt(j,kind,f,HV,8*i);
+    if(kind===3 && STILL[i]===viewN){ PX=SX[i]; PY=SY[i]; if(PX!==PX) continue; }
+    else { const on=projV()&&PX>=-20&&PY>=-20&&PX<=XR&&PY<=YB; if(kind===3){ STILL[i]=viewN; SX[i]=on?PX:NaN; SY[i]=PY; } if(!on) continue; }
+    const x=PX, y=PY;
     if(wlh && WL.hit[i]){ const rp=wlRing[WL.hit[i]-1], rr2=r+3.4; rp.moveTo(x+rr2,y); rp.arc(x,y,rr2,0,6.2832); }
-    if((ezh && !ezShipIn(i,p.lat,p.lon)) || (wlg && !WL.hit[i])){ outside.moveTo(x+r,y); outside.arc(x,y,r,0,6.2832); drawn.push([x,y,i,p.j,p.interp,p.pred]); nOut++; continue; }
+    DX[drawnN]=x; DY[drawnN]=y; DI[drawnN++]=i;
+    if((ezh && !ezShipIn(i,FV.globe?Math.asin(Math.max(-1,Math.min(1,QZ/Math.hypot(QX,QY,QZ))))/RAD:QA,FV.globe?Math.atan2(QY,QX)/RAD:QO)) || (wlg && !WL.hit[i])){ outside.moveTo(x+r,y); outside.arc(x,y,r,0,6.2832); nOut++; continue; }
     counts[c]++; total++;
-    const ho=S.hollow && p.interp, rr=ho?r+0.5:r, fa=(now-APPEAR[i])/FADE;
-    const fd=fa<1, tk=fd?new Path2D():ticks[c], tr=fd?Array.from({length:TRB},()=>new Path2D()):trails[c];   // fading ships get their own tick/trail paths
-    if(fd) fading.push([x,y,c,rr,ho,p.faded,fa,tk,tr]);
-    else { const pp=(ho?(p.faded?fhpaths:hpaths):(p.faded?fpaths:paths))[c]; pp.moveTo(x+rr,y); pp.arc(x,y,rr,0,6.2832); }
-    drawn.push([x,y,i,p.j,p.interp,p.pred]);
-    if(zoomed){ const cg=COG[p.j]; if(cg<3600){ const a=(cg/10-90)*Math.PI/180, L=4+r*2; tk.moveTo(x,y); tk.lineTo(x+Math.cos(a)*L,y+Math.sin(a)*L);} }
-    if(p.pred && S.scale>=12) predRing.moveTo(x+r+2.2,y), predRing.arc(x,y,r+2.2,0,6.2832);
+    const ho=S.hollow && interp, rr=ho?r+0.5:r, fa=(now-APPEAR[i])/FADE; let tk=ticks[c], pp; tr=trails[c];
+    if(fa<1){ const b=Math.max(0,Math.floor(fa*FB)), key=c*FB+b; let q=fades.get(key); if(!q) fades.set(key,q={c,b,p:paths2(4),tk:new Path2D(),tr:paths2(TRB)}); pp=q.p[(ho?1:0)+(faded?2:0)]; tk=q.tk; tr=q.tr; }   // fading ships get their own paths
+    else pp=(ho?(faded?fhpaths:hpaths):(faded?fpaths:paths))[c];
+    if(glDots){ const e=fa<1?Math.max(0,fa*fa*(3-2*fa)):1; dotAdd(ho?1:faded?0:2,x,y,rr,faded?e*.42:e,c); } else { pp.moveTo(x+rr,y); pp.arc(x,y,rr,0,6.2832); }
+    if(zoomed){ const cg=COG[jj]; if(cg<3600){ const a=(cg/10-90)*RAD, L=4+r*2; tk.moveTo(x,y); tk.lineTo(x+Math.cos(a)*L,y+Math.sin(a)*L); } }
+    if(isPred && S.scale>=12){ predRing.moveTo(x+r+2.2,y); predRing.arc(x,y,r+2.2,0,6.2832); }
     if(S.trail>0){
-      // walk back from the ship over the last S.trail seconds; routed hops go to the predicted path.
-      // A hop that would need > 60 kn is left out (line broken), and a hop that started before the window is
-      // drawn only back to where the ship was at the window's start, so the trail shows the movement in that time.
-      const pens=tr.map(penOf), pred=penOf(predTrail), tw=t-S.trail, bw=S.trail/TRB; let k=p.seg;
-      const back=(j,from)=>{   // hop j (fix j -> j+1), drawn backwards from position `from` ([lat,lon,waypoint]) to max(T[j], tw)
-        const g=T[j+1]-T[j], fs=T[j]>=tw||g<=0?0:(tw-T[j])/g, r=routeIdx(j);
-        if(r>=0){ const rg=routeGeom(r,j), e=fs>0?routeAt(rg,fs):null; penJump(pred,from[0],from[1]);
-          let prev=from; const put=(la,lo)=>penTo(pred,la,lo);
-          for(let w=from[2];w>(e?e[2]:-1);w--){ denseTo(prev,rg.pts[w],step,put); prev=rg.pts[w]; } if(e) denseTo(prev,e,step,put); return; }
-        if(fastHop(j)||gapHop(j)){ trailSkipped++; return; }
-        // time runs back from the `from` end (t1) to the window start or fix j (t0); cut at the age-band edges
-        const t1=Math.min(t,T[j+1]), t0=Math.max(tw,T[j]); if(!(t1>t0)) return;
-        const at=u=>u>=t1?from:slerp(LAT[j],LON[j],LAT[j+1],LON[j+1],g>0?(u-T[j])/g:0);
-        let u=t1, q=from;
-        while(u>t0){ const b=Math.min(TRB-1,Math.max(0,Math.floor((t-u)/bw+1e-9))), ue=Math.max(t0,t-(b+1)*bw);
-          const pen=pens[b]; penJump(pen,q[0],q[1]); const q2=ue<=T[j]?[LAT[j],LON[j]]:at(ue); denseTo(q,q2,step,(la,lo)=>penTo(pen,la,lo)); u=ue; q=q2; } };
-      if(p.r>=0||p.f>0) back(k,[p.lat,p.lon,p.wk]);
-      while(k>START[i] && T[k]>tw){ const rg=routeIdx(k-1)>=0?routeGeom(routeIdx(k-1),k-1):null; back(k-1,[LAT[k],LON[k],rg?rg.pts.length-2:0]); k--; }
+      // walk back from the ship over the last S.trail seconds. A hop that would need > 60 kn or that crosses land without a
+      // route is left out (line broken), and a hop that started before the window is drawn only back to where the ship was then.
+      if(!last && (f>0||kind===4)) back(j,kind,HV,8*i,t);
+      if(ta>tw) for(let k=j-1;k>=START[i]&&T[k+1]>tw;k--){ const kd=hopKind(k); if(kd!==3&&kd!==4) ends(k,false,TV,0); back(k,kd,TV,0,T[k+1]); }
     }
   }
   if(nOut){ sctx.fillStyle='rgba(150,160,180,.28)'; sctx.fill(outside); }
@@ -937,17 +1029,17 @@ function drawShips(){
   sctx.strokeStyle=PRED; sctx.lineWidth=1.2; sctx.stroke(predRing);
   if(wlh){ sctx.lineWidth=1.8; WL_COL.forEach((c,k)=>{ sctx.strokeStyle=c; sctx.setLineDash(k===3?[2.5,2]:[]); sctx.stroke(wlRing[k]); }); sctx.setLineDash([]); }
   sctx.lineWidth=r>=2?1.3:1.1;
+  if(glDots) dotsDraw(sctx.lineWidth);
   sctx.globalAlpha=.42; CATS.forEach((_,c)=>{ sctx.fillStyle=catColor[c]; sctx.fill(fpaths[c]); sctx.strokeStyle=catColor[c]; sctx.stroke(fhpaths[c]); }); sctx.globalAlpha=1;
   CATS.forEach((_,c)=>{ sctx.strokeStyle=catColor[c]; sctx.stroke(hpaths[c]); });
   CATS.forEach((_,c)=>{ sctx.fillStyle=catColor[c]; sctx.fill(paths[c]); if(zoomed){ sctx.strokeStyle=catColor[c]; sctx.lineWidth=1.2; sctx.stroke(ticks[c]); } });
-  for(const [x,y,c,rr,ho,fd,fa,tk,tr] of fading){ const e=fa*fa*(3-2*fa);   // smoothstep ease
-    sctx.strokeStyle=catColor[c]; sctx.fillStyle=catColor[c];
-    if(S.trail>0){ sctx.lineWidth=1; tr.forEach((pp,b)=>{ sctx.globalAlpha=e*TRA[b]; sctx.stroke(pp); }); }
-    sctx.lineWidth=r>=2?1.3:1.1; sctx.globalAlpha=e*(fd?.42:1); sctx.beginPath(); sctx.arc(x,y,rr,0,6.2832);
-    if(ho) sctx.stroke(); else sctx.fill();
-    if(zoomed){ sctx.lineWidth=1.2; sctx.stroke(tk); } }
+  for(const q of fades.values()){ const fa=(q.b+.5)/FB, e=fa*fa*(3-2*fa);   // smoothstep ease
+    sctx.strokeStyle=catColor[q.c]; sctx.fillStyle=catColor[q.c];
+    if(S.trail>0){ sctx.lineWidth=1; q.tr.forEach((pp,b)=>{ sctx.globalAlpha=e*TRA[b]; sctx.stroke(pp); }); }
+    sctx.lineWidth=r>=2?1.3:1.1; q.p.forEach((pp,k)=>{ sctx.globalAlpha=e*(k&2?.42:1); if(k&1) sctx.stroke(pp); else sctx.fill(pp); });
+    if(zoomed){ sctx.globalAlpha=e; sctx.lineWidth=1.2; sctx.stroke(q.tk); } }
   sctx.globalAlpha=1;
-  if(fading.length && !S.playing) requestDraw();   // keep animating the fade while paused
+  if(fades.size && !S.playing) requestDraw();   // keep animating the fade while paused
   drawUnid();
   drawSurveyRibbon();                      // on top of the ships: it is the focus while a survey plays
   if(S.selected>=0) drawSelected();
@@ -1295,6 +1387,7 @@ function setSurveys(open){ if(open) rcSolo('surveys'); el('surveys').classList.t
 function setMapd(open){ if(open) rcSolo('mapd'); el('mapd').classList.toggle('collapsed',!open); el('mdArrow').textContent=open?'▾':'▸'; }
 el('mdHead').onclick=()=>setMapd(el('mapd').classList.contains('collapsed'));
 for(const [id,k] of [['mdCharts','charts'],['mdStates','states'],['mdCities','cities']]) el(id).onchange=e=>{ S[k]=e.target.checked; baseDirty=true; requestDraw(); };
+el('mdClouds').onchange=e=>{ S.clouds=e.target.checked; el('mdCloud').textContent=''; if(S.clouds) satLoad(); if(S.clouds&&SAT.failed) el('mdCloud').textContent='Clouds need WebGL, which this browser does not offer.'; baseDirty=true; requestDraw(); };
 el('svHead').onclick=()=>setSurveys(el('surveys').classList.contains('collapsed'));
 svList.addEventListener('click',e=>{ if(e.target.closest('.anl')){ e.stopPropagation(); return; } const a=e.target.closest('.stl'); if(a){ e.stopPropagation(); storyOpen(a.dataset.story); return; }
   const d=e.target.closest('.sv'); if(d) svPick(d.dataset.id); });
@@ -1605,7 +1698,11 @@ function vfRead(c,box){ const ss=[...box.querySelectorAll('[data-s]')], fs=[...b
   const flag=fon.length<fs.length?new Set(fon.map(x=>+x.dataset.f)):null;
   vfApply(c,sub,flag,ss.length); const had=!!box.querySelector('[data-a=reset]'); if(had!==!!VF[c]) vfRender(c); }
 setTimeout(vmLoad,2500);   // in the background, so the ship panel can name the flag
-function updateLegend(counts,total){ counts.forEach((n,c)=>el('n'+c).textContent=n.toLocaleString()); el('stats').innerHTML=`${total.toLocaleString()} ships on screen · ${NS.toLocaleString()} tracks<br><span style="opacity:.7">● received fix · ○ interpolated · faded = parked after final fix or bridging a &gt;24 h gap</span>`+(S.sea?`<br><span style="color:${PRED}">┄ predicted sea route</span> <span style="opacity:.7">(estimated, not recorded)</span>`:'')+(ISSTXT?`<br><span style="color:#fff">◉ ISS</span> ${ISSTXT}`:'')+''; }
+let lgLast='', lgT=0, lgTimer=0;   // the counts are refreshed 5 times a second at most, and only when they change
+function updateLegend(counts,total){ const now=performance.now(); clearTimeout(lgTimer);
+  if(now-lgT<200){ lgTimer=setTimeout(()=>updateLegend(counts,total),210); return; }
+  const html=`${total.toLocaleString()} ships on screen · ${NS.toLocaleString()} tracks<br><span style="opacity:.7">● received fix · ○ interpolated · faded = parked after final fix or bridging a &gt;24 h gap</span>`+(S.sea?`<br><span style="color:${PRED}">┄ predicted sea route</span> <span style="opacity:.7">(estimated, not recorded)</span>`:'')+(ISSTXT?`<br><span style="color:#fff">◉ ISS</span> ${ISSTXT}`:''), key=counts.join()+html; if(key===lgLast) return;
+  lgLast=key; lgT=now; counts.forEach((n,c)=>{ const e=el('n'+c), v=n.toLocaleString(); if(e.textContent!==v) e.textContent=v; }); el('stats').innerHTML=html; }
 function fmtTime(t){ const d=new Date((T0+t)*1000); return d; }
 const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function pad(n){return String(n).padStart(2,'0');}
@@ -1729,7 +1826,7 @@ qIn.addEventListener('keydown',e=>{
   e.stopPropagation(); });
 resBox.addEventListener('click',e=>{ const r=e.target.closest('.r'); if(r) pickHit(+r.dataset.k); });
 const tip=el('tip');
-function nearest(mx,my){ let best=-1,bd=64; for(let k=0;k<drawn.length;k++){ const dx=drawn[k][0]-mx, dy=drawn[k][1]-my, d=dx*dx+dy*dy; if(d<bd){bd=d;best=k;} } return best; }
+function nearest(mx,my){ let best=-1,bd=64; for(let k=0;k<drawnN;k++){ const dx=DX[k]-mx, dy=DY[k]-my, d=dx*dx+dy*dy; if(d<bd){bd=d;best=k;} } return best; }
 
 // ---------- interaction
 let drag=null, pointers=new Map(), pinch0=null;
@@ -1746,14 +1843,15 @@ stage.addEventListener('pointermove',e=>{
   if(S.trk.big && S.selected>=0){ const fk=fixNearest(e.offsetX,e.offsetY);
     if(fk>=0){ tip.innerHTML=fixHTML(fk); tip.style.display='block'; tip.style.left=Math.min(e.offsetX+14,W-260)+'px'; tip.style.top=Math.min(e.offsetY+14,H-110)+'px'; stage.style.cursor='pointer'; return; } }
   const k=nearest(e.offsetX,e.offsetY);
-  if(k>=0){ tip.innerHTML=shipHTML(drawn[k][2],drawn[k][3],drawn[k][4],false,drawn[k][5]); tip.style.display='block';
+  const i=k>=0?DI[k]:-1, p=k>=0?shipPos(i,S.t):null;
+  if(p){ tip.innerHTML=shipHTML(i,p.j,p.interp,false,p.pred); tip.style.display='block';
     tip.style.left=Math.min(e.offsetX+14,W-260)+'px'; tip.style.top=Math.min(e.offsetY+14,H-110)+'px'; stage.style.cursor='pointer'; }
   else { tip.style.display='none'; stage.style.cursor=''; }
 });
 function endPtr(e){ pointers.delete(e.pointerId); if(pointers.size<2) pinch0=null;
   if(drag && !drag.moved && e.type==='pointerup'){ const fk=S.trk.big&&S.selected>=0?fixNearest(e.offsetX,e.offsetY):-1;
     if(fk>=0){ tip.innerHTML=fixHTML(fk); tip.style.display='block'; tip.style.left=Math.max(4,Math.min(e.offsetX+14,W-250))+'px'; tip.style.top=Math.max(4,Math.min(e.offsetY+14,H-110))+'px'; }
-    else { if(e.pointerType==='touch') tip.style.display='none'; const k=nearest(e.offsetX,e.offsetY); if(k>=0) selectShip(drawn[k][2]); } }
+    else { if(e.pointerType==='touch') tip.style.display='none'; const k=nearest(e.offsetX,e.offsetY); if(k>=0) selectShip(DI[k]); } }
   drag=null; stage.classList.remove('dragging'); holdSpin(); }
 stage.addEventListener('pointerup',endPtr); stage.addEventListener('pointercancel',endPtr);
 stage.addEventListener('pointerleave',e=>{ if(e.pointerType!=='touch') tip.style.display='none'; });   // a tap's own leave event must not hide the tip it opened
@@ -1805,10 +1903,10 @@ el('night').onchange=e=>{ if(S.surface==='earth'){ S.sunlit=e.target.checked; ba
 el('iss').onchange=e=>{ S.iss=e.target.checked; if(!S.iss){ ISSTXT=''; ictx.clearRect(0,0,W,H); } requestDraw(); };
 el('follow').onchange=e=>{ S.follow=e.target.checked; if(S.follow){ S.spin=false; el('spin').checked=false; } requestDraw(); };
 el('spin').onchange=e=>{ S.spin=e.target.checked; if(S.spin && S.follow){ S.follow=false; el('follow').checked=false; } spinHold=0; };
-el('sea').onchange=e=>{ S.sea=e.target.checked; srLoad(); SR.cache.clear(); requestDraw(); };
+el('sea').onchange=e=>{ S.sea=e.target.checked; srLoad(); SR.cache.clear(); hopsReset(); };
 el('hollow').onchange=e=>{ S.hollow=e.target.checked; requestDraw(); };
 const playBtn=el('play');
-function setPlaying(p){ if(p) startShips(); S.playing=p; playBtn.textContent=isPhone()?(p?'❚❚':'▶'):(p?'❚❚ Pause':'▶ Play'); playBtn.title=p?'Pause (Space)':'Play (Space)'; last=performance.now(); if(p) loop(); else requestDraw(); }
+function setPlaying(p){ if(p) startShips(); S.playing=p; playBtn.textContent=isPhone()?(p?'❚❚':'▶'):(p?'❚❚ Pause':'▶ Play'); playBtn.title=p?'Pause (Space)':'Play (Space)'; last=performance.now(); loopId++; if(p) loop(loopId); else requestDraw(); }
 playBtn.onclick=()=>setPlaying(!S.playing);
 el('back').onclick=()=>{ startShips(); S.t=Math.max(0,S.t-S.speed); requestDraw(); };
 el('fwd').onclick=()=>{ startShips(); S.t=Math.min(tEnd,S.t+S.speed); requestDraw(); };
@@ -1820,9 +1918,10 @@ window.addEventListener('keydown',e=>{ if(['SELECT','INPUT','TEXTAREA'].includes
 // ---------- timeline
 const tl=el('tl'), tlc=tl.getContext('2d'); let TW=0,TH=0;
 let histMax=1; { const day=new Float64Array(Math.ceil(NH/24)+1); for(let h=0;h<NH;h++) day[(h/24)|0]+=HIST[h]; for(const v of day) if(v>histMax) histMax=v; var DAY=day; }
+let tlBack=null, tlW=0, tlH=0, tcLast='';
 function drawTimeline(){
   const r=el('timeline').getBoundingClientRect(); TW=r.width; TH=r.height;
-  const tdp=window.devicePixelRatio||1; tl.width=TW*tdp; tl.height=TH*tdp; tlc.setTransform(tdp,0,0,tdp,0,0); tlc.clearRect(0,0,TW,TH);
+  const tdp=window.devicePixelRatio||1; tl.width=TW*tdp; tl.height=TH*tdp; tlc.setTransform(tdp,0,0,tdp,0,0); tlc.clearRect(0,0,TW,TH); tlW=innerWidth; tlH=innerHeight;
   tlc.fillStyle='#0d1526'; tlc.fillRect(0,0,TW,TH);
   const nd=DAY.length, bw=TW/nd;
   for(let d=0; d<nd; d++){ const v=DAY[d]; if(!v){ tlc.fillStyle='rgba(231,182,90,.16)'; tlc.fillRect(d*bw,0,Math.ceil(bw),TH); continue; }
@@ -1833,6 +1932,8 @@ function drawTimeline(){
     if(lx>=freeX){ tlc.fillText(lb,lx,9); freeX=lx+tlc.measureText(lb).width+6; } } } }   // skip labels that would overlap (short phone timeline)
   { const dl=new Set(D.dl_days||[]); tlc.fillStyle='#b98cff'; for(let d=0; d<nd; d++){ if(dl.has(new Date((T0+d*86400)*1000).toISOString().slice(0,10))) tlc.fillRect(d*bw,TH-2,Math.max(1,bw-.5),2); } }   // GLASS Data Log days
   tlc.fillStyle='#fff'; for(const r of SURV){ const sx=(r.t0-T0)/tEnd*TW; tlc.fillRect(sx,TH-4,1.5,4); }   // spectrum surveys
+  tlBack=document.createElement('canvas'); tlBack.width=tl.width; tlBack.height=tl.height; tlBack.getContext('2d').drawImage(tl,0,0); tlMark(); }   // kept: only the time mark moves while playing
+function tlMark(){ tlc.clearRect(0,0,TW,TH); tlc.drawImage(tlBack,0,0,TW,TH);
   const x=S.t/(tEnd)*TW; tlc.fillStyle='#4fb3ff'; tlc.fillRect(x-1,0,2,TH);
 }
 let scrub=false;
@@ -1851,22 +1952,23 @@ function requestDraw(){ if(!pending){ pending=true; requestAnimationFrame(frame)
 function frame(){ pending=false; render(); }
 function render(){
   if(S.follow && ISS){ const q=issAt(T0+S.t); if(q){ if(S.proj==='globe'){ const la=Math.max(-80,q[0]-FOLLOW_TILT/S.scale); if(Math.abs(S.rot[0]+q[1])>0.05||Math.abs(S.rot[1]+la)>0.05){ S.rot=[-q[1],-la]; baseDirty=true; } } else { centerOn(q[1],q[0]); } } }
-  if(baseDirty) drawBase(); else { makeProjection(); if(earthActive() && S.sunlit && Math.abs(S.t-SAT.sunT)>=90) renderSat(); }   // the sun has moved on
-  drawShips(); drawTimeline();
-  el('timecode').innerHTML=stamp(S.t)+'<small>UTC · day '+(Math.floor(S.t/86400)+1)+' of '+Math.ceil(tEnd/86400)+'</small>';
+  if(baseDirty) drawBase(); else { makeProjection(); if((satActive()||cloudsOn()) && (SAT.dirty||(earthActive()&&S.sunlit&&Math.abs(S.t-SAT.sunT)>=90)||(cloudsOn()&&(CL.done||!S.playing)&&cloudDay()!==CL.req))) renderSat(); }   // new tiles, the sun has moved on, or a new day's clouds
+  drawShips(); if(tlBack&&tlW===innerWidth&&tlH===innerHeight) tlMark(); else drawTimeline();
+  const tc=stamp(S.t); if(tc!==tcLast){ tcLast=tc; el('timecode').innerHTML=tc+'<small>UTC · day '+(Math.floor(S.t/86400)+1)+' of '+Math.ceil(tEnd/86400)+'</small>'; }
   const h=(S.t/3600)|0; let inGap=true; for(let k=Math.max(0,h-6);k<=h;k++) if(hasData(k)){inGap=false;break;}
   drawWF();
   el('gapnote').textContent=!inGap||svNear()?'':DLDAYS.has(new Date((T0+S.t)*1000).toISOString().slice(0,10))&&!S.unid?'No ship tracks here; the GLASS Data Log has positions without ship ID (GLASS Data Log ▸ Unidentified positions)':'No satellite data for this period (payload off / files empty)';
 }
-function loop(){
-  if(!S.playing) return;
+let loopId=0;   // one loop only: Play pressed twice, or a survey opened while playing, used to start a second one beside it, and each drew every frame
+function loop(id){
+  if(!S.playing||id!==loopId) return;
   const now=performance.now(), dt=Math.min(0.1,(now-last)/1000); last=now;
   S.t+=dt*S.speed;
   if(S.spin && S.proj==='globe' && !S.follow && !drag && !pointers.size && now>=spinHold){
     S.rot=[((S.rot[0]+dt*SPIN_DEG/Math.max(1,S.scale)+180)%360+360)%360-180, S.rot[1]]; baseDirty=true; }
   if(S.skip && !svNear()){ let h=(S.t/3600)|0; let k=h; while(k<NH && !hasData(k) && !hasData(k-1)) k++; if(k>h+2) S.t=k*3600; }
   if(S.t>=tEnd){ S.t=tEnd; setPlaying(false); }
-  render(); requestAnimationFrame(loop);
+  render(); requestAnimationFrame(()=>loop(id));
 }
 // ---------- Record: only the globe layers (satellite, map, ships, ISS and its orbit; no buttons, panels or menus) with
 // the date and time burned into a corner. Saved as MP4 (H.264) where this browser's MediaRecorder can make it (Safari on
@@ -1889,7 +1991,7 @@ async function snapPNG(key){
   const res=CAP_SIZES[key]||null, btn=el('recSnap'); if(btn){ btn.disabled=true; btn.textContent='Rendering…'; }
   try{
     capSet(res); await nextFrame(); render(); await nextFrame();
-    for(let k=0;k<30&&((satActive()&&k<12)||GEO.busy()||(k<3&&GEO.parts().charts));k++){ await new Promise(r=>setTimeout(r,150)); render(); }   // let sharper tiles, charts and coastlines arrive
+    for(let k=0;k<30&&(((satActive()||cloudsOn())&&k<12)||GEO.busy()||(k<3&&GEO.parts().charts));k++){ await new Promise(r=>setTimeout(r,150)); render(); }   // let sharper tiles, charts and coastlines arrive
     const w=res?res[0]:base.width, h=res?res[1]:base.height, c=document.createElement('canvas'); c.width=w; c.height=h;
     composeTo(c.getContext('2d'),w,h);
     const blob=await new Promise(r=>c.toBlob(r,'image/png'));
@@ -1910,8 +2012,7 @@ function composeTo(x,w,h){
   if(earthActive()&&S.proj==='globe'){ x.fillStyle=x.createPattern(SKY,'repeat'); x.fillRect(0,0,w,h); }
   const sw=base.width, sh=base.height; if(!sw||!sh) return;
   const s=Math.min(w/sw,h/sh), dw=sw*s, dh=sh*s, ox=(w-dw)/2, oy=(h-dh)/2;   // fit (the window may turn while recording)
-  if(satActive()) x.drawImage(satc,ox,oy,dw,dh);
-  for(const c of [base,ships,issc]) x.drawImage(c,ox,oy,dw,dh);
+  const pic=satActive(), cl=cloudsOn(); for(const c of [pic?satc:null,base,!pic&&cl?satc:null,ships,issc]) if(c) x.drawImage(c,ox,oy,dw,dh);
   const fs=Math.max(10,Math.round(Math.min(w,h)*0.036)), pad=Math.round(fs*0.5), txt=stamp(S.t).replace(/\s+/g,' ')+' UTC';
   x.font=`600 ${fs}px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif`; x.textBaseline='alphabetic';
   const tw=x.measureText(txt).width;
@@ -1919,6 +2020,7 @@ function composeTo(x,w,h){
   x.fillStyle='#ffffff'; x.fillText(txt,pad*0.6+pad,h-pad*0.6-pad*0.8-fs*0.12);
   { const g=GEO.parts(), cr=['Map © OpenStreetMap contributors, Natural Earth'];
     if(g.charts) cr.unshift('Sea marks © OpenSeaMap (CC BY-SA 2.0)'+(g.noaa?', charts: NOAA':'')+', not for navigation');
+    if(cl&&CL.shown) cr.unshift(`Clouds of ${CL.shown}: NASA GIBS, VIIRS / Suomi NPP`);
     if(earthActive()) cr.unshift('Earth: NASA Blue Marble, Black Marble (NASA GIBS)');
     if(satActive()&&SAT.eox) cr.unshift('Imagery: EOxCloudless 2024, EOX IT Services (CC BY-NC-SA 4.0), Copernicus Sentinel data');
     let f2=Math.max(8,Math.round(fs*0.5)); x.font=`${f2}px system-ui,sans-serif`; const room=w-tw-pad*5, wide=Math.max(...cr.map(t=>x.measureText(t).width));
@@ -2326,10 +2428,11 @@ async function loadChunk(c){
   for(let k=0;k<ntr;k++){
     const a=ls[k], b=ls[k+1]; let tt=0, la=0, lo=0;
     for(let m=a;m<b;m++){ tt+=dt[m]; la+=dla[m]; lo+=dlo[m]; const g=c.fix0+m; T[g]=tt; LAT[g]=la*1e-5; LON[g]=lo*1e-5; }
-    const gi=c.track0+k; START[gi]=c.fix0+a; SHIPS[gi]=meta[k];
+    const gi=c.track0+k; START[gi]=c.fix0+a; SHIPS[gi]=meta[k]; CATI[gi]=meta[k][2];
   }
   START[c.track0+ntr]=c.fix0+n;
   for(let k=0;k<ntr;k++){ const gi=c.track0+k; TMIN[gi]=T[START[gi]]; TMAX[gi]=T[START[gi+1]-1]; }
+  hopsReset();
 }
 async function loadISS(){
   const I=M.iss, buf=await getBuf(I.file), n=I.n;
