@@ -4,15 +4,16 @@ The MIT licence in [`LICENSE`](LICENSE) covers **the code only**: the HTML, CSS 
 the programs in `scripts/`. It does not cover the data, images, map tiles or texts below, or other people's libraries.
 Longer notes and full third-party licence texts are in [`lib/LICENSES.txt`](lib/LICENSES.txt).
 
-If you reuse something from this repository, check its row here first.
+If you reuse something from this repository, check its row here first. The same credits, for readers of the site, are in
+[`credits.html`](credits.html); keep the two in step.
 
 ## Files stored in this repository
 
 | What | Where | Terms |
 |---|---|---|
-| Ship positions, names and types heard by GLASS | `data/s/`, `data/k/`, `data/t/`, `data/tracks.bin.gz`, `data/names.bin.gz`, `data/datalog_unid.js`, `data/vessel_meta.js` (ship types) | **No licence is given.** Published for viewing on this site. Who may license this data for reuse has not been settled. |
-| Spectrum survey recordings and analyses | `data/surveys/` | **No licence is given**, as above. |
-| Texts, report, PDF, drawings | `about.html`, `key.html`, `profile.html`, `report.html`, `survey_*.html`, `spectrum_survey_report.pdf` | © 2026 David Jarvis, not under the MIT licence. (The page code around the text is MIT.) |
+| Ship positions, names and types heard by GLASS | `data/s/`, `data/k/`, `data/t/`, `data/tracks.bin.gz`, `data/names.bin.gz`, `data/datalog_unid.js`, `data/vessel_meta.js` (ship types) | Received by the GLASS payload on the ISS, 2016–17 (JAMSS America, Inc. and partners). The data was abandoned and the company has closed; decoded, cleaned and published here by David Jarvis. **No licence is given.** Credit: GLASS payload, David Jarvis. |
+| Spectrum survey recordings and analyses | `data/surveys/` | As above. ISS positions in them: see *ISS ground track*. |
+| Texts, report, PDF, drawings | `about.html`, `credits.html`, `key.html`, `profile.html`, `report.html`, `survey_*.html`, `spectrum_survey_report.pdf` | © 2026 David Jarvis, not under the MIT licence. (The page code around the text is MIT.) |
 | Coastlines, closer in | `data/geo/land1.bin.gz`, `L2_*`, `L3_*` | © OpenStreetMap contributors, [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/); inland water via OpenFreeMap, © [OpenMapTiles](https://openmaptiles.org/). A simplified, changed copy (a *derivative database*): if you share it or a changed version, keep this credit and share it under ODbL. |
 | Predicted sea routes | the `kind`, `wn`, `wlat`, `wlon` (and `r…`) columns in `data/s/` and `data/t/` | Worked out on the coastline above, so offered under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), © OpenStreetMap contributors. Some open-sea parts come from [searoute-py](https://github.com/genthalili/searoute-py) (Apache-2.0) on the Marnet network of [Eurostat SeaRoute](https://github.com/eurostat/searoute) (EUPL-1.2). Estimates, not recorded positions. |
 | World view, borders, provinces, lakes, cities | `lib/world.js`, `data/geo/` (`borders`, `states`, `lakes`, `cities.json`) | [Natural Earth](https://www.naturalearthdata.com/), public domain; `world.js` via [world-atlas](https://github.com/topojson/world-atlas) (ISC). |
@@ -20,7 +21,7 @@ If you reuse something from this repository, check its row here first.
 | Shipping lanes | `data/shipping_lanes.js` | Benden, P. (2022), *Global Shipping Lanes*, https://doi.org/10.5281/zenodo.6361763. The author names three different licences: [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) on Zenodo, CC BY 4.0 in the repository's LICENSE file, CC BY-SA 4.0 in its README. Until that is cleared up, treat it as **non-commercial**. Chokepoints: U.S. Energy Information Administration, public domain. |
 | Watchlist matches | `data/watchlist.js` | Matches against the US Treasury OFAC SDN list (a US government work, no copyright in the US) and dark gaps found in the GLASS data. The official list is the one [OFAC publishes](https://ofac.treasury.gov/). |
 | Insights | `data/insights.js` | Worked out from the GLASS data, with Natural Earth place names and the shipping lanes above; the terms of those apply. |
-| ISS ground track | `iss0`, `ilat`, `ilon`, `ialt` columns in `data/s/` | Computed with SGP4 from two-line elements (TLEs) from [Space-Track.org](https://www.space-track.org/), obtained through IAU CPS SatChecker. Space-Track's documentation gives blanket approval to redistribute TLEs with a citation: keep the citation. |
+| ISS ground track | `iss0`, `ilat`, `ilon`, `ialt` columns in `data/s/`; `lat`, `lon`, `alt` in `data/surveys/` | From NASA's record of the station's position: data set ISS_DOSANL_TEPC, Space Radiation Analysis Group, NASA Johnson Space Center (E. Semones), https://doi.org/10.48322/0ba1-1764, from NASA's Space Physics Data Facility, whose [data use policy](https://spdf.gsfc.nasa.gov/data_use_policy.html) makes it public domain ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)) unless otherwise noted, and asks for a citation. Orbit angle and long gaps: state vectors from NASA Human Space Flight's trajectory pages (US government work), copies kept by the Internet Archive. Corrected and smoothed by `scripts/build_iss_track.py`. |
 | Earth pictures | `lib/earth_day_*.jpg`, `lib/earth_night_*.jpg`, `lib/bluemarble_*.jpg` | NASA Blue Marble and Black Marble, via NASA GIBS and NASA Earth Observatory. Generally not subject to copyright in the US. Credit NASA; do not suggest that NASA endorses anything. |
 | Photo of the hardware on the ISS | `img/` | NASA, iss048e045369. As above; it also shows a recognisable person, so do not use it to advertise anything. |
 | Country codes of ship numbers | `data/vessel_meta.js` (`mids`) | From the ITU Table of Maritime Identification Digits. |

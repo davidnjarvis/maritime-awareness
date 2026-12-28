@@ -122,9 +122,10 @@ tr.click:hover{background:#16223a}
  <li><span class="unc">Likely</span> Every “what it is” here is an inference from frequency, band and timing only. The receiver gives power, not content, so voice and data cannot be told apart, and one channel is often shared by many stations across the ISS's view.</li>
 </ul>
 <p class="note" id="foot"></p>
+<p class="note" id="credit">Recording: GLASS payload on the ISS, 2016–17. ISS position: NASA Johnson Space Center, <a href="https://doi.org/10.48322/0ba1-1764" target="_blank" rel="noopener">doi:10.48322/0ba1-1764</a>. Place names: <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a>. Analysis: David Jarvis. <a href="credits.html">All credits</a></p>
 </main>
 <div id="tip"></div>
-<script src="data/surveys/s01_analysis.js?v=202612242051"></script>
+<script src="data/surveys/s01_analysis.js?v=202612280627"></script>
 <script src="lib/bandstrip.js?v=202612270233"></script>
 <script>
 (function(){
@@ -248,6 +249,6 @@ el('chtab').querySelector('tbody').innerHTML=CH.filter(c=>c.kind!='off'||c.n).ma
   `<tr class="click" data-i="${CH.indexOf(c)}"><td><span class="sw" style="border-color:var(${KIND[c.kind]});width:10px;height:10px"></span> ${c.name}</td><td>${c.fc.toFixed(4).replace(/0$/,'')}</td><td>${c.service}</td><td class="n">${c.duty}%</td><td class="n">${c.n}</td><td class="n">${c.short}</td></tr>`).join('');
 })();
 </script>
-<footer style="max-width:1100px;margin:0 auto;padding:14px 18px 28px;border-top:1px solid #24324d;color:#8a9ab8;font-size:13px;text-align:right"><a style="color:#8a9ab8" href="https://github.com/davidnjarvis/maritime-awareness/blob/main/LICENSE" target="_blank" rel="noopener">Code: MIT</a> · <a style="color:#8a9ab8" href="https://github.com/davidnjarvis/maritime-awareness/blob/main/DATA-LICENSES.md" target="_blank" rel="noopener">Data and images: own terms</a> · © 2026 <a style="color:#8a9ab8" href="https://www.linkedin.com/in/davidnjarvis/" target="_blank" rel="noopener">David Jarvis</a></footer>
+<footer style="max-width:1100px;margin:0 auto;padding:14px 18px 28px;border-top:1px solid #24324d;color:#8a9ab8;font-size:13px;text-align:right"><a style="color:#8a9ab8" href="https://github.com/davidnjarvis/maritime-awareness/blob/main/LICENSE" target="_blank" rel="noopener">Code: MIT</a> · <a style="color:#8a9ab8" href="https://github.com/davidnjarvis/maritime-awareness/blob/main/DATA-LICENSES.md" target="_blank" rel="noopener">Data and images: own terms</a> · <a style="color:#8a9ab8" href="credits.html">Credits</a> · © 2026 <a style="color:#8a9ab8" href="https://www.linkedin.com/in/davidnjarvis/" target="_blank" rel="noopener">David Jarvis</a></footer>
 </body>
 </html>
