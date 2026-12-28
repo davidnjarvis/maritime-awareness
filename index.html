@@ -29,7 +29,9 @@
   button:hover,select:hover{border-color:#3a5078}
   button.primary{background:var(--accent);color:#04121f;border-color:var(--accent);font-weight:700;min-width:84px}
   label{color:var(--muted);display:flex;align-items:center;gap:5px}
-  #timeline{position:relative;flex:1;min-width:300px;height:34px;cursor:pointer}
+  #timeline{position:relative;flex:1;min-width:300px;height:34px;cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none}   /* touch-action: or the browser takes a finger drag over as a scroll */
+  :focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  .kb{cursor:pointer}
   #timeline canvas{position:absolute;inset:0}
   #leftcol{position:absolute;left:12px;top:12px;display:flex;flex-direction:column;gap:8px;width:250px;max-height:calc(100% - 60px);z-index:4}
   /* right-hand column: map layers and survey info (filters stay on the left); top and height are set by placeRight() */
@@ -48,6 +50,7 @@
   html:not(.phone) #wf:not(.pop){right:274px;top:12px;max-height:calc(100% - 24px);overflow-y:auto}
   /* computers: every menu panel is in the right-hand column, so the map buttons sit top left, under Find ship */
   html:not(.phone) #layerBtn{right:auto;left:12px;top:74px} html:not(.phone) #insBtn{right:auto;left:12px;top:144px}
+  html:not(.phone):has(#results > *) :is(#layerBtn,#insBtn,#zoombox){transform:translateX(260px)}   /* beside the search results, not on top of them */
   html:not(.phone) #zoombox{right:auto;left:82px;top:74px} html:not(.phone) #insPanel{right:auto;left:124px;top:74px}
   html:not(.phone) #info{right:274px;max-width:calc(100% - 560px);max-height:calc(100% - 24px);overflow-y:auto}
   #rightcol #surveys:not(.collapsed){overflow-y:auto} #rightcol #svList{overflow:visible;flex:none}
@@ -276,7 +279,7 @@
   html.phone #insPanel{left:0;right:0;top:auto;bottom:0;width:auto;max-height:58%;border-radius:12px 12px 0 0;z-index:11}
   html.phone #insBody .it{padding:7px 6px}
   html.phone #menuBody #lanes{background:#0f1729;backdrop-filter:none;font-size:13px}
-  #aboutBtn,#menuBtn,#aboutPop,#menuPanel,#loadNote{display:none}
+  #aboutBtn,#menuBtn,#aboutPop,#menuPanel{display:none}
   html.phone #app{grid-template-columns:minmax(0,1fr)}
   html.phone header{padding:4px 8px;gap:8px;flex-wrap:nowrap;min-width:0}
   html.phone #titleBox{display:flex;align-items:center;gap:6px;min-width:0;flex:1}
@@ -312,7 +315,6 @@
   html.phone #menuBody #results{max-height:38vh}
   html.phone #menuBody #optsRow{margin-top:0!important;gap:10px 14px}
   html.phone #menuBody #optsRow label{font-size:13px}
-  html.phone #loadNote:not(:empty){display:block;position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:6;background:rgba(18,27,46,.88);border:1px solid var(--line);border-radius:6px;padding:3px 10px;font-size:11px;color:var(--muted);pointer-events:none;white-space:nowrap}
   #loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--muted);background:var(--bg);z-index:9}
 </style>
 <script>
@@ -343,16 +345,16 @@ document.documentElement.classList.toggle('phone',PHONE_MQ.matches);
       <div id="search"><input id="q" type="search" placeholder="Find ship: name, MMSI, IMO, call sign" autocomplete="off" spellcheck="false" aria-label="Find a ship by name, MMSI, IMO number or call sign"><div id="results"></div></div>
     </div>
     <div id="rightcol">
-      <div id="legend"><h3 id="legendHead">Vessel type <span id="legendArrow">▾</span></h3><div id="legendAll"><a id="catAll">show all</a><a id="catNone">hide all</a></div><div id="legendItems"></div><div id="stats"></div></div>
-      <div id="dlog" class="collapsed"><h3 id="dlHead">GLASS Data Log <span id="dlArrow">▸</span></h3><div id="dlBody">
+      <div id="legend"><h3 id="legendHead" class="kb" role="button" tabindex="0" aria-expanded="false">Vessel type <span id="legendArrow">▾</span></h3><div id="legendAll"><a id="catAll" class="kb" role="button" tabindex="0">show all</a><a id="catNone" class="kb" role="button" tabindex="0">hide all</a></div><div id="legendItems"></div><div id="stats"></div></div>
+      <div id="dlog" class="collapsed"><h3 id="dlHead" class="kb" role="button" tabindex="0" aria-expanded="false">GLASS Data Log <span id="dlArrow">▸</span></h3><div id="dlBody">
         <div id="dlNote"></div>
         <label title="Positions in the GLASS Data Log that carry no ship ID, drawn as small squares that fade over the chosen window"><input type="checkbox" id="unid"> Unidentified positions</label>
         <div class="row"><span style="color:var(--muted)">show last</span><select id="unidWin"><option value="3600">1 h</option><option value="21600" selected>6 h</option><option value="86400">24 h</option></select><span id="unidCount" style="color:var(--muted)"></span></div>
         <div style="color:var(--muted)">Virtual radio (VR) · filters the squares and ships at a Data Log fix</div>
-        <div id="vrBoxes"></div><div id="vrAll"><a id="vrAllOn">all radios</a><a id="vrAllOff">none</a></div>
+        <div id="vrBoxes"></div><div id="vrAll"><a id="vrAllOn" class="kb" role="button" tabindex="0">all radios</a><a id="vrAllOff" class="kb" role="button" tabindex="0">none</a></div>
       </div></div>
-      <div id="surveys" class="collapsed"><h3 id="svHead">Spectrum surveys <span id="svArrow">▸</span></h3><div id="svNote"></div><div id="svList"></div></div>
-      <div id="mapd" class="collapsed"><h3 id="mdHead">Map details <span id="mdArrow">▸</span></h3><div id="mdBody">
+      <div id="surveys" class="collapsed"><h3 id="svHead" class="kb" role="button" tabindex="0" aria-expanded="false">Spectrum surveys <span id="svArrow">▸</span></h3><div id="svNote"></div><div id="svList"></div></div>
+      <div id="mapd" class="collapsed"><h3 id="mdHead" class="kb" role="button" tabindex="0" aria-expanded="false">Map details <span id="mdArrow">▸</span></h3><div id="mdBody">
         <label title="Buoys, lights, channels and other sea marks worldwide (OpenSeaMap), and NOAA nautical charts in US waters. They appear once you zoom in close to a coast."><input type="checkbox" id="mdCharts" checked> Nautical charts (when zoomed in)</label>
         <div id="mdState" role="status"></div>
         <label title="The real clouds of the day being played, from NASA's daily satellite picture (VIIRS on Suomi NPP). One picture a day, taken in the early afternoon local time."><input type="checkbox" id="mdClouds"> Clouds of the day (NASA)</label>
@@ -361,21 +363,21 @@ document.documentElement.classList.toggle('phone',PHONE_MQ.matches);
         <label title="Names of major cities; more appear as you zoom in. Squares are national capitals."><input type="checkbox" id="mdCities"> Major cities</label>
         <div id="mdNote">Coastlines: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, ODbL. Borders, lakes, outlines and cities: <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a>. Sea marks, worldwide: <a href="https://www.openseamap.org/" target="_blank" rel="noopener">OpenSeaMap</a>, CC BY-SA 2.0. Charts, US waters only: <a href="https://nauticalcharts.noaa.gov/" target="_blank" rel="noopener">NOAA Office of Coast Survey</a>. <b>Not for navigation.</b> Clouds: <a href="https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api" target="_blank" rel="noopener">NASA GIBS</a>, VIIRS / Suomi NPP.</div>
       </div></div>
-      <div id="lanes" class="collapsed"><h3 id="lnHead">Shipping lanes <span id="lnArrow">▸</span></h3><div id="lnBody">
+      <div id="lanes" class="collapsed"><h3 id="lnHead" class="kb" role="button" tabindex="0" aria-expanded="false">Shipping lanes <span id="lnArrow">▸</span></h3><div id="lnBody">
         <label title="Major shipping lanes of the world (Benden 2022, from the CIA Map of the World's Oceans, 2012)"><input type="checkbox" id="lnOn"> Show shipping lanes <span id="lnState" style="color:var(--muted)"></span></label>
         <div id="lnCls"><label><input type="checkbox" data-c="Major" checked><span class="lnk" style="height:3px;background:rgba(255,255,255,.75)"></span>Major</label><label><input type="checkbox" data-c="Middle" checked><span class="lnk" style="height:2px;background:rgba(255,255,255,.5)"></span>Middle</label><label><input type="checkbox" data-c="Minor"><span class="lnk" style="border-top:1px dashed rgba(255,255,255,.6)"></span>Minor</label></div>
         <div class="lnSub">Chokepoints <span style="color:var(--muted)">· click to fly there</span></div><div id="lnList"></div>
         <div id="lnNote">Lanes: Benden, P. (2022), <i>Global Shipping Lanes</i>, <a href="https://doi.org/10.5281/zenodo.6361763" target="_blank" rel="noopener">doi:10.5281/zenodo.6361763</a>, from the CIA <i>Map of the World's Oceans</i> (2012); CC BY 4.0. Chokepoints: <a href="https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints" target="_blank" rel="noopener">U.S. EIA</a> and IMO traffic separation schemes. <a href="key.html#lanes" target="_blank" rel="noopener">What these mean</a></div>
       </div></div>
-      <div id="eez" class="collapsed"><h3 id="ezHead">EEZ boundaries <span id="ezArrow">▸</span></h3><div id="ezBody">
+      <div id="eez" class="collapsed"><h3 id="ezHead" class="kb" role="button" tabindex="0" aria-expanded="false">EEZ boundaries <span id="ezArrow">▸</span></h3><div id="ezBody">
         <label title="Exclusive economic zones: the sea out to 200 nautical miles from a country's coast, where it has rights over fishing, oil, gas and other resources"><input type="checkbox" id="ezOn"> Show EEZs <span id="ezState" style="color:var(--muted)"></span></label>
         <label title="Ships outside the EEZs that are switched on below are greyed out, and the ship counts in the legend count only the ships inside them"><input type="checkbox" id="ezHl"> Highlight ships inside the EEZs shown</label><div id="ezCount"></div>
         <input id="ezFind" type="search" placeholder="Find a country…" aria-label="Find a country's EEZ">
-        <div id="ezTools"><span id="ezSel"></span><a id="ezAllOn">all</a><a id="ezAllOff">none</a></div>
+        <div id="ezTools"><span id="ezSel"></span><a id="ezAllOn" class="kb" role="button" tabindex="0">all</a><a id="ezAllOff" class="kb" role="button" tabindex="0">none</a></div>
         <div id="ezList"></div>
         <div id="ezNote">EEZs: Flanders Marine Institute (2023), <i>Maritime Boundaries Geodatabase: Exclusive Economic Zones (200NM)</i>, version 12, <a href="https://www.marineregions.org/" target="_blank" rel="noopener">marineregions.org</a>, <a href="https://doi.org/10.14284/632" target="_blank" rel="noopener">doi:10.14284/632</a>; <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Simplified for display (about 5 km detail). Boundaries have no legal value. <a href="key.html#eez" target="_blank" rel="noopener">What these mean</a></div>
       </div></div>
-      <div id="watch" class="collapsed"><h3 id="wlHead">Watchlist <span id="wlArrow">▸</span></h3><div id="wlBody">
+      <div id="watch" class="collapsed"><h3 id="wlHead" class="kb" role="button" tabindex="0" aria-expanded="false">Watchlist <span id="wlArrow">▸</span></h3><div id="wlBody">
         <div id="wlIntro">Ships on public watchlists, or that went dark, that were in or crossed an EEZ. Covers only Sept 2016 – June 2017, while GLASS was operating.</div>
         <select id="wlZone" aria-label="Pick an EEZ"><option value="">Pick an EEZ…</option></select>
         <div id="wlCats">
@@ -383,7 +385,7 @@ document.documentElement.classList.toggle('phone',PHONE_MQ.matches);
           <label title="Combined IUU Fishing Vessel List: illegal, unreported and unregulated fishing"><input type="checkbox" data-c="u" checked><span class="wsw" style="border-color:#ffb020"></span>IUU fishing <span class="m" data-n="u"></span></label>
           <label title="Piracy and armed-robbery reports (NGA ASAM): ships named in a report or near one"><input type="checkbox" data-c="p" checked><span class="wsw" style="border-color:#c77dff"></span>Piracy <span class="m" data-n="p"></span></label>
           <label title="This viewer's own dark-ship rule: days with no AIS fix while GLASS heard other ships along the way"><input type="checkbox" data-c="d"><span class="wsw" style="border-color:#7a8cff;border-style:dashed"></span>Went dark <span class="m" data-n="d"></span></label>
-          <label title="Also list matches on the vessel name alone (weak: often a different ship with the same name)"><input type="checkbox" id="wlWeak"> name-only too</label>
+          <label title="Also list ships that only share a name with a listed vessel (often a different ship); they are ringed grey and never counted as sanctioned"><input type="checkbox" id="wlWeak"> name-only too</label>
           <label title="Grey out every ship that is not in the list below"><input type="checkbox" id="wlGrey"> grey out others</label>
         </div>
         <div id="wlState"></div>
@@ -404,7 +406,6 @@ document.documentElement.classList.toggle('phone',PHONE_MQ.matches);
     <div id="starthint">Press ▶ Play to start</div>
     <div id="tip"></div>
     <div id="info"></div>
-    <div id="loadNote"></div>
     <div id="wf" role="region" aria-label="Spectrum survey waterfall"><div id="wfHead"><b id="wfTitle"></b><button id="wfStoryBtn" hidden title="Read this recording's story">Story</button><button id="wfPop" title="Pop out: a larger window you can move and resize, with a sharper waterfall" aria-label="Pop out the waterfall">⧉</button><button id="wfClose" title="Exit the survey (closes the ribbon and waterfall and restores playback)" aria-label="Exit survey">✕</button></div><div id="wfTools">show last <select id="wfSpan"><option value="15">15 s</option><option value="30">30 s</option><option value="60" selected>60 s</option><option value="120">2 min</option><option value="300">5 min</option></select><span id="wfRes"></span></div><div id="wfRead"></div><canvas id="wfc"></canvas></div>
     <button id="svExit" title="Leave the survey: restores playback speed, Follow ISS and gap skipping, and closes the waterfall">⏏ Exit survey</button>
     <button id="insBtn" title="Insights: findings mined from the data (dark ships, signal clashes, busiest lanes)" aria-label="Insights">Insights</button>
@@ -434,7 +435,7 @@ document.documentElement.classList.toggle('phone',PHONE_MQ.matches);
           <option value="43200">12 hours / s</option>
           <option value="86400">1 day / s</option>
         </select></label>
-      <div id="timeline"><canvas id="tl"></canvas></div>
+      <div id="timeline" role="slider" tabindex="0" aria-label="Time (UTC)" aria-valuemin="0" title="Drag to change the time. Keys: ← → 1 hour, with Shift 1 day, Page Up / Page Down 1 week, Home, End"><canvas id="tl"></canvas></div>
       <button id="menuBtn" title="Filters, search and display options" aria-label="Filters, search and display options">☰</button>
     </div>
     <div class="row" id="optsRow" style="margin-top:7px">
@@ -452,32 +453,33 @@ document.documentElement.classList.toggle('phone',PHONE_MQ.matches);
           <option value="86400">24 h</option></select></label>
       <label><input type="checkbox" id="skip" checked> Skip data gaps when playing</label>
       <label><input type="checkbox" id="heading" checked> Heading ticks when zoomed</label>
-      <label title="Sea routes: keep predicted ship paths off land. Where the straight line between two fixes would cross land, the ship follows a predicted water-only sea route, drawn as a dotted magenta line (an estimate, not recorded data). Where no sea route fits (it would cross land, or is too long to sail in the time between the fixes), there is a gap and only the two fixes are shown. Hidden: every land-crossing hop is shown as its two fixes only, with no line."><input type="checkbox" id="sea" checked> <span id="seaLabel">Sea routes</span></label>
+      <label title="Sea routes: keep predicted ship paths off land. Where the straight line between two fixes would cross land, the ship follows a predicted water-only sea route, drawn as a dotted magenta line (an estimate, not recorded data). Where no sea route fits (it would cross land, or is too long to sail in the time between the fixes), there is a gap and only the two fixes are shown. Hidden: every land-crossing hop is shown as its two fixes only, with no line."><input type="checkbox" id="sea" checked> Sea routes</label>
       <label title="Filled dot = at a received position report; hollow ring = position interpolated between two reports"><input type="checkbox" id="hollow"> Interpolated = hollow</label>
       <label title="Shade the half of the Earth in darkness at the current time, with bands for twilight (sun 0–18° below the horizon) and the day-night line (terminator)"><input type="checkbox" id="night"> Day–night</label>
       <label><input type="checkbox" id="iss" checked> ISS</label>
       <label title="Keep the globe centred under the ISS"><input type="checkbox" id="follow"> Follow ISS</label>
       <label title="While playing, the globe turns slowly on its axis. It holds while you drag or zoom and carries on a moment after you let go. Globe view only."><input type="checkbox" id="spin"> Auto-rotate</label>
       <span class="sub"><span style="display:inline-block;width:10px;height:10px;background:#2f5f93;vertical-align:-1px"></span> raw signal (CRC-verified) &nbsp;<span style="display:inline-block;width:10px;height:10px;background:#9a7a3a;vertical-align:-1px"></span> original Processed only &nbsp;<span style="display:inline-block;width:10px;height:10px;background:rgba(231,182,90,.3);vertical-align:-1px"></span> no data &nbsp;<span style="display:inline-block;width:10px;height:3px;background:#b98cff;vertical-align:2px"></span> GLASS Data Log</span>
-      <span id="lic"><a href="https://github.com/Im-the-Dude/maritime-awareness/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a> · © 2026 <a href="https://www.linkedin.com/in/davidnjarvis/" target="_blank" rel="noopener">David Jarvis</a></span>
+      <span id="lic"><a href="https://github.com/davidnjarvis/maritime-awareness/blob/main/LICENSE" target="_blank" rel="noopener">Code: MIT</a> · <a href="https://github.com/davidnjarvis/maritime-awareness/blob/main/DATA-LICENSES.md" target="_blank" rel="noopener">Data and images: own terms</a> · © 2026 <a href="https://www.linkedin.com/in/davidnjarvis/" target="_blank" rel="noopener">David Jarvis</a></span>
     </div>
   </footer>
 </div>
 
 <script src="lib/d3.min.js"></script>
 <script src="lib/topojson-client.min.js"></script>
-<script src="lib/world.js"></script>
-<script src="lib/geomap.js?v=202612280200"></script>
+<script src="lib/world.js?v=202612281200"></script>
+<script src="lib/geomap.js?v=202612281200"></script>
 <script src="data/surveys/index.js?v=202612270143"></script>
 <script>
 (async function(){
 "use strict";
 // Data requests are retried (up to 4 tries, 1, 2 and 4 s apart): a static host can briefly answer with an
 // error page (HTML) while a new version is being deployed, and one bad answer should not stop the whole load.
-async function retry(url,read){ let err;
+async function retry(url,read){ let err, to;
   for(let k=0;k<4;k++){ if(k) await new Promise(r=>setTimeout(r,1000*2**(k-1)));
-    try{ const r=await fetch(url+(url.includes('?')?'':'?v=202612242051'),k?{cache:'reload'}:{}); if(!r.ok) throw new Error(url+': HTTP '+r.status); return await read(r); }
-    catch(e){ err=e; } }
+    try{ const ac=new AbortController(); to=setTimeout(()=>ac.abort(),60000);   // a stalled connection counts as a failed try
+      const r=await fetch(url+(url.includes('?')?'':'?v=202612242051'),k?{cache:'reload',signal:ac.signal}:{signal:ac.signal}); if(!r.ok) throw new Error(url+': HTTP '+r.status); return await read(r); }
+    catch(e){ err=e; } finally{ clearTimeout(to); } }
   throw err; }
 const getJSON=url=>retry(url,async r=>{ const tx=await r.text(); try{ return JSON.parse(tx); } catch(e){ throw new Error(url+': not JSON'); } });
 async function getBuf(url){
@@ -487,14 +489,18 @@ async function getBuf(url){
   if(!('DecompressionStream' in window)) throw new Error('This browser is too old to unpack the data (needs DecompressionStream).');
   return await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
 }
-const M=await getJSON('data/manifest.json?v=202612280200');
+let M;
+try{ if(!('DecompressionStream' in window)) throw new Error('This browser is too old to unpack the data; please update it.'); M=await getJSON('data/manifest.json?v=202612281200'); }
+catch(e){ console.warn(e); const l=document.getElementById('loading'); l.innerHTML='<div role="alert" style="text-align:center;padding:0 20px"><p>The viewer could not load its data. Check the connection and try again.</p><button id="again">Try again</button></div>';
+  l.querySelector('p').title=e.message; l.querySelector('button').onclick=()=>location.reload(); return; }
 const D={t0:M.t0, categories:M.categories, days:M.days, src_days:M.src_days, dl_days:M.dl_days, vr:M.has_vr, n_dl:M.n_dl, n:M.n};
 const START=new Uint32Array(M.ntracks+1), T=new Uint32Array(M.n), LAT=new Float32Array(M.n), LON=new Float32Array(M.n),
-      SOG=new Uint16Array(M.n), COG=new Uint16Array(M.n), SRC=new Uint8Array(M.n), VR=new Uint8Array(M.n).fill(255);
+      SOG=new Uint16Array(M.n), COG=new Uint16Array(M.n), SRC=new Uint8Array(M.n), VR=new Uint8Array(M.n).fill(255),
+      OK=new Uint8Array(M.n), HK=new Uint8Array(M.n);   // OK: 0 fix not loaded yet, 1 loaded, 2 only its time and place; HK: the hop after it: 1 open water, 2 crosses land (no line), 3 predicted route
 const SRCDAYS=new Set(D.src_days||[]);
 const SHIPS=new Array(M.ntracks).fill(null).map(()=>[0,'',0,'','','']), NS=M.ntracks, T0=D.t0;
 const CATI=new Uint8Array(NS);   // category of each ship
-const TMIN=new Uint32Array(NS).fill(4294967295), TMAX=new Uint32Array(NS);
+const TMIN=new Uint32Array(NS).fill(4294967295), TMAX=new Uint32Array(NS);   // first and last fix; known once the ship's track file is in
 let tEnd=M.tEnd;
 
 const COLORS={"Cargo":"#4fb3ff","Tanker":"#ff6b5e","Passenger":"#c18cff","Fishing":"#ffd24a","Tug/Tow":"#ff9f40",
@@ -510,9 +516,10 @@ const S={t:M.tStart+6*3600, playing:false, speed:3600, persist:0, trail:21600, n
   surface:'earth', sunlit:true, clouds:false, charts:true, states:false, cities:false, proj:'globe', rot:[-20,-15], bear:0, scale:1, tx:0, ty:0, selected:-1, skip:true, heading:true};
 const el=id=>document.getElementById(id);
 const stage=el('stage'), satc=el('sat'), base=el('base'), ships=el('ships'), issc=el('issc'), bctx=base.getContext('2d'), sctx=ships.getContext('2d'), ictx=issc.getContext('2d');
+let issKey='';
 let W=0,H=0,DPR=1, HQT=null, projection, path, lpath, spath, ipath, baseDirty=true;
 
-const land=topojson.feature(WORLD_LAND, WORLD_LAND.objects.land);
+const land=topojson.merge(WORLD_COUNTRIES, WORLD_COUNTRIES.objects.countries.geometries);
 const borders=topojson.mesh(WORLD_COUNTRIES, WORLD_COUNTRIES.objects.countries, (a,b)=>a!==b);
 const grat=d3.geoGraticule10(), sphere={type:"Sphere"};
 
@@ -538,6 +545,7 @@ function resize(){
   // the other fitted), whatever the window size; on screen the browser just scales them down.
   DPR=HQT&&W>0&&H>0?Math.min(HQT[0]/W,HQT[1]/H):Math.min(window.devicePixelRatio||1,matchMedia('(pointer:coarse)').matches?2:4);   // phones: 2 is sharp enough, and 3 means twice the pixels to fill
   for(const c of [base,ships,issc]){ c.width=Math.round(W*DPR); c.height=Math.round(H*DPR); c.getContext('2d').setTransform(DPR,0,0,DPR,0,0); }
+  issKey='';
   satc.width=Math.round(W*DPR); satc.height=Math.round(H*DPR);
   baseDirty=true; makeProjection(); drawTimeline();
 }
@@ -650,11 +658,12 @@ function satPicture(name,url){   // a world picture (equirectangular) as texture
   const im=new Image(); im.onload=()=>{ SAT.loading--; let p=im; if(COARSE){ p=document.createElement('canvas'); p.width=2048; p.height=1024; p.getContext('2d').drawImage(im,0,0,2048,1024); }   // phones: a quarter of the graphics memory
     if(SAT.gl) SAT[name]=satTexture(p,SAT.gl.REPEAT); SAT.asked[name]=0; updateSurfaceLabel(); baseDirty=true; requestDraw(); };
   im.onerror=()=>{ SAT.loading--; console.warn('picture failed to load',url); updateSurfaceLabel(); setTimeout(()=>{ SAT.asked[name]=0; },30000); }; im.src=url; }
+const PIC=n=>`lib/${n}_${COARSE?'2k':'4k'}.jpg?v=202612281200`;   // phones: the half-size pictures, a third of the download
 function satLoad(){
   if(!satBegin()) return;
-  if(S.surface==='sat') satPicture('tex','lib/bluemarble_4k.jpg');
-  if(S.clouds) satPicture('day','lib/earth_day_4k.jpg?v=202612280200');
-  if(S.surface==='earth'){ satPicture('day','lib/earth_day_4k.jpg?v=202612280200'); satPicture('nite','lib/earth_night_4k.jpg?v=202612280200'); }
+  if(S.surface==='sat') satPicture('tex',PIC('bluemarble'));
+  if(S.clouds) satPicture('day',PIC('earth_day'));
+  if(S.surface==='earth'){ satPicture('day',PIC('earth_day')); satPicture('nite',PIC('earth_night')); }
   baseDirty=true; requestDraw(); }          // tiles start loading from the next drawBase()
 function updateSurfaceLabel(){ const [e,,o]=el('surface').options;
   e.textContent=SAT.failed?'Earth (unavailable)':SAT.loading&&S.surface==='earth'?'Earth (loading…)':'Earth';
@@ -772,7 +781,6 @@ function renderSat(){
 const GEO=makeGeo({S,getBuf,getJSON,coarse:COARSE,projection:()=>projection,size:()=>[W,H,DPR],cover:satCover,
   centre:()=>projection.invert([W/2,H/2])||[0,0], redraw:()=>{ baseDirty=true; requestDraw(); },
   status:t=>{ el('mdState').textContent=t; }, credits:()=>{ const p=GEO.parts(); stage.classList.toggle('charts',p.charts); el('atNoaa').hidden=!p.noaa; }});
-setTimeout(()=>{ if(!COARSE) GEO.prefetch(); },6000);
 // a quiet starfield behind the Earth surface (decorative: random points, not a star chart)
 const SKY=(()=>{ const c=document.createElement('canvas'), n=700; c.width=c.height=n; const x=c.getContext('2d'); let s=7; const r=()=>(s=(s*16807)%2147483647)/2147483647;
   for(let k=0;k<260;k++){ const m=r(); x.globalAlpha=.15+.6*m*m*m; x.fillStyle=r()<.2?'#ffe6c4':r()<.3?'#c4d8ff':'#fff'; const d=.5+m*m*.9; x.beginPath(); x.arc(r()*n,r()*n,d,0,6.3); x.fill(); } return c; })();
@@ -809,7 +817,70 @@ function drawBase(){
 }
 
 // ---------- positions at time t
-function lastIdx(i,t){ let lo=START[i], hi=START[i+1]-1; if(T[lo]>t) return -1; while(lo<hi){ const m=(lo+hi+1)>>1; if(T[m]<=t) lo=m; else hi=m-1; } return lo; }
+// ---------- ship data, fetched as it is needed (files made by scripts/build_time_slices.py)
+//  s/NN  a stretch of time (3 to 5 days): all fixes in it, each ship's next fix after it, predicted routes, the ISS track
+//  k/NN  a snapshot at the start of every KEYN-th slice: where every ship was last heard, so that a jump along the timeline
+//        does not need all the slices before it
+//  t/NNN the whole tracks of about a hundred ships, for a ship that is picked;   names: names and numbers of all ships
+// A file that cannot be loaded is tried again quietly every half minute; meanwhile everything else carries on without it.
+const SLT=M.slices.t, NSL=SLT.length-1, KEYN=M.slices.key, SH0=M.shards.track0, PART=new Map(), ROUTE=new Map(), STAMPV='?v='+M.stamp;
+const upper=(a,x)=>{ let lo=0, hi=a.length-1; while(lo<hi){ const m=(lo+hi+1)>>1; if(a[m]<=x) lo=m; else hi=m-1; } return lo; };   // last entry <= x
+const sliceOf=t=>Math.min(NSL-1,upper(SLT,t)), shardOf=i=>upper(SH0,i), partOf=(kd,k)=>PART.get(kd+k)||{st:0};
+function cols(buf){   // file format: see scripts/viewer_data.py
+  const u=new Uint8Array(buf), n=new DataView(buf).getUint32(0,true), h=JSON.parse(new TextDecoder().decode(u.subarray(4,4+n))), out={};
+  for(const k in h){ const [o,c,w]=h[k], b=4+n+o; if(b+c*Math.max(1,w)>u.length) throw new Error('file cut short'); if(!w){ out[k]=new TextDecoder().decode(u.subarray(b,b+c)); continue; }
+    const v=new Int32Array(c); for(let i=0;i<c;i++){ let z=u[b+i]; if(w>1) z|=u[b+c+i]<<8; if(w>2) z|=u[b+2*c+i]<<16; if(w>3) z|=u[b+3*c+i]<<24; v[i]=(z>>>1)^-(z&1); } out[k]=v; }
+  return out; }
+function putFix(j,t,la,lo,c,o){ if(OK[j]===1) return; T[j]=t; LAT[j]=la*1e-5; LON[j]=lo*1e-5; if(!c){ if(!OK[j]) OK[j]=2; return; } SOG[j]=c.sog[o]; COG[j]=c.cog[o]; SRC[j]=c.src[o]; VR[j]=c.vr[o]; HK[j]=c.kind[o]; OK[j]=1; }
+function router(c){ let r=0, w=0; return (j,la,lo)=>{ const a=w, n=c.wn[r++]; for(let k=0;k<n;k++,w++){ la+=c.wlat[w]; lo+=c.wlon[w]; c.wlat[w]=la; c.wlon[w]=lo; } if(!ROUTE.has(j)) ROUTE.set(j,{la:c.wlat,lo:c.wlon,a,b:w}); }; }
+const ADD={
+  s(k,c,q){ const n=c.id.length, ids=q.ids=new Int32Array(n), at=q.at=new Int32Array(n), rt=router(c); q.len=c.len; let id=0, o=0, x=0;
+    for(let m=0;m<n;m++){ id+=c.id[m]; ids[m]=id; const a=at[m]=START[id]+c.at[m]; let t=SLT[k], la=0, lo=0, j=a;
+      for(const e=a+c.len[m];j<e;j++,o++){ t+=c.t[o]; la+=c.lat[o]; lo+=c.lon[o]; putFix(j,t,la,lo,c,o); if(c.kind[o]===3) rt(j,la,lo); }
+      if(j<START[id+1]){ putFix(j,t+c.nt[x],la+c.nlat[x],lo+c.nlon[x]); x++; } }
+    for(const [v,A] of [[c.ilat,ILAT],[c.ilon,ILON],[c.ialt,IALT]]){ let d=0, y=0, i=c.iss0[0]; for(const e of v){ d+=e; y+=d; A[i++]=A===ILAT&&y===32767?999:y/100; } } },
+  k(k,c,q){ const n=c.id.length, ids=q.ids=new Int32Array(n), at=q.at=new Int32Array(n), rt=router(c); let id=0, x=0;
+    for(let m=0;m<n;m++){ id+=c.id[m]; ids[m]=id; const j=at[m]=START[id]+c.cnt[m]-1, t=SLT[k]-c.t[m], la=c.lat[m], lo=c.lon[m]; putFix(j,t,la,lo,c,m); if(c.kind[m]===3) rt(j,la,lo);
+      if(c.far[m]){ putFix(j+1,t+c.nt[x],la+c.nlat[x],lo+c.nlon[x]); x++; } } },
+  t(k,c){ const rt=router(c); let o=0; for(let i=SH0[k];i<SH0[k+1];i++){ let t=0, la=0, lo=0; for(let j=START[i];j<START[i+1];j++,o++){ t+=c.t[o]; la+=c.lat[o]; lo+=c.lon[o]; putFix(j,t,la,lo,c,o); if(c.kind[o]===3) rt(j,la,lo); }
+      TMIN[i]=T[START[i]]; TMAX[i]=T[START[i+1]-1]; } }};
+const DIRS={s:[M.slices.dir,2],k:[M.slices.keys,2],t:[M.shards.dir,3]};
+let trk0=null, trkReady=false;
+function trackList(){ return trk0||(trk0=getBuf(M.tracks).then(b=>{ const c=cols(b); let s=0; for(let i=0;i<NS;i++){ START[i]=s; s+=c.n[i]; CATI[i]=c.cat[i]; } START[NS]=s; trkReady=true; }).catch(e=>{ trk0=null; throw e; })); }
+function part(kd,k){   // ask for a file (once); the promise says whether it is in
+  const id=kd+k, now=performance.now(); let q=PART.get(id); if(q&&(q.st!==3||now-q.at<30000)) return q.p;
+  if(!q) PART.set(id,q={}); q.st=1; const late=setTimeout(()=>{ q.late=true; requestDraw(); },40000), [dir,w]=DIRS[kd];
+  return q.p=trackList().then(()=>getBuf(`${dir}/${String(k).padStart(w,'0')}.bin.gz${STAMPV}`)).then(b=>{ ADD[kd](k,cols(b),q); q.st=2; })
+    .catch(e=>{ q.st=3; q.bad=true; q.at=performance.now(); console.warn('ship data '+id+' not loaded; trying again later',e); setTimeout(requestDraw,31000); })
+    .then(()=>{ clearTimeout(late); VW.ok=false; if(kd==='t') infoFor=-1; requestDraw(); return q.st===2; }); }
+window.addEventListener('online',()=>{ for(const q of PART.values()) q.at=-1e9; requestDraw(); });
+// the ships at time t: from a snapshot (or the very start) forward through the slices to the one that holds t
+const VW={s:-1,ok:false,P:new Int32Array(NS).fill(-1),A:new Int32Array(NS),L:new Uint16Array(NS)};   // per ship: last fix before the slice, first fix in it, how many in it
+const settled=k=>{ const q=partOf('s',k); return q.st===2||q.bad||q.late; };
+function anchor(s){ for(let a=s;a>=0;a--){ if(!settled(a)) return -1; if(!a||(a%KEYN===0&&partOf('k',a).st===2)) return a; } return -1; }
+function view(t){ const s=sliceOf(t); if(VW.ok&&VW.s===s) return true; const a=anchor(s); if(a<0){ VW.ok=false; return false; }
+  const {P,A,L}=VW; P.fill(-1); L.fill(0); if(a){ const q=partOf('k',a); q.ids.forEach((i,m)=>{ P[i]=q.at[m]; }); }
+  for(let k=a;k<s;k++){ const q=partOf('s',k); if(q.st===2) for(let m=0;m<q.ids.length;m++) P[q.ids[m]]=q.at[m]+q.len[m]-1; }
+  { const q=partOf('s',s); if(q.st===2) for(let m=0;m<q.ids.length;m++){ const i=q.ids[m]; A[i]=q.at[m]; L[i]=q.len[m]; } }
+  VW.s=s; VW.ok=true; HA.fill(Infinity); STILL.fill(0); return true; }
+function ensure(t){   // ask for what time t needs, and while playing for what comes next
+  const s=sliceOf(t);
+  if(anchor(s)<0){ let best=0, cost=1e9; for(let a=s-s%KEYN;a>=0;a-=KEYN){ let c=a&&partOf('k',a).st!==2?1.3:0; if(a&&partOf('k',a).bad) c=1e6; for(let k=a;k<=s;k++) if(!settled(k)) c++; if(c<cost){ cost=c; best=a; } }
+    part('s',s); if(best) part('k',best); for(let k=s-1;k>=best;k--) part('s',k); return; }
+  if(partOf('s',s).st===3) part('s',s);
+  if(S.trail>0&&s&&t-S.trail<SLT[s]) part('s',s-1);
+  if(S.playing) for(let k=s+1;k<NSL&&k<=s+3&&SLT[k]-t<S.speed*25;k++) part('s',k); }
+const trackOK=i=>partOf('t',shardOf(i)).st===2, needTrack=i=>part('t',shardOf(i));
+const NM={ok:false,p:null,at:-1e9,d0:null,d1:null};
+function needNames(){   // names and numbers of all ships, when first pointed at, searched for or listed
+  if(NM.p) return NM.p; if(performance.now()-NM.at<15000) return Promise.resolve(false);
+  return NM.p=getBuf(M.names).then(b=>{ const c=cols(b), x=c.text.split('\n'); for(let i=0;i<NS;i++) SHIPS[i]=[c.mmsi[i],x[i],CATI[i],x[NS+i],x[2*NS+i],x[3*NS+i]]; NM.d0=c.d0; NM.d1=c.d1; NM.ok=true; infoFor=-1; requestDraw(); return true; })
+    .catch(e=>{ console.warn('ship names not loaded',e); NM.p=null; NM.at=performance.now(); return false; }); }
+let toastT=0, toastTxt=''; function toast(t){ toastTxt=t; clearTimeout(toastT); toastT=setTimeout(()=>{ toastTxt=''; requestDraw(); },5000); requestDraw(); }
+function lastIdx(i,t){   // the ship's last known fix at time t (t in the slice of view()), or -1
+  const n=VW.L[i]; let lo=VW.A[i];
+  if(n&&T[lo]<=t){ let hi=lo+n-1; while(lo<hi){ const m=(lo+hi+1)>>1; if(T[m]<=t) lo=m; else hi=m-1; } return lo; }
+  const j=VW.P[i]; return j>=0&&j+1<START[i+1]&&OK[j+1]&&T[j+1]<=t?j+1:j; }
 function lerpLon(a,b,f){ let d=b-a; if(d>180)d-=360; if(d<-180)d+=360; let r=a+d*f; if(r>180)r-=360; if(r<-180)r+=360; return r; }
 // Ships appear at their first fix, glide along the great circle to each next fix, and after their
 // final fix stay parked there. 'faded' = parked after the final fix, or bridging a gap > 24 h.
@@ -826,38 +897,23 @@ function slerp(la1,lo1,la2,lo2,f){
   const x=A*x1+B*x2, y=A*y1+B*y2, z=A*z1+B*z2;
   return [Math.atan2(z,Math.hypot(x,y))/RAD, Math.atan2(y,x)/RAD];
 }
-// ---------- predicted sea routes ("Sea routes" toggle, on by default; the file loads in the background)
+// ---------- predicted sea routes ("Sea routes" toggle, on by default; they come with the ship data)
 // Where the straight line between two fixes crosses land, a water-only route was precomputed offline on the same
 // coastline the viewer draws (data/geo, harbours, rivers and canals included): no routed or straight stretch touches
 // more than 50 m of land in a row. With the toggle on, ships glide along that route at constant speed. These stretches are predictions, never recorded data, and are drawn as a dotted
 // magenta line (labelled "predicted" on the selected ship's track). A predicted stretch is never drawn across land:
 // hops whose straight line crosses land and that have no acceptable route (fixes more than 3 days apart, no way by
-// water, or too long to sail in the time) are listed as "gap" hops (SR.gap), and like the routed hops
+// water, or too long to sail in the time) are marked as "gap" hops (HK 2), and like the routed hops
 // while the toggle is off, they get no line and no glide: only their two fixes are drawn.
 const PRED='#ff3df2';
-const SR={ready:false,loading:false,failed:false,seg:null,off:null,lat:null,lon:null,gap:null,cache:new Map()};
-function srFetch(){ return getBuf(M.sea_routes.file).then(buf=>{ const h=new Uint32Array(buf,0,3), n=h[0], m=h[1], ng=h[2]; let o=12;
-  const seg=new Uint32Array(buf,o,n); o+=4*n; const off=new Uint32Array(buf,o,n+1); o+=4*(n+1);
-  const lat=new Int32Array(buf,o,m); o+=4*m; const lon=new Int32Array(buf,o,m); o+=4*m; const gap=new Uint32Array(buf,o,ng); return {seg,off,lat,lon,gap}; }); }
-function srLoad(){
-  if(SR.ready||SR.loading) return; SR.loading=true; SR.failed=false; updateSeaLabel();
-  srFetch().then(o=>{ Object.assign(SR,o); SR.ready=true; SR.loading=false; updateSeaLabel(); hopsReset(); })
-    .catch(err=>{ SR.loading=false; SR.failed=true; console.warn('sea routes failed to load',err); updateSeaLabel(); });
-}
-function updateSeaLabel(){ el('seaLabel').textContent=SR.failed?'Sea routes (unavailable)':SR.loading?'Sea routes (loading…)':'Sea routes'; }
-function sortedFind(a,j){ let lo=0, hi=a.length-1; while(lo<=hi){ const m=(lo+hi)>>1, v=a[m]; if(v===j) return m; if(v<j) lo=m+1; else hi=m-1; } return -1; }
-function routeIdx(j){   // index of the predicted route for hop j -> j+1, or -1 (also -1 while the toggle is off)
-  if(!S.sea||!SR.ready) return -1; return sortedFind(SR.seg,j);
-}
-function gapHop(j){     // hop j crosses land with no predicted stretch to show: no line and no glide, only the two fixes
-  if(!SR.ready) return true;     // not known yet which hops cross land: no line between fixes until the route file is in
-  return sortedFind(SR.gap,j)>=0 || (!S.sea && sortedFind(SR.seg,j)>=0);
-}
+const SR={cache:new Map()};
+function routeIdx(j){ return S.sea&&HK[j]===3?j:-1; }   // the hop j -> j+1 has a predicted route to show (its number is the hop's own)
+function gapHop(j){ return HK[j]!==1&&!(S.sea&&HK[j]===3); }   // hop j crosses land with no predicted stretch to show (or is not known yet): no line and no glide, only the two fixes
 function routeGeom(r,j){   // [lat,lon] points from fix j via the waypoints to fix j+1, with cumulative great-circle length
-  let g=SR.cache.get(r); if(g && g.j===j) return g;
-  const pts=[[LAT[j],LON[j]]]; for(let k=SR.off[r];k<SR.off[r+1];k++) pts.push([SR.lat[k]/1e5,SR.lon[k]/1e5]); pts.push([LAT[j+1],LON[j+1]]);
+  let g=SR.cache.get(j); if(g) return g; const w=ROUTE.get(j);
+  const pts=[[LAT[j],LON[j]]]; for(let k=w.a;k<w.b;k++) pts.push([w.la[k]/1e5,w.lo[k]/1e5]); pts.push([LAT[j+1],LON[j+1]]);
   const cum=[0]; for(let k=1;k<pts.length;k++) cum.push(cum[k-1]+gcDeg(pts[k-1],pts[k]));
-  g={j,pts,cum,total:cum[cum.length-1]}; if(SR.cache.size>=20000){ let n=2000; for(const k of SR.cache.keys()){ SR.cache.delete(k); if(!--n) break; } } SR.cache.set(r,g); return g;
+  g={j,pts,cum,total:cum[cum.length-1]}; if(SR.cache.size>=20000){ let n=2000; for(const k of SR.cache.keys()){ SR.cache.delete(k); if(!--n) break; } } SR.cache.set(j,g); return g;
 }
 function gcDeg(a,b){ const p1=a[0]*RAD,p2=b[0]*RAD,dl=(b[1]-a[1])*RAD; const h=Math.sin((p2-p1)/2)**2+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2; return 2*Math.asin(Math.min(1,Math.sqrt(h)))/RAD; }
 function routeAt(g,f){   // position at fraction f of the route length, and the index of the waypoint before it
@@ -871,9 +927,9 @@ function routeAt(g,f){   // position at fraction f of the route length, and the 
 let FASTC=new Uint8Array(T.length), trailSkipped=0;
 function fastHop(j){ let v=FASTC[j]; if(!v){ const km=gcDeg([LAT[j],LON[j]],[LAT[j+1],LON[j+1]])*RAD*6371, h=(T[j+1]-T[j])/3600; v=FASTC[j]=km>60*1.852*h+2?2:1; } return v===2; }
 function shipPos(i,t){
-  if(t<TMIN[i]) return null;
-  if(S.persist>0 && t>TMAX[i]+S.persist) return null;
-  const j=lastIdx(i,t); if(j<0) return null;
+  if(!view(t)) return null; const j=lastIdx(i,t); if(j<0) return null;
+  if(j+1>=START[i+1]){ if(S.persist>0 && t>T[j]+S.persist) return null; }
+  else if(!OK[j+1]) return {lat:LAT[j],lon:LON[j],j,seg:j,f:0,r:-1,wk:-1,faded:true,interp:false,pred:false};   // its next fix is in a file that is missing
   if(j+1<START[i+1] && routeIdx(j)<0 && (fastHop(j)||gapHop(j))){   // two fixes that conflict (> 60 kn), or a land-crossing gap: no glide, the ship waits at its fix
     return {lat:LAT[j],lon:LON[j],j,seg:j,f:0,r:-1,wk:-1,faded:T[j+1]-T[j]>LONGGAP,interp:false,pred:false};
   }
@@ -921,7 +977,7 @@ function projV(){   // QX,QY,QZ (globe) or QA,QO (flat map) -> PX,PY; false when
   let o=QO+FV.r0; if(o>180) o-=360; else if(o<-180) o+=360; PL=o; PX=FV.cx+FV.f*(o*FV.ac-QA*FV.as); PY=FV.cy-FV.f*(o*FV.as+QA*FV.ac); return true; }
 function setLL(la,lo){ if(FV.globe){ const a=la*RAD, o=lo*RAD, c=Math.cos(a); QX=c*Math.cos(o); QY=c*Math.sin(o); QZ=Math.sin(a); } else { QA=la; QO=lo; } }
 const HOPK=new Uint8Array(T.length);   // kind of hop j: 0 not known yet, 1 short (straight in lat/lon), 2 great circle, 3 no line (gap, conflict, no movement), 4 predicted route
-function hopKind(j){ let k=HOPK[j]; if(k) return k; if(routeIdx(j)>=0) k=4; else if(fastHop(j)||gapHop(j)) k=3; else if(Math.abs(LAT[j+1]-LAT[j])<.5&&Math.abs(LON[j+1]-LON[j])<.5) k=1; else k=2; return HOPK[j]=k; }
+function hopKind(j){ let k=HOPK[j]; if(k) return k; if(!OK[j]||!OK[j+1]||!HK[j]) return 3; if(routeIdx(j)>=0) k=4; else if(fastHop(j)||gapHop(j)) k=3; else if(Math.abs(LAT[j+1]-LAT[j])<.5&&Math.abs(LON[j+1]-LON[j])<.5) k=1; else k=2; return HOPK[j]=k; }
 const HJ=new Int32Array(NS).fill(-1), HV=new Float64Array(8*NS), TV=new Float64Array(8),   // each ship's current fix; ends of its hop as unit vectors, their angle and its sine
   HA=new Float64Array(NS), HB=new Float64Array(NS), HT=new Uint8Array(NS),   // from when to when that hop lasts, and its kind (0: after the last fix)
   STILL=new Int32Array(NS), SX=new Float32Array(NS), SY=new Float32Array(NS); let viewN=1, viewKey='';   // where a ship that waits is on screen, as long as the view stays the same (NaN: not on screen)
@@ -971,7 +1027,7 @@ function paths2(n){ return Array.from({length:n},()=>new Path2D()); }
 function drawShips(){
   sctx.clearRect(0,0,W,H); drawnN=0;
   if(S.night && !earthActive()) drawNight();   // the Earth surface has its own light
-  if(!S.started){ updateLegend(new Array(CATS.length).fill(0),0); return; }
+  if(!S.started||!view(S.t)){ updateLegend(new Array(CATS.length).fill(0),0); return; }
   const now=performance.now(), fades=new Map();
   center=[-S.rot[0],-S.rot[1]]; { const a=center[1]*RAD,o=center[0]*RAD; CX=Math.cos(a)*Math.cos(o); CY=Math.cos(a)*Math.sin(o); CZ=Math.sin(a); } fastView();
   FIXTOL=S.playing?Math.max(300,S.speed*0.35):300;
@@ -994,11 +1050,12 @@ function drawShips(){
       for(let k=1;k<=n;k++){ hopAt(j,kind,(u+(ue-u)*k/n-T[j])/g,V,o); penQ(pen); }
       if(ue<=t0) return; u=ue; b=Math.min(TRB-1,b+1); } };
   for(let i=0;i<NS;i++){
-    const c=CATI[i]; if(!catOn[c]||(VF[c]&&!vfOK(i,c))||t<TMIN[i]||(S.persist>0&&t>TMAX[i]+S.persist)){ PRES[i]=0; continue; }
+    const c=CATI[i]; if(!catOn[c]||(VF[c]&&!vfOK(i,c))||!trkReady){ PRES[i]=0; continue; }
     // the hop the ship is on now
     let j=HJ[i];
-    if(j<0||t<HA[i]||t>=HB[i]){ const end=START[i+1]; if(j>=0&&t>=HB[i]&&(j+2>=end||T[j+2]>t)) j++; else j=lastIdx(i,t); if(j<0){ PRES[i]=0; continue; }
-      const l=j+1>=end; HJ[i]=j; ends(j,l,HV,8*i); HA[i]=T[j]; HB[i]=l?Infinity:T[j+1]; HT[i]=l?0:hopKind(j); STILL[i]=0; }
+    if(j<0||t<HA[i]||t>=HB[i]){ const end=START[i+1]; if(j>=0&&t>=HB[i]&&(j+2>=end||(OK[j+2]&&T[j+2]>t))) j++; else j=lastIdx(i,t); if(j<0){ PRES[i]=0; continue; }
+      const l=j+1>=end, u=!l&&!OK[j+1]; HJ[i]=j; ends(j,l||u,HV,8*i); HA[i]=T[j]; HB[i]=l||u?Infinity:T[j+1]; HT[i]=l?0:u?3:hopKind(j); STILL[i]=0; }   // u: its next fix is in a file that is missing
+    if(HT[i]===0&&S.persist>0&&t>HA[i]+S.persist){ PRES[i]=0; continue; }
     const last=HT[i]===0, kind=last?3:HT[i], ta=HA[i], tb=HB[i], g=last?0:tb-ta, f=kind===3||g<=0?0:(t-ta)/g;
     const near=!last&&kind!==3&&Math.min(t-ta,tb-t)<=FIXTOL, jj=near&&tb-t<t-ta?j+1:j, interp=!last&&kind!==3&&!near, isPred=kind===4&&!near, faded=last||g>LONGGAP;
     if(!vrAll && VR[jj]<8 && !vrOn[VR[jj]]){ PRES[i]=0; continue; }
@@ -1021,7 +1078,7 @@ function drawShips(){
       // walk back from the ship over the last S.trail seconds. A hop that would need > 60 kn or that crosses land without a
       // route is left out (line broken), and a hop that started before the window is drawn only back to where the ship was then.
       if(!last && (f>0||kind===4)) back(j,kind,HV,8*i,t);
-      if(ta>tw) for(let k=j-1;k>=START[i]&&T[k+1]>tw;k--){ const kd=hopKind(k); if(kd!==3&&kd!==4) ends(k,false,TV,0); back(k,kd,TV,0,T[k+1]); }
+      if(ta>tw) for(let k=j-1;k>=START[i]&&OK[k]&&T[k+1]>tw;k--){ const kd=hopKind(k); if(kd!==3&&kd!==4) ends(k,false,TV,0); back(k,kd,TV,0,T[k+1]); }
     }
   }
   if(nOut){ sctx.fillStyle='rgba(150,160,180,.28)'; sctx.fill(outside); }
@@ -1113,7 +1170,7 @@ function trkFit(i){
 }
 function spanTxt(s){ const h=s/3600; if(h<23.5) return Math.max(1,Math.round(h))+' h'; const d=(h/24).toFixed(1).replace(/\.0$/,''); return d+(d==='1'?' day':' days'); }   // how long a predicted stretch covers
 function drawSelected(){
-  const i=S.selected, rec=[], preds=[], predT=[], [ka,kb]=trkRange(i);
+  const i=S.selected, rec=[], preds=[], predT=[], [ka,kb]=trackOK(i)?trkRange(i):[0,-1];   // until its track file is in: only the ring and the card
   for(let k=ka;k<=kb;k++){
     rec.push([LAT[k],LON[k]]);
     const r=k<kb?routeIdx(k):-1;
@@ -1143,15 +1200,15 @@ function drawSelected(){
   const c=el('trkCount'), key=i+':'+ka+':'+kb+':'+S.trk.ranged;
   if(c && key!==trkKey){ trkKey=key; c.textContent=!S.trk.ranged?'':kb<ka?'No fixes between these dates.':
     `Showing ${(kb-ka+1).toLocaleString()} of ${(START[i+1]-START[i]).toLocaleString()} fixes, ${stamp(T[ka]).slice(4,15)} → ${stamp(T[kb]).slice(4,15)}.`; }
-  const p=shipPos(i,S.t), inR=!S.trk.ranged||(kb>=ka&&S.t>=T[ka]&&S.t<=T[kb]);   // the white ring only inside the range
+  const p=shipPos(i,S.t), inR=!S.trk.ranged||(kb>=ka&&S.t>=T[ka]&&S.t<=T[kb])||!trackOK(i);   // the white ring only inside the range
   if(p && inR && visible(p.lon,p.lat)){ const q=projection([p.lon,p.lat]); sctx.beginPath(); sctx.arc(q[0],q[1],7,0,6.2832); sctx.strokeStyle='#fff'; sctx.lineWidth=2; sctx.stroke(); }
   showInfo(i,p);
 }
 
 
 // ---------- ISS ground track (SGP4 from historical TLEs, 60-s samples)
-let ISS=null, ISSTXT='', ILAT, ILON, IALT;
-function issAt(u){ if(!ISS) return null; const x=(u-ISS.t0_unix)/ISS.step, i=Math.floor(x); if(i<0||i+1>=ISS.n||ILAT[i]>900) return null;
+let ISS=M.iss, ISSTXT=''; const ILAT=new Float32Array(ISS.n).fill(999), ILON=new Float32Array(ISS.n), IALT=new Float32Array(ISS.n);   // 999: not loaded, or no elements
+function issAt(u){ if(!ISS) return null; const x=(u-ISS.t0_unix)/ISS.step, i=Math.floor(x); if(i<0||i+1>=ISS.n||ILAT[i]>900||ILAT[i+1]>900) return null;
   const f=x-i; return [ILAT[i]+(ILAT[i+1]-ILAT[i])*f, lerpLon(ILON[i],ILON[i+1],f), IALT[i]+(IALT[i+1]-IALT[i])*f]; }
 const RE=6371, FOLLOW_TILT=28;
 // screen position of a point at altitude alt (km) above lat/lon. Globe: true 3-D orthographic geometry.
@@ -1337,7 +1394,8 @@ function renderISS(now){
 }
 // the ISS layer animates on its own (~30 fps), independent of the ship layer
 let issLast=0;
-(function issLoop(now){ if(projection && now-issLast>=33){ issLast=now; renderISS(now); } requestAnimationFrame(issLoop); })(0);
+(function issLoop(now){ if(projection && now-issLast>=33){ issLast=now; const r=projection.rotate(), c=projection.translate(), key=[S.t,S.iss,S.proj,projection.scale(),r[0],r[1],r[2],c[0],c[1],W,H,DPR,ILAT[Math.floor((T0+S.t-ISS.t0_unix)/ISS.step)],(now%1600)<110].join();
+    if(key!==issKey){ issKey=key; renderISS(now); } } requestAnimationFrame(issLoop); })(0);   // paused: only its lights blink, so a phone can rest
 
 // ---------- GLASS spectrum surveys: list, ribbon along the ISS ground track, waterfall synced to the clock
 // data/surveys/index.js lists the recordings; each recording's file (ISS track per second, AIS channel levels,
@@ -1380,7 +1438,7 @@ const svList=el('svList');
 // line 2: the geographic area under the ISS ground track; the original name, folder, length and band are in the tooltip
 const svRange=r=>{ const f=v=>(+v.toFixed(3)).toString(); return `${f(r.f0_mhz)}–${f(r.f1_mhz)} MHz`; };   // band the recording covers
 const svTip=r=>`Original name: ${r.label} · folder ${r.folder} · ${svDur(r.seconds)} · ${svBand(r)}`;
-svList.innerHTML=SURV.map(r=>`<div class="sv" data-id="${r.id}" title="${esc(svTip(r))}"><span class="lv">${svLevelTxt(r)}</span><b>${svFmt(r.t0)}</b><br><span class="m">${esc(r.area||r.label)}<br>${svRange(r)} · ${svDur(r.seconds)}</span>${r.story?`<br><a class="stl" data-story="${r.id}" role="button">Read the story ›</a>`:''}${r.analysis?`<br><a class="anl" href="${esc(r.analysis.page)}" target="_blank" rel="noopener">Click for detailed analysis ›</a>`:''}</div>`).join('');   // band, how long it ran; the story shows on the picked row
+svList.innerHTML=SURV.map(r=>`<div class="sv" data-id="${r.id}" title="${esc(svTip(r))}"><span class="lv">${svLevelTxt(r)}</span><b class="kb" role="button" tabindex="0" aria-label="${esc(`Play survey ${svFmt(r.t0)} UTC, ${r.area||r.label}`)}">${svFmt(r.t0)}</b><br><span class="m">${esc(r.area||r.label)}<br>${svRange(r)} · ${svDur(r.seconds)}</span>${r.story?`<br><a class="stl kb" data-story="${r.id}" role="button" tabindex="0">Read the story ›</a>`:''}${r.analysis?`<br><a class="anl" href="${esc(r.analysis.page)}" target="_blank" rel="noopener">Click for detailed analysis ›</a>`:''}</div>`).join('');   // band, how long it ran; the story shows on the picked row
 el('svNote').textContent=SURV.length?`${SURV.length} recordings. Pick one to jump to its ISS pass at real-time speed. Levels: median AIS channel A / B above the noise floor.`:'No survey data found (data/surveys/index.js).';
 // right-hand column: one panel open at a time on desktop, so the open one gets the column's whole height
 function rcSolo(keep){ if(isPhone()) return; for(const [id,f] of [['legend',()=>setLegend(false)],['dlog',()=>setDlog(false)],['surveys',()=>setSurveys(false)],['mapd',()=>setMapd(false)],['lanes',()=>setLanes(false)],['eez',()=>setEEZ(false)],['watch',()=>setWatch(false)]]) if(id!==keep && !el(id).classList.contains('collapsed')) f(); }
@@ -1588,7 +1646,7 @@ function isPhone(){ return document.documentElement.classList.contains('phone');
 const homes={}; for(const id of ['legend','search','surveys','dlog','mapd','lanes','eez','watch','optsRow']){ const n=el(id); homes[id]={parent:n.parentNode,next:n.nextSibling}; }
 function setMenu(open){ el('menuPanel').classList.toggle('open',open); el('menuBtn').classList.toggle('primary',open); if(open){ setAbout(false); if(INS&&INS.open) setIns(false); } }
 function setAbout(open){ el('aboutPop').classList.toggle('open',open);
-  if(open){ el('aboutBody').innerHTML=`<b>About this data</b><p>${el('subtitle').textContent}</p><p>Drag to move · pinch or +/− to zoom · twist two fingers to turn, tap the compass for north up · double-tap to zoom there · tap a ship for its track · ☰ for vessel filters, ship search and display options.</p><p><a href="about.html" target="_blank" rel="noopener">About the payload</a> · <a href="report.html" target="_blank" rel="noopener">Survey report</a> · <a href="key.html" target="_blank" rel="noopener">Key / glossary</a> · <a href="profile.html" target="_blank" rel="noopener">About David Jarvis</a></p><p style="font-size:12px;opacity:.85"><a href="https://github.com/Im-the-Dude/maritime-awareness/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a> · © 2026 <a href="https://www.linkedin.com/in/davidnjarvis/" target="_blank" rel="noopener">David Jarvis</a></p>`; setMenu(false); } }
+  if(open){ el('aboutBody').innerHTML=`<b>About this data</b><p>${el('subtitle').textContent}</p><p>Drag to move · pinch or +/− to zoom · twist two fingers to turn, tap the compass for north up · double-tap to zoom there · tap a ship for its track · ☰ for vessel filters, ship search and display options.</p><p><a href="about.html" target="_blank" rel="noopener">About the payload</a> · <a href="report.html" target="_blank" rel="noopener">Survey report</a> · <a href="key.html" target="_blank" rel="noopener">Key / glossary</a> · <a href="profile.html" target="_blank" rel="noopener">About David Jarvis</a></p><p style="font-size:12px;opacity:.85"><a href="https://github.com/davidnjarvis/maritime-awareness/blob/main/LICENSE" target="_blank" rel="noopener">Code: MIT</a> · <a href="https://github.com/davidnjarvis/maritime-awareness/blob/main/DATA-LICENSES.md" target="_blank" rel="noopener">Data and images: own terms</a> · © 2026 <a href="https://www.linkedin.com/in/davidnjarvis/" target="_blank" rel="noopener">David Jarvis</a></p>`; setMenu(false); } }
 function applyPhone(){ const ph=PHONE_MQ.matches; document.documentElement.classList.toggle('phone',ph);
   for(const id of ['legend','search','surveys','dlog','mapd','lanes','eez','watch','optsRow']){ const n=el(id);
     if(ph) el('menuBody').appendChild(n); else homes[id].parent.insertBefore(n,homes[id].next); }
@@ -1611,13 +1669,14 @@ function placeRight(){ const rc=el('rightcol'), stg=el('stage'); if(!rc) return;
   stg.classList.toggle('rcOpen',open);
   const v=Math.round(rc.getBoundingClientRect().bottom-st.top+8)+'px'; if(stg.style.getPropertyValue('--rcb')!==v) stg.style.setProperty('--rcb',v); }
 { const ro=new ResizeObserver(()=>placeRight()); for(const id of ['stage','rightcol','attrib']) ro.observe(el(id));
-  const mo=new MutationObserver(()=>placeRight()); for(const id of ['legend','dlog','surveys','mapd','lanes','eez','watch']) mo.observe(el(id),{attributes:true,attributeFilter:['class']});
+  const aria=()=>{ for(const [id,h] of [['legend','legendHead'],['dlog','dlHead'],['surveys','svHead'],['mapd','mdHead'],['lanes','lnHead'],['eez','ezHead'],['watch','wlHead']]) el(h).setAttribute('aria-expanded',!el(id).classList.contains('collapsed')); }; aria();
+  const mo=new MutationObserver(()=>{ placeRight(); aria(); }); for(const id of ['legend','dlog','surveys','mapd','lanes','eez','watch']) mo.observe(el(id),{attributes:true,attributeFilter:['class']});
   window.addEventListener('resize',placeRight); placeRight(); }
 el('menuBtn').onclick=()=>setMenu(!el('menuPanel').classList.contains('open'));
 el('menuClose').onclick=()=>setMenu(false);
 el('aboutBtn').onclick=()=>setAbout(!el('aboutPop').classList.contains('open'));
 el('aboutClose').onclick=()=>setAbout(false);
-for(const o of [el('menuPanel'),el('aboutPop'),el('loadNote')]) for(const ev of ['pointerdown','pointerup','pointermove','wheel','dblclick']) o.addEventListener(ev,e=>e.stopPropagation());
+for(const o of [el('menuPanel'),el('aboutPop')]) for(const ev of ['pointerdown','pointerup','pointermove','wheel','dblclick']) o.addEventListener(ev,e=>e.stopPropagation());
 if(PHONE_MQ.addEventListener) PHONE_MQ.addEventListener('change',applyPhone);
 const catBoxes=CATS.map((c,ci)=>{ const d=document.createElement('label'); d.className='item'; d.title=`Show or hide ${c} vessels`;
   d.innerHTML=`<input type="checkbox" checked><span class="sw" style="background:${catColor[ci]}"></span>${c}<span class="n" id="n${ci}">0</span>`;
@@ -1627,7 +1686,7 @@ const catBoxes=CATS.map((c,ci)=>{ const d=document.createElement('label'); d.cla
   bx.onclick=()=>vfToggle(ci); row.appendChild(bx);
   const sub=document.createElement('div'); sub.className='vsub'; sub.id='vsub'+ci; sub.hidden=true;
   legendItems.appendChild(row); legendItems.appendChild(sub); return cb; });
-function vmType(i){ if(!VM.d) return ''; const c=SHIPS[i][2], L=VTYPES[CATS[c]]; if(!L||L.length<2) return ''; const b=subOf(i,c); return b<L.length?' · '+esc(L[b][1]):''; }
+function vmType(i){ if(!VM.d||!NM.ok) return ''; const c=SHIPS[i][2], L=VTYPES[CATS[c]]; if(!L||L.length<2) return ''; const b=subOf(i,c); return b<L.length?' · '+esc(L[b][1]):''; }
 function setAllCats(on){ catBoxes.forEach((cb,ci)=>{ cb.checked=on; catOn[ci]=on; cb.parentNode.classList.toggle('off',!on); }); requestDraw(); }
 el('catAll').onclick=()=>setAllCats(true); el('catNone').onclick=()=>setAllCats(false);
 
@@ -1652,9 +1711,9 @@ function vmLoad(){ if(VM.d||VM.loading) return Promise.resolve(); VM.loading=tru
     const ix=new Map(); for(const [mid,name,full] of d.mids){ if(!ix.has(name)){ ix.set(name,VM.flags.length); VM.flags.push({name,full,mids:[]}); } const k=ix.get(name); VM.flags[k].mids.push(mid); if(!VM.flags[k].full.includes(full)) VM.flags[k].full+=' / '+full; VM.midFlag.set(mid,k); }
     VM.unalloc=VM.flags.length; VM.flags.push({name:'Unallocated MID',full:'The MMSI starts with digits the ITU has not allocated to any country'});
     VM.none=VM.flags.length; VM.flags.push({name:'No country',full:'Not a ship MMSI (e.g. a placeholder such as 0 or 123456789, a SART or other device), so no country'});
-    VM.loading=false; if(VM.open>=0) vfRender(VM.open); if(S.selected>=0) infoLiveKey=null; })
+    VM.loading=false; if(VM.open>=0&&NM.ok) vfRender(VM.open); if(S.selected>=0) infoLiveKey=null; })
     .catch(e=>{ VM.loading=false; console.warn(e); }); }
-function vmLoaded(i){ const s=SHIPS[i]; return !(s[0]===0&&s[1]===''); }   // the web copy fills SHIPS in as chunks arrive
+function vmLoaded(){ return NM.ok; }
 function midOf(m){ if(m>=201e6&&m<=775999999) return Math.floor(m/1e6); if(m>=98e6&&m<1e8){ const x=Math.floor(m/1e4)%1000; return x>=201?x:-1; }
   if(m>=111e6&&m<112e6) return Math.floor(m/1000)%1000; if(m>=2010000&&m<=7759999) return Math.floor(m/1e4); return -1; }
 function flagOf(i){ if(VFLG[i]>=0) return VFLG[i]; const m=+SHIPS[i][0], mid=midOf(m);
@@ -1664,25 +1723,25 @@ function subOf(i,c){ if(VSUBB[i]>=0) return VSUBB[i]; const L=VTYPES[CATS[c]]; i
   let b=L.findIndex(x=>x[0].includes(code)); if(b<0) b=L.length;   // L.length = typed by the original software only
   if(vmLoaded(i)) VSUBB[i]=b; return b; }
 function vfOK(i,c){ const f=VF[c]; if(!f||!VM.d) return true; if(f.sub&&!f.sub.has(subOf(i,c))) return false; if(f.flag&&!f.flag.has(flagOf(i))) return false; return true; }
-function vfToggle(c){ const sub=el('vsub'+c), open=sub.hidden; sub.hidden=!open; el('vx'+c).textContent=open?'▾':'▸'; if(open){ VM.open=c; vmLoad().then(()=>vfRender(c)); if(!VM.d) sub.innerHTML='<span class="vnote">loading…</span>'; } }
+function vfToggle(c){ const sub=el('vsub'+c), open=sub.hidden; sub.hidden=!open; el('vx'+c).textContent=open?'▾':'▸'; if(open){ VM.open=c; Promise.all([vmLoad(),needNames()]).then(()=>vfRender(c)); if(!VM.d||!NM.ok) sub.innerHTML='<span class="vnote">loading…</span>'; } }
 function vfCounts(c){ const L=VTYPES[CATS[c]], nb=L?L.length+1:0, sc=new Array(nb).fill(0), fc=new Array(VM.flags.length).fill(0); let n=0, part=false;
-  for(let i=0;i<NS;i++){ if(SHIPS[i][2]!==c) continue; if(!vmLoaded(i)){ part=true; continue; } n++; if(L) sc[subOf(i,c)]++; fc[flagOf(i)]++; }
+  for(let i=0;i<NS;i++){ if(CATI[i]!==c) continue; if(!vmLoaded(i)){ part=true; continue; } n++; if(L) sc[subOf(i,c)]++; fc[flagOf(i)]++; }
   return {sc,fc,n,part}; }
 function vfMark(c){ el('vx'+c).classList.toggle('on',!!VF[c]); el('vx'+c).title=(VF[c]?'Filtered: ':'')+`More options for ${CATS[c]}: detailed type and flag country`; }
 function vfApply(c,sub,flag,nsub){ VF[c]=(sub&&sub.size<nsub)||flag?{sub:sub&&sub.size<nsub?sub:null,flag:flag||null}:null;
   if(VF[c]&&!catOn[c]){ catOn[c]=true; catBoxes[c].checked=true; catBoxes[c].parentNode.classList.remove('off'); }
   vfMark(c); requestDraw(); }
-function vfRender(c){ const box=el('vsub'+c); if(!VM.d){ box.innerHTML='<span class="vnote">Could not load the type and flag data.</span>'; return; }
+function vfRender(c){ const box=el('vsub'+c); if(!VM.d||!NM.ok){ box.innerHTML='<span class="vnote">Could not load the type and flag data.</span>'; return; }
   const L=VTYPES[CATS[c]], {sc,fc,n,part}=vfCounts(c), f=VF[c]||{}, q=(box.querySelector('input[type=search]')||{}).value||'';
   const subs=L?L.map((x,k)=>[k,x[1],sc[k]]).concat(sc[L.length]?[[L.length,'Type from the original software only (no AIS code)',sc[L.length]]]:[]).filter(x=>x[2]):[];
   const flags=VM.flags.map((x,k)=>[k,x.name,fc[k],x.full]).filter(x=>x[2]).sort((a,b)=>b[2]-a[2]||a[1].localeCompare(b[1]));
-  let h=`<div class="vh">${n.toLocaleString()} ships${part?' loaded so far':''} <a data-a="solo" title="Hide every other vessel type">show only ${esc(CATS[c])}</a></div>`;
-  if(subs.length>1) h+=`<div class="vh">Type <a data-a="sall">all</a><a data-a="snone">none</a></div>`+subs.map(([k,lab,cnt])=>`<label><input type="checkbox" data-s="${k}"${!f.sub||f.sub.has(k)?' checked':''}>${esc(lab)}<span class="n">${cnt.toLocaleString()}</span></label>`).join('');
+  let h=`<div class="vh">${n.toLocaleString()} ships${part?' loaded so far':''} <a class="kb" role="button" tabindex="0" data-a="solo" title="Hide every other vessel type">show only ${esc(CATS[c])}</a></div>`;
+  if(subs.length>1) h+=`<div class="vh">Type <a class="kb" role="button" tabindex="0" data-a="sall">all</a><a class="kb" role="button" tabindex="0" data-a="snone">none</a></div>`+subs.map(([k,lab,cnt])=>`<label><input type="checkbox" data-s="${k}"${!f.sub||f.sub.has(k)?' checked':''}>${esc(lab)}<span class="n">${cnt.toLocaleString()}</span></label>`).join('');
   else if(subs.length===1) h+=`<div class="vnote">Type: ${esc(subs[0][1])} (the only AIS code in this group)</div>`;
-  h+=`<div class="vh">Flag <a data-a="fall">all</a><a data-a="fnone">none</a></div><input type="search" placeholder="Find a flag…" value="${esc(q)}" aria-label="Find a flag country">`
-   +`<div class="vfl">`+flags.map(([k,name,cnt,full])=>`<label data-name="${esc(name.toLowerCase())}" title="${esc(full)}"><input type="checkbox" data-f="${k}"${!f.flag||f.flag.has(k)?' checked':''}>${esc(name)}<span class="n">${cnt.toLocaleString()}</span><a data-only="${k}" title="Show only ${esc(name)}">only</a></label>`).join('')+`</div>`
+  h+=`<div class="vh">Flag <a class="kb" role="button" tabindex="0" data-a="fall">all</a><a class="kb" role="button" tabindex="0" data-a="fnone">none</a></div><input type="search" placeholder="Find a flag…" value="${esc(q)}" aria-label="Find a flag country">`
+   +`<div class="vfl">`+flags.map(([k,name,cnt,full])=>`<label data-name="${esc(name.toLowerCase())}" title="${esc(full)}"><input type="checkbox" data-f="${k}"${!f.flag||f.flag.has(k)?' checked':''}>${esc(name)}<span class="n">${cnt.toLocaleString()}</span><a class="kb" role="button" tabindex="0" data-only="${k}" title="Show only ${esc(name)}">only</a></label>`).join('')+`</div>`
    +`<div class="vnote">Counts are ships (tracks) in the whole period. Flag = the country the MMSI was issued by (its first three digits, the ITU MID). <a href="key.html#flags" target="_blank" rel="noopener">How and limits</a></div>`
-   +(VF[c]?`<a data-a="reset">Clear this type's filters</a>`:'');
+   +(VF[c]?`<a class="kb" role="button" tabindex="0" data-a="reset">Clear this type's filters</a>`:'');
   box.innerHTML=h; vfFind(box);
   box.querySelector('input[type=search]').oninput=()=>vfFind(box);
   box.onchange=e=>{ const t=e.target; if(t.type==='search') return; vfRead(c,box); };
@@ -1698,7 +1757,6 @@ function vfRead(c,box){ const ss=[...box.querySelectorAll('[data-s]')], fs=[...b
   const sub=ss.length?new Set(ss.filter(x=>x.checked).map(x=>+x.dataset.s)):null, fon=fs.filter(x=>x.checked);
   const flag=fon.length<fs.length?new Set(fon.map(x=>+x.dataset.f)):null;
   vfApply(c,sub,flag,ss.length); const had=!!box.querySelector('[data-a=reset]'); if(had!==!!VF[c]) vfRender(c); }
-setTimeout(vmLoad,2500);   // in the background, so the ship panel can name the flag
 let lgLast='', lgT=0, lgTimer=0;   // the counts are refreshed 5 times a second at most, and only when they change
 function updateLegend(counts,total){ const now=performance.now(); clearTimeout(lgTimer);
   if(now-lgT<200){ lgTimer=setTimeout(()=>updateLegend(counts,total),210); return; }
@@ -1711,17 +1769,18 @@ function stamp(t){ const d=fmtTime(t); return `${WD[d.getUTCDay()]} ${pad(d.getU
 function shipLabel(i){ const s=SHIPS[i]; return s[1]||('MMSI '+s[0]); }
 function esc(x){ return String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 function shipHTML(i,j,interp,noName,pred){
-  const s=SHIPS[i], sog=SOG[j], cog=COG[j];
-  return (noName?'':`<b>${esc(s[1]||'(no name broadcast)')}</b><br>`)+`<span class="k">MMSI</span> ${s[0]}${s[5]?` · <span class="k">IMO</span> ${s[5]}`:''}${s[4]?` · <span class="k">Call</span> ${esc(s[4])}`:''}<br>`+
-    `<span class="k">Type</span> ${CATS[s[2]]}${vmType(i)}<br>`+(VM.d?`<span class="k">Flag</span> ${esc(VM.flags[flagOf(i)].name)} <span class="k">(from MMSI)</span><br>`:'')+
+  needNames(); vmLoad();
+  const s=SHIPS[i], sog=OK[j]===1?SOG[j]:1023, cog=OK[j]===1?COG[j]:3600;
+  return (noName?'':`<b>${esc(NM.ok?s[1]||'(no name broadcast)':'Loading name…')}</b><br>`)+(!NM.ok?'':`<span class="k">MMSI</span> ${s[0]}${s[5]?` · <span class="k">IMO</span> ${s[5]}`:''}${s[4]?` · <span class="k">Call</span> ${esc(s[4])}`:''}<br>`)+
+    `<span class="k">Type</span> ${CATS[CATI[i]]}${vmType(i)}<br>`+(VM.d&&NM.ok?`<span class="k">Flag</span> ${esc(VM.flags[flagOf(i)].name)} <span class="k">(from MMSI)</span><br>`:'')+
     `<span class="k">SOG</span> ${sog<1023?(sog/10).toFixed(1)+' kn':'n/a'} · <span class="k">COG</span> ${cog<3600?(cog/10).toFixed(0)+'°':'n/a'}<br>`+
-    (pred?`<span style="color:${PRED}">Predicted sea route</span> over ${spanTxt(T[j+1]-T[j])} (no fixes here; path around land is estimated) · <span class="k">last fix</span> ${stamp(T[j])} UTC`:interp?`<span style="color:#9fd0ff">Interpolated position</span> · <span class="k">last fix</span> ${stamp(T[j])} UTC`:`<span class="k">Fix</span> ${stamp(T[j])} UTC`)+(SRC[j]===2?`<br><span style="color:#b9f">Source: GLASS Data Log · virtual radio ${VR[j]}</span> <span class="k">(no speed/course in the log)</span>`:SRC[j]?'<br><span style="color:#e7b65a">Source: original Processed output (no raw signal file)</span>':'<br><span class="k">Source: raw signal, CRC-verified</span>')+ (s[3]?`<br><span style="color:#e7b65a">Shared/default MMSI – split track ${s[3]}</span>`:'');
+    (pred?`<span style="color:${PRED}">Predicted sea route</span> over ${spanTxt(T[j+1]-T[j])} (no fixes here; path around land is estimated) · <span class="k">last fix</span> ${stamp(T[j])} UTC`:interp?`<span style="color:#9fd0ff">Interpolated position</span> · <span class="k">last fix</span> ${stamp(T[j])} UTC`:`<span class="k">Fix</span> ${stamp(T[j])} UTC`)+(OK[j]!==1?'':SRC[j]===2?`<br><span style="color:#b9f">Source: GLASS Data Log · virtual radio ${VR[j]}</span> <span class="k">(no speed/course in the log)</span>`:SRC[j]?'<br><span style="color:#e7b65a">Source: original Processed output (no raw signal file)</span>':'<br><span class="k">Source: raw signal, CRC-verified</span>')+ (s[3]?`<br><span style="color:#e7b65a">Shared/default MMSI – split track ${s[3]}</span>`:'');
 }
 // The panel is built once per selection; each redraw only refreshes its live line, so its
 // buttons survive playback. Pointer events inside overlays are kept away from the globe's drag
 // handler (its pointer capture used to swallow the Close button's click).
 const info=el('info'); let infoFor=-1, infoLiveKey='';
-function selectShip(i){ S.selected=i; infoFor=-1; requestDraw(); }
+function selectShip(i){ S.selected=i; infoFor=-1; needNames(); vmLoad(); needTrack(i); requestDraw(); }
 function closeInfo(){ S.selected=-1; infoFor=-1; info.style.display='none'; requestDraw(); }
 // ShipSpotting photo-gallery search for the clicked ship: by IMO where known, otherwise by MMSI (ship MMSIs only).
 // Just a link, opened in a new tab; nothing is fetched from the site. (Query format: change SS_URL if it moves.)
@@ -1732,14 +1791,14 @@ function shipSpottingLink(s){
 function showInfo(i,p){
   if(infoFor!==i){
     const s=SHIPS[i], n=START[i+1]-START[i];
-    const nm=esc(s[1]||'MMSI '+s[0]);
+    const nm=NM.ok?esc(s[1]||'MMSI '+s[0]):'Loading name…', ready=trackOK(i);
     // full panel, plus a one-line bar shown instead when minimized (the track stays drawn either way)
     info.innerHTML=`<div class="ihead"><h4>${nm}</h4><button class="ib" data-act="min" title="Minimize (keep the track on the map)" aria-label="Minimize">▾</button></div>`+
      `<div class="ibody"><div id="infoLive"></div>`+
-     `<span class="k">Fixes in viewer</span> ${n.toLocaleString()} · ${stamp(TMIN[i]).slice(4,15)} → ${stamp(TMAX[i]).slice(4,15)}`+
-     (shipSpottingLink(s)?`<div style="margin-top:4px">${shipSpottingLink(s)}</div>`:'')+wlInfo(i)+trkPanel(i)+
-     `<div style="margin-top:6px"><button data-act="first">Jump to first fix</button> <button data-act="close">Close</button></div></div>`+
-     `<div class="ibar" data-act="restore" title="Show ship details" role="button" aria-label="Show details for ${nm}"><span class="dot" style="background:${catColor[s[2]]||'#ccc'}"></span><b>${nm}</b><span class="k">tap for details</span><button class="ib" data-act="close" title="Close" aria-label="Close">✕</button></div>`;
+     `<span class="k">Fixes in viewer</span> ${n.toLocaleString()} · ${ready?stamp(TMIN[i]).slice(4,15)+' → '+stamp(TMAX[i]).slice(4,15):partOf('t',shardOf(i)).bad?'its full track could not be loaded; trying again':'loading its track…'}`+
+     (NM.ok&&shipSpottingLink(s)?`<div style="margin-top:4px">${shipSpottingLink(s)}</div>`:'')+wlInfo(i)+(ready?trkPanel(i):'')+
+     `<div style="margin-top:6px">${ready?'<button data-act="first">Jump to first fix</button> ':''}<button data-act="close">Close</button></div></div>`+
+     `<div class="ibar" data-act="restore" title="Show ship details"><span class="dot" style="background:${catColor[CATI[i]]||'#ccc'}"></span><b class="kb" role="button" tabindex="0" aria-label="Show details for ${nm}">${nm}</b><span class="k">tap for details</span><button class="ib" data-act="close" title="Close" aria-label="Close">✕</button></div>`;
     info.style.display='block'; info.classList.toggle('min',S.infoMin); infoFor=i; infoLiveKey='';
   }
   const key=p?p.j+':'+p.interp+':'+p.pred:'-';
@@ -1773,10 +1832,10 @@ function hl(txt,q){ const t=String(txt), k=t.toUpperCase().indexOf(q); return k<
 function runSearch(){
   const raw=qIn.value.trim(); hits=[]; hitSel=-1;
   if(!raw){ resBox.innerHTML=''; return; }
+  if(!NM.ok){ resBox.innerHTML='<div class="note">Loading the ship list…</div>'; needNames().then(ok=>{ if(ok) runSearch(); else resBox.innerHTML='<div class="note">The ship list could not be loaded. Try again in a moment.</div>'; }); return; }
   const q=raw.toUpperCase().replace(/\s+/g,' '), pre=(q.match(/^(IMO|MMSI)\b\s*/)||[''])[0], kind=pre.trim(), qd=q.slice(pre.length), digits=/^\d+$/.test(qd);
-  let pending=0; const scored=[];
+  const scored=[];
   for(let i=0;i<NS;i++){
-    if(TMIN[i]===4294967295){ pending++; continue; }          // ship data still loading (web version)
     const s=SHIPS[i], mm=String(s[0]), name=(s[1]||'').toUpperCase(), cs=(s[4]||'').toUpperCase(), imo=s[5]||'';
     let sc=0, why='';
     if(digits){
@@ -1798,18 +1857,18 @@ function runSearch(){
     const nm=s[1]?(why==='name'?hl(s[1],q):esc(s[1])):'<span class="k">(no name broadcast)</span>';
     const ids=[`MMSI ${why==='mmsi'?hl(s[0],qq):s[0]}`]; if(s[5]) ids.push(`IMO ${why==='imo'?hl(s[5],qq):s[5]}`); if(s[4]) ids.push(`Call ${why==='call'?hl(s[4],q):esc(s[4])}`);
     return `<div class="r" data-k="${k}"><span class="sw" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${catColor[s[2]]};margin-right:5px"></span><b>${nm}</b>${s[3]?' <span class="m">· split track '+esc(s[3])+'</span>':''}<br>`+
-      `<span class="m">${ids.join(' · ')}</span><br><span class="m">${CATS[s[2]]} · ${stamp(TMIN[i]).slice(4,15)} → ${stamp(TMAX[i]).slice(4,15)}</span></div>`; }).join('');
+      `<span class="m">${ids.join(' · ')}</span><br><span class="m">${CATS[s[2]]} · ${stamp(NM.d0[i]*86400).slice(4,15)} → ${stamp(NM.d1[i]*86400).slice(4,15)}</span></div>`; }).join('');
   if(!hits.length) h=`<div class="note">No ship matches “${esc(raw)}”.</div>`;
   else if(scored.length>hits.length) h+=`<div class="note">${(scored.length-hits.length).toLocaleString()} more matches; type more to narrow.</div>`;
-  if(pending) h+=`<div class="note">Ship list still loading (${Math.round(100*(NS-pending)/NS)}%); some ships may not appear yet.</div>`;
   resBox.innerHTML=h;
 }
-function goToShip(i){
-  startShips();
+async function goToShip(i){
+  startShips(); if(!await needTrack(i)){ toast('That ship’s track could not be loaded. Try again in a moment.'); return; }
   // jump to the ship: keep the current time if it is between its first and last fix, else go to its first fix
   if(S.t<TMIN[i]||S.t>TMAX[i]) S.t=TMIN[i];
   if(S.playing) setPlaying(false);
-  const p=shipPos(i,S.t)||{lat:LAT[START[i]],lon:LON[START[i]]};
+  let j=START[i]; while(j+1<START[i+1]&&T[j+1]<=S.t) j++;
+  const p=shipPos(i,S.t)||{lat:LAT[j],lon:LON[j]};
   if(S.follow){ S.follow=false; el('follow').checked=false; }
   if(S.scale<5){ S.scale=5; makeProjection(); }
   centerOn(p.lon,p.lat); selectShip(i);
@@ -1831,7 +1890,7 @@ function nearest(mx,my){ let best=-1,bd=64; for(let k=0;k<drawnN;k++){ const dx=
 
 // ---------- interaction
 let drag=null, pointers=new Map(), pinch0=null;
-stage.addEventListener('pointerdown',e=>{ holdSpin(); stage.setPointerCapture(e.pointerId); pointers.set(e.pointerId,[e.offsetX,e.offsetY]);
+stage.addEventListener('pointerdown',e=>{ holdSpin(); flyAnim++; stage.setPointerCapture(e.pointerId); pointers.set(e.pointerId,[e.offsetX,e.offsetY]);
   if(pointers.size===2){ const [a,b]=[...pointers.values()]; pinch0={d:Math.hypot(a[0]-b[0],a[1]-b[1]),s:S.scale,a:Math.atan2(a[1]-b[1],a[0]-b[0]),t:0,on:false}; }
   bearAnim++; drag={x:e.offsetX,y:e.offsetY,rot:S.rot.slice(),tx:S.tx,ty:S.ty,moved:false,turn:e.pointerType==='mouse'&&(e.button===2||e.shiftKey),a:Math.atan2(e.offsetY-H/2,e.offsetX-W/2)}; stage.classList.add('dragging'); });
 stage.addEventListener('pointermove',e=>{
@@ -1886,7 +1945,7 @@ function setScale(s, mx, my){
   }
   baseDirty=true; requestDraw();
 }
-stage.addEventListener('wheel',e=>{ e.preventDefault(); setScale(S.scale*Math.exp(-e.deltaY*0.0015),e.offsetX,e.offsetY); },{passive:false});
+stage.addEventListener('wheel',e=>{ e.preventDefault(); flyAnim++; setScale(S.scale*Math.exp(-e.deltaY*0.0015),e.offsetX,e.offsetY); },{passive:false});
 stage.addEventListener('dblclick',e=>{ setScale(S.scale*2.2,e.offsetX,e.offsetY); });
 el('zin').onclick=()=>setScale(S.scale*1.6); el('zout').onclick=()=>setScale(S.scale/1.6);
 el('zreset').onclick=()=>{ bearAnim++; S.bear=0; compassShow(); S.scale=1; S.tx=0; S.ty=0; S.rot=[-20,-15]; baseDirty=true; requestDraw(); };
@@ -1917,17 +1976,20 @@ el('trail').onchange=e=>{ S.trail=+e.target.value; requestDraw(); };
 el('skip').onchange=e=>S.skip=e.target.checked;
 el('heading').onchange=e=>{ S.heading=e.target.checked; requestDraw(); };
 el('night').onchange=e=>{ if(S.surface==='earth'){ S.sunlit=e.target.checked; baseDirty=true; } else S.night=e.target.checked; requestDraw(); };
-el('iss').onchange=e=>{ S.iss=e.target.checked; if(!S.iss){ ISSTXT=''; ictx.clearRect(0,0,W,H); } requestDraw(); };
+el('iss').onchange=e=>{ S.iss=e.target.checked; if(!S.iss){ ISSTXT=''; ictx.clearRect(0,0,W,H); } issKey=''; requestDraw(); };
 el('follow').onchange=e=>{ S.follow=e.target.checked; if(S.follow){ S.spin=false; el('spin').checked=false; } requestDraw(); };
 el('spin').onchange=e=>{ S.spin=e.target.checked; if(S.spin && S.follow){ S.follow=false; el('follow').checked=false; } spinHold=0; };
-el('sea').onchange=e=>{ S.sea=e.target.checked; srLoad(); SR.cache.clear(); hopsReset(); };
+el('sea').onchange=e=>{ S.sea=e.target.checked; hopsReset(); };
 el('hollow').onchange=e=>{ S.hollow=e.target.checked; requestDraw(); };
 const playBtn=el('play');
 function setPlaying(p){ if(p) startShips(); S.playing=p; playBtn.textContent=isPhone()?(p?'❚❚':'▶'):(p?'❚❚ Pause':'▶ Play'); playBtn.title=p?'Pause (Space)':'Play (Space)'; last=performance.now(); loopId++; if(p) loop(loopId); else requestDraw(); }
 playBtn.onclick=()=>setPlaying(!S.playing);
 el('back').onclick=()=>{ startShips(); S.t=Math.max(0,S.t-S.speed); requestDraw(); };
 el('fwd').onclick=()=>{ startShips(); S.t=Math.min(tEnd,S.t+S.speed); requestDraw(); };
-window.addEventListener('keydown',e=>{ if(['SELECT','INPUT','TEXTAREA'].includes(e.target.tagName)) return;
+// Everything that can be clicked can be reached with Tab and pressed with Enter or Space. Links and headings that act as buttons carry class kb
+document.addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('kb')&&!e.ctrlKey&&!e.altKey&&!e.metaKey){ e.preventDefault(); e.stopPropagation(); if(!e.repeat) e.target.click(); } });
+window.addEventListener('keydown',e=>{ if(e.ctrlKey||e.altKey||e.metaKey||['SELECT','INPUT','TEXTAREA'].includes(e.target.tagName)) return;
+  if((e.code==='Space'||e.code==='Enter')&&e.target.closest&&e.target.closest('button,a,summary,[role=button]')) return;   // the key belongs to the button it is on
   if(e.code==='Space'){ e.preventDefault(); setPlaying(!S.playing); }
   if(e.code==='ArrowRight'){ el('fwd').click(); } if(e.code==='ArrowLeft'){ el('back').click(); }
   if(e.code==='Escape') closeInfo(); });
@@ -1955,9 +2017,14 @@ function tlMark(){ tlc.clearRect(0,0,TW,TH); tlc.drawImage(tlBack,0,0,TW,TH);
 }
 let scrub=false;
 function seek(e){ startShips(); const r=tl.getBoundingClientRect(); S.t=Math.max(0,Math.min(tEnd,(e.clientX-r.left)/r.width*tEnd)); requestDraw(); }
-el('timeline').addEventListener('pointerdown',e=>{ scrub=true; el('timeline').setPointerCapture(e.pointerId); seek(e); });
-el('timeline').addEventListener('pointermove',e=>{ if(scrub) seek(e); });
-el('timeline').addEventListener('pointerup',()=>scrub=false);
+{ const bar=el('timeline'); let id=-1, rest=0; bar.setAttribute('aria-valuemax',tEnd);
+  const settle=()=>{ clearTimeout(rest); rest=setTimeout(()=>ensure(S.t),200); };   // ship data is asked for once the finger rests, not for every day it passes
+  const end=e=>{ if(e.pointerId!==id) return; id=-1; scrub=false; clearTimeout(rest); requestDraw(); };
+  bar.addEventListener('pointerdown',e=>{ if(id>=0||e.button>0) return; id=e.pointerId; scrub=true; try{ bar.setPointerCapture(id); }catch(_){} seek(e); settle(); });
+  bar.addEventListener('pointermove',e=>{ if(e.pointerId===id){ seek(e); settle(); } });
+  for(const ev of ['pointerup','pointercancel','lostpointercapture']) bar.addEventListener(ev,end);
+  bar.addEventListener('keydown',e=>{ const H1=3600, D1=86400, d={ArrowRight:e.shiftKey?D1:H1,ArrowUp:e.shiftKey?D1:H1,ArrowLeft:e.shiftKey?-D1:-H1,ArrowDown:e.shiftKey?-D1:-H1,PageUp:7*D1,PageDown:-7*D1,Home:-Infinity,End:Infinity}[e.key];
+    if(d===undefined||e.ctrlKey||e.altKey||e.metaKey) return; e.preventDefault(); e.stopPropagation(); startShips(); S.t=Math.max(0,Math.min(tEnd,S.t+d)); requestDraw(); }); }
 
 // ---------- render loop
 let pending=false, last=performance.now();
@@ -1969,21 +2036,24 @@ function requestDraw(){ if(!pending){ pending=true; requestAnimationFrame(frame)
 function frame(){ pending=false; render(); }
 function render(){
   if(S.follow && ISS){ const q=issAt(T0+S.t); if(q){ if(S.proj==='globe'){ const la=Math.max(-80,q[0]-FOLLOW_TILT/S.scale); if(Math.abs(S.rot[0]+q[1])>0.05||Math.abs(S.rot[1]+la)>0.05){ S.rot=[-q[1],-la]; baseDirty=true; } } else { centerOn(q[1],q[0]); } } }
+  if(!scrub) ensure(S.t);
   if(baseDirty) drawBase(); else { makeProjection(); if((satActive()||cloudsOn()) && (SAT.dirty||(earthActive()&&S.sunlit&&Math.abs(S.t-SAT.sunT)>=90)||(cloudsOn()&&(CL.done||!S.playing)&&cloudDay()!==CL.req))) renderSat(); }   // new tiles, the sun has moved on, or a new day's clouds
   drawShips(); if(tlBack&&tlW===innerWidth&&tlH===innerHeight) tlMark(); else drawTimeline();
-  const tc=stamp(S.t); if(tc!==tcLast){ tcLast=tc; el('timecode').innerHTML=tc+'<small>UTC · day '+(Math.floor(S.t/86400)+1)+' of '+Math.ceil(tEnd/86400)+'</small>'; }
+  const tc=stamp(S.t); if(tc!==tcLast){ tcLast=tc; el('timeline').setAttribute('aria-valuenow',Math.round(S.t)); el('timeline').setAttribute('aria-valuetext',tc+' UTC'); el('timecode').innerHTML=tc+'<small>UTC · day '+(Math.floor(S.t/86400)+1)+' of '+Math.ceil(tEnd/86400)+'</small>'; }
   const h=(S.t/3600)|0; let inGap=true; for(let k=Math.max(0,h-6);k<=h;k++) if(hasData(k)){inGap=false;break;}
   drawWF();
-  el('gapnote').textContent=!inGap||svNear()?'':DLDAYS.has(new Date((T0+S.t)*1000).toISOString().slice(0,10))&&!S.unid?'No ship tracks here; the GLASS Data Log has positions without ship ID (GLASS Data Log ▸ Unidentified positions)':'No satellite data for this period (payload off / files empty)';
+  const note=toastTxt?toastTxt:!S.started?'':!view(S.t)?`Loading ships for ${stamp(S.t).slice(4,15)}…`:partOf('s',VW.s).st===3||partOf('s',VW.s).late&&partOf('s',VW.s).st!==2?'Some ship data for these days could not be loaded; trying again':'';
+  el('gapnote').textContent=note?note:!inGap||svNear()?'':DLDAYS.has(new Date((T0+S.t)*1000).toISOString().slice(0,10))&&!S.unid?'No ship tracks here; the GLASS Data Log has positions without ship ID (GLASS Data Log ▸ Unidentified positions)':'No satellite data for this period (payload off / files empty)';
 }
 let loopId=0;   // one loop only: Play pressed twice, or a survey opened while playing, used to start a second one beside it, and each drew every frame
 function loop(id){
   if(!S.playing||id!==loopId) return;
   const now=performance.now(), dt=Math.min(0.1,(now-last)/1000); last=now;
-  S.t+=dt*S.speed;
+  if(anchor(sliceOf(Math.min(tEnd,S.t+dt*S.speed)))<0) ensure(Math.min(tEnd,S.t+dt*S.speed));   // the next days are still loading: the clock waits
+  else S.t+=dt*S.speed;
   if(S.spin && S.proj==='globe' && !S.follow && !drag && !pointers.size && now>=spinHold){
     S.rot=[((S.rot[0]+dt*SPIN_DEG/Math.max(1,S.scale)+180)%360+360)%360-180, S.rot[1]]; baseDirty=true; }
-  if(S.skip && !svNear()){ let h=(S.t/3600)|0; let k=h; while(k<NH && !hasData(k) && !hasData(k-1)) k++; if(k>h+2) S.t=k*3600; }
+  if(S.skip && !svNear()){ let h=(S.t/3600)|0; let k=h; while(k<NH && !hasData(k) && !hasData(k-1)) k++; if(k>h+2&&k<NH) S.t=k*3600; }
   if(S.t>=tEnd){ S.t=tEnd; setPlaying(false); }
   render(); requestAnimationFrame(()=>loop(id));
 }
@@ -2181,7 +2251,7 @@ function lnLoad(){ if(LN.d||LN.loading) return Promise.resolve(); LN.loading=tru
     LN.loading=false; el('lnState').textContent=''; lnList(); baseDirty=true; requestDraw(); })
     .catch(e=>{ LN.loading=false; el('lnState').textContent='could not load'; console.warn(e); }); }
 function lnSet(on){ LN.on=on; el('lnOn').checked=on; if(on) lnLoad(); baseDirty=true; requestDraw(); }
-function lnList(){ if(!LN.d) return; el('lnList').innerHTML=LN.d.chokepoints.map((c,k)=>`<div class="cp" data-k="${k}" title="${esc(c.note)}">${esc(c.name)}<span class="m">${c.src==='EIA'?'EIA chokepoint':'IMO TSS'}</span></div>`).join('');
+function lnList(){ if(!LN.d) return; el('lnList').innerHTML=LN.d.chokepoints.map((c,k)=>`<div class="cp kb" role="button" tabindex="0" data-k="${k}" title="${esc(c.note)}">${esc(c.name)}<span class="m">${c.src==='EIA'?'EIA chokepoint':'IMO TSS'}</span></div>`).join('');
  }
 el('lnHead').onclick=()=>setLanes(el('lanes').classList.contains('collapsed'));
 function setLanes(open){ if(open) rcSolo('lanes'); el('lanes').classList.toggle('collapsed',!open); el('lnArrow').textContent=open?'▾':'▸'; if(open && !LN.d) lnLoad();
@@ -2232,7 +2302,7 @@ function ezShipIn(i,lat,lon){   // cached per ship while it moves less than abou
 function ezList(){ if(!EZ.d) return; const q=EZ.find.trim().toLowerCase();
   el('ezList').innerHTML=EZ.d.groups.map((g,k)=>{ if(q && !g.name.toLowerCase().includes(q) && !g.areas.some(i=>EZ.d.areas[i].name.toLowerCase().includes(q))) return '';
     const n=g.areas.length, tip=g.areas.map(i=>EZ.d.areas[i].name).join('\n');
-    return `<div class="er" data-k="${k}"><input type="checkbox" data-k="${k}"${EZ.sel[k]?' checked':''} aria-label="${esc(g.name)}"><span class="nm" title="${esc(tip)}\n(click to fly there)">${esc(g.name)}</span>${n>1?`<span class="m">${n}</span>`:''}<a data-only="${k}" title="Show only this EEZ and fly there">only</a></div>`; }).join('')||'<div style="color:var(--muted);padding:2px 4px">No match</div>';
+    return `<div class="er" data-k="${k}"><input type="checkbox" data-k="${k}"${EZ.sel[k]?' checked':''} aria-label="${esc(g.name)}"><span class="nm kb" role="button" tabindex="0" title="${esc(tip)}\n(click to fly there)">${esc(g.name)}</span>${n>1?`<span class="m">${n}</span>`:''}<a class="kb" role="button" tabindex="0" data-only="${k}" title="Show only this EEZ and fly there">only</a></div>`; }).join('')||'<div style="color:var(--muted);padding:2px 4px">No match</div>';
  }
 function ezFly(k){ const g=EZ.d.groups[k]; let best=null;   // the home area (territory = the country), else the largest
   for(const i of g.areas){ const a=EZ.d.areas[i], h=a.ter===g.name, bh=best&&best.ter===g.name; if(!best||(h&&!bh)||(h===bh&&a.km2>best.km2)) best=a; }
@@ -2260,12 +2330,13 @@ function drawEEZ(ctx){ if(typeof EZ==='undefined'||!EZ.on||!EZ.geo||!EZ.geo.coor
 // ----- Watchlist: ships on public watchlists (OFAC sanctions, Combined IUU list, NGA piracy reports) or with dark
 // gaps, cross-referenced with the EEZs they were in or crossed (scripts/build_watchlists.py). Loaded on first use.
 var WL={d:null,loading:false,zone:'',cats:{s:true,u:true,p:true,d:false},weak:false,grey:false,hit:null,rows:[],byI:null};
-const WL_COL=['#ff4d6d','#ffb020','#c77dff','#7a8cff'], WL_K=['s','u','p','d'],
+const WL_COL=['#ff4d6d','#ffb020','#c77dff','#7a8cff','#93a0b8'], WL_K=['s','u','p','d'],
   WL_NAME={s:'Sanctioned',u:'IUU fishing',p:'Piracy report',d:'Went dark'},
-  WL_HOW={IMO:'IMO number matches','MMSI':'MMSI matches (MMSIs can be reused)','name+call':'name and call sign match',name:'name only (weak: may be another ship)',named:'named in the report',nearby:'within 100 km and 24 h of the report'};
+  WL_WEAK='#93a0b8', wlWeakOnly=en=>en.every(([c,m])=>(c==='s'||c==='u')&&m.every(x=>x.how==='name')),   // only the name is the same: never called sanctioned (or IUU listed)
+  WL_HOW={IMO:'IMO number matches','MMSI':'MMSI matches (MMSIs can be reused)','name+call':'name and call sign match',name:'not confirmed, may well be another ship',named:'named in the report',nearby:'within 100 km and 24 h of the report'};
 function wlDay(t){ return new Date((T0+t)*1000).toISOString().slice(0,10); }
 function wlLoad(){ if(WL.d||WL.loading) return; WL.loading=true; el('wlState').textContent='loading…';
-  Promise.all([jsLoad('data/watchlist.js?v=202612242051','WATCHLIST'),ezLoad()]).then(([d])=>{ WL.d=d; delete window.WATCHLIST; WL.loading=false; el('wlState').textContent='';
+  Promise.all([jsLoad('data/watchlist.js?v=202612242051','WATCHLIST'),ezLoad(),needNames()]).then(([d,,nm])=>{ if(!EZ.d||!nm) throw new Error('EEZ or ship list missing'); infoFor=-1; WL.d=d; delete window.WATCHLIST; WL.loading=false; el('wlState').textContent='';
     WL.byI=new Map(d.items.map(x=>[x.i,x]));
     const zs=new Set(); for(const it of d.items){ for(const q of it.z) zs.add(q[0]); for(const g of it.d||[]) for(const z of g.z) zs.add(z); }
     // the menu lists the EEZ groups (countries) of the EEZ menu that any listed ship touched
@@ -2290,41 +2361,45 @@ function wlRun(){ if(!WL.d) return; const z=WL.zone, zset=z===''?null:new Set(EZ
       const zin=it.z.filter(q=>zset.has(q[0])), dz=(it.d||[]).some(g=>g.z.some(x=>zset.has(x)));
       if(!zin.length && !dz) continue;
       const en=wlEntries(it,zset).filter(([k])=>k!=='d'||dz||zin.length); if(!en.length) continue;
-      for(const [k] of en) cnt[k]++;
-      hit[it.i]=WL_K.indexOf(en[0][0])+1; WL.rows.push([it,en,zin]); }
+      en.sort((a,b)=>wlWeakOnly([a])-wlWeakOnly([b]));   // a confirmed reason comes before a shared name
+      for(const e of en) if(!wlWeakOnly([e])) cnt[e[0]]++;
+      hit[it.i]=wlWeakOnly(en)?5:WL_K.indexOf(en[0][0])+1; WL.rows.push([it,en,zin]); }
     WL.hit=hit;
-    WL.rows.sort((a,b)=>WL_K.indexOf(a[1][0][0])-WL_K.indexOf(b[1][0][0])||(a[2][0]?a[2][0][1]:1e12)-(b[2][0]?b[2][0][1]:1e12));
+    WL.rows.sort((a,b)=>wlWeakOnly(a[1])-wlWeakOnly(b[1])||WL_K.indexOf(a[1][0][0])-WL_K.indexOf(b[1][0][0])||(a[2][0]?a[2][0][1]:1e12)-(b[2][0]?b[2][0][1]:1e12));
     // show the chosen EEZ on the map
     EZ.sel.fill(0); EZ.sel[+z]=1; ezGeo(); ezList(); if(!EZ.on) ezSet(true); baseDirty=true; }
   for(const k of WL_K){ const n=el('wlCats').querySelector(`[data-n="${k}"]`); n.textContent=zset?(WL.cats[k]?cnt[k]:''):''; }
   el('wlState').textContent=zset?(WL.rows.length?`${WL.rows.length} ship${WL.rows.length>1?'s':''} in or through it (ringed)`:'No listed ships in this EEZ for the ticked categories'):'Pick an EEZ to list the ships.';
   const show=WL.rows.slice(0,400);
   el('wlList').innerHTML=show.map(([it,en,zin],k)=>{ const s=SHIPS[it.i], nm=esc(s[1]||'MMSI '+s[0]);
-    const tags=en.map(([c,m])=>`<span class="tg" style="border-color:${WL_COL[WL_K.indexOf(c)]};color:${WL_COL[WL_K.indexOf(c)]}">${WL_NAME[c]}</span>`).join('');
+    const tags=en.map(([c,m])=>{ const w=wlWeakOnly([[c,m]]), col=w?WL_WEAK:WL_COL[WL_K.indexOf(c)]; return `<span class="tg" style="border-color:${col};color:${col}">${w?'Same name only':WL_NAME[c]}</span>`; }).join('');
     const why=en.map(([c,m])=>c==='d'?`${m.length} dark gap${m.length>1?'s':''}, longest ${Math.round(Math.max(...m.map(g=>g.h))/24)} d`:
       c==='p'?`${m[0].how==='named'?'named in':'near'} report ${esc(m[0].ref||'')} (${wlDay(m[0].t)})`:
-      `${WL_HOW[m[0].how]}${m[0].nm&&m[0].nm.toUpperCase()!==(s[1]||'').toUpperCase()?` · listed as ${esc(m[0].nm)}`:''}${m[0].prog?` · ${esc(m[0].prog.join(', '))}`:''}${m[0].by?` · ${esc(m[0].by)}`:''}`).join(' · ');
+      `${WL_HOW[m[0].how]}${m[0].how==='name'?` (${c==='s'?'OFAC':'IUU'} list)`:''}${m[0].nm&&m[0].nm.toUpperCase()!==(s[1]||'').toUpperCase()?` · listed as ${esc(m[0].nm)}`:''}${m[0].prog?` · ${esc(m[0].prog.join(', '))}`:''}${m[0].by?` · ${esc(m[0].by)}`:''}`).join(' · ');
     const w=zin.length?zin.map(q=>`${q[2]-q[1]>86400?'first '+wlDay(q[1])+', last '+wlDay(q[2]):wlDay(q[1])} · ${q[3]?q[3]+' fix'+(q[3]>1?'es':''):'crossed between fixes'}${q[5]?' · passed through':' · stayed'}`).join('; '):'only its dark gap touched this EEZ';
-    return `<div class="wr" data-k="${k}" title="Click to select the ship and jump to its first time here"><b>${nm}</b> <span class="m">MMSI ${s[0]}${s[5]&&s[5]!=='0'?' · IMO '+esc(s[5]):''}</span><br>${tags}<span class="m">${why}</span><br><span class="m">In EEZ: ${w}</span></div>`; }).join('')
+    return `<div class="wr kb" role="button" tabindex="0" data-k="${k}" title="Click to select the ship and jump to its first time here"><b>${nm}</b> <span class="m">MMSI ${s[0]}${s[5]&&s[5]!=='0'?' · IMO '+esc(s[5]):''}</span><br>${tags}<span class="m">${why}</span><br><span class="m">In EEZ: ${w}</span></div>`; }).join('')
     +(WL.rows.length>show.length?`<div class="m" style="padding:3px 5px">… and ${WL.rows.length-show.length} more (untick a category to narrow the list)</div>`:'');
   requestDraw(); }
 function wlInfo(i){ if(!WL.d||!WL.byI.has(i)) return ''; const it=WL.byI.get(i), r=[];
   const sn=(SHIPS[i][1]||'').toUpperCase();
-  for(const x of it.s||[]) r.push(`Sanctioned (OFAC${x.prog?' '+esc(x.prog.join(', ')):''}): ${WL_HOW[x.how]}${x.nm&&x.nm.toUpperCase()!==sn?', listed as '+esc(x.nm):''}`);
-  for(const x of it.u||[]) r.push(`IUU list${x.by?' ('+esc(x.by)+')':''}: ${WL_HOW[x.how]}`);
+  const weak=[...(it.s||[]).map(x=>['OFAC sanctions',x]),...(it.u||[]).map(x=>['IUU fishing',x])].filter(([,x])=>x.how==='name');
+  for(const x of it.s||[]) if(x.how!=='name') r.push(`Sanctioned (OFAC${x.prog?' '+esc(x.prog.join(', ')):''}): ${WL_HOW[x.how]}${x.nm&&x.nm.toUpperCase()!==sn?', listed as '+esc(x.nm):''}`);
+  for(const x of it.u||[]) if(x.how!=='name') r.push(`IUU list${x.by?' ('+esc(x.by)+')':''}: ${WL_HOW[x.how]}`);
   for(const x of it.p||[]) r.push(`Piracy report ${esc(x.ref||'')} ${wlDay(x.t)}: ${WL_HOW[x.how]}`);
   if(it.d) r.push(`Went dark ${it.d.length}×: ${it.d.slice(0,3).map(g=>wlDay(g.t0)+' → '+wlDay(g.t1)).join(', ')}${it.d.length>3?' …':''}`);
-  return `<div style="margin-top:4px;color:#ffb3c1"><span class="k">Watchlist</span> ${r.join('<br>')}<br><span class="k">Listed today; GLASS heard it in 2016–17.</span></div>`; }
+  const w=weak.length?`<div class="k" style="margin-top:4px">A vessel on the ${[...new Set(weak.map(x=>x[0]))].join(' and ')} list has, or once had, the same name${weak[0][1].nm?` (listed as ${esc([...new Set(weak.map(([,x])=>x.nm+(x.imo?', IMO '+x.imo:'')))].join('; '))})`:''}. Nothing else links it to this ship, and names are often shared.</div>`:'';
+  return (r.length?`<div style="margin-top:4px;color:#ffb3c1"><span class="k">Watchlist</span> ${r.join('<br>')}<br><span class="k">${(it.s||it.u)?'Listed today; ':''}GLASS heard it in 2016–17.</span></div>`:'')+w; }
 el('wlHead').onclick=()=>setWatch(el('watch').classList.contains('collapsed'));
 function setWatch(open){ if(open) rcSolo('watch'); el('watch').classList.toggle('collapsed',!open); el('wlArrow').textContent=open?'▾':'▸'; if(open) wlLoad(); }
 el('wlZone').onchange=e=>{ WL.zone=e.target.value; wlRun(); if(WL.zone!=='') ezFly(+WL.zone); };
 el('wlCats').addEventListener('change',e=>{ const c=e.target.dataset.c; if(c) WL.cats[c]=e.target.checked; else if(e.target.id==='wlWeak') WL.weak=e.target.checked; else if(e.target.id==='wlGrey') WL.grey=e.target.checked; wlRun(); });
 el('wlList').addEventListener('click',e=>{ const r=e.target.closest('.wr'); if(!r) return; const [it,en,zin]=WL.rows[+r.dataset.k];
   el('wlList').querySelectorAll('.wr.on').forEach(n=>n.classList.remove('on')); r.classList.add('on');
+  needTrack(it.i).then(ok=>{ if(!ok){ toast('That ship’s track could not be loaded. Try again in a moment.'); return; }
   let j=START[it.i], tt;   // first fix inside the zone, else the start of the dark gap that touched it
   if(zin.length){ tt=zin[0][1]; } else { const g=(it.d||[])[0]; tt=g?g.t0:T[j]; }
   let k=START[it.i]; while(k<START[it.i+1]-1 && T[k]<tt) k++;
-  startShips(); selectShip(it.i); flyTo(LON[k],LAT[k],Math.max(S.scale,4),tt); if(isPhone()) setMenu(false); });
+  startShips(); selectShip(it.i); flyTo(LON[k],LAT[k],Math.max(S.scale,4),tt); if(isPhone()) setMenu(false); }); });
 
 // ----- fly the view to a place (and optionally a time)
 let flyAnim=0;
@@ -2384,7 +2459,7 @@ function drawInsights(ctx){ if(!INS||!INS.open||!INS.d) return;
       ctx.font='600 11px system-ui,sans-serif'; ctx.fillStyle=col; ctx.shadowColor='#000'; ctx.shadowBlur=3; ctx.fillText(lab,q[0]+10,q[1]-8); ctx.shadowBlur=0; } ctx.restore(); } }
 function fmtD(h){ const d=h/24; return d>=2?d.toFixed(1)+' days':Math.round(h)+' h'; }
 function fmtPos(p){ return `${Math.abs(p[0]).toFixed(2)}°${p[0]>=0?'N':'S'} ${Math.abs(p[1]).toFixed(2)}°${p[1]>=0?'E':'W'}`; }
-function trackReady(i){ return i>=0 && i<NS && START[i+1]>START[i]; }
+function trackReady(i){ return i>=0 && i<NS; }
 function insRender(){ const d=INS.d; if(!d) return; const b=el('insBody');
   el('insTabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.t===INS.tab));
   INS.heat=INS.tab==='clash'?'clash':INS.tab==='lanes'?'dens':null;
@@ -2397,16 +2472,16 @@ function insRender(){ const d=INS.d; if(!d) return; const b=el('insBody');
     h+=items.map(x=>`<div class="it" data-k="${k.items.indexOf(x)}"><div><b>${esc(x.name||'(no name)')}</b> <span class="m">MMSI ${x.mmsi} · ${CATS[x.cat]}</span></div>`+
       `<div>quiet <b>${fmtD(x.gap_h)}</b> · moved <b>${x.km.toLocaleString()} km</b> <span class="m">(≥ ${x.kn} kn average)</span></div>`+
       `<div class="m">last seen ${stamp(x.t0)} · ${esc(x.a_area)} · ${fmtPos(x.a)}</div><div class="m">reappeared ${stamp(x.t1)} · ${esc(x.b_area)} · ${fmtPos(x.b)}</div>`+
-      `<div class="go"><a data-w="a">▸ last seen</a><a data-w="b">▸ reappeared</a><span class="m">others heard on ${Math.round(x.cover*100)}% of the quiet days</span></div></div>`).join('');
+      `<div class="go"><a class="kb" role="button" tabindex="0" data-w="a">▸ last seen</a><a class="kb" role="button" tabindex="0" data-w="b">▸ reappeared</a><span class="m">others heard on ${Math.round(x.cover*100)}% of the quiet days</span></div></div>`).join('');
     h+=`<details class="how"><summary>How this was worked out</summary><p>For every ship track, each pair of consecutive fixes ${R.min_days}–${R.max_days} days apart that are at least ${R.min_km} km apart, reachable at ≤ ${R.max_kn} kn average speed. The ship had to be heard normally on both sides (at least 3 fixes in the 2 days before and after). And for at least ${Math.round(R.min_cover*100)}% of the quiet days, GLASS had to be hearing at least 3 other ships near where the ship should have been: on the great circle between the two fixes at constant speed, in the same or a neighbouring 2° cell. That throws out gaps caused by days without data, by routes around land, and by the low-yield seas in <i>Signal clashes</i>. Shared or default MMSIs are left out.</p><p>Why a ship went quiet can't be told from this data. Its AIS may have been switched off, it may have been in port, or its signal may simply not have been decoded. The two rings mark the two fixes. No line is drawn between them, because the route is not known.</p></details>`; }
   else if(INS.tab==='clash'){ const c=d.clash;
     h+=`<p class="lead">On a typical pass GLASS decoded <b>${Math.round(c.y_ref*100)}%</b> of the ships known to be under it that day. Over the seas shaded red it decoded far fewer: there, too many ships were transmitting at once and their messages overlapped. Worst areas, by where the ISS was:</p>`;
-    h+=c.worst.map((x,k)=>`<div class="it" data-k="${k}"><div><b>${esc(x.area)}</b> <span class="m">${fmtPos([x.lat,x.lon])}</span></div><div>heard <b>${Math.round(x.y*100)}%</b> of known ships per pass <span class="m">(median ${x.hmed} of ${x.kmed}; ${x.n} passes)</span></div><div class="go"><a>▸ busiest pass: ${stamp(x.t)} · ${x.bh} of ${x.bk} heard</a></div></div>`).join('');
+    h+=c.worst.map((x,k)=>`<div class="it" data-k="${k}"><div><b>${esc(x.area)}</b> <span class="m">${fmtPos([x.lat,x.lon])}</span></div><div>heard <b>${Math.round(x.y*100)}%</b> of known ships per pass <span class="m">(median ${x.hmed} of ${x.kmed}; ${x.n} passes)</span></div><div class="go"><a class="kb" role="button" tabindex="0">▸ busiest pass: ${stamp(x.t)} · ${x.bh} of ${x.bk} heard</a></div></div>`).join('');
     h+=`<div class="lg"><span>clash index</span>${CLASHCOL.map(cc=>`<i style="background:${cc}"></i>`).join('')}<span>0.3 → 1</span></div>`;
     h+=`<details class="how"><summary>How this was worked out</summary><p>Collided messages fail their CRC check and were thrown away on board, so they can't be counted directly. Instead, time was cut into 10-minute windows, using only the CRC-verified raw data. For each window, the ISS ground point comes from its SGP4 track. <b>Heard</b> = ships with a fix in that window within ${c.foot_km.toLocaleString()} km of the ground point. <b>Known</b> = ships with a fix within the same ${c.foot_km.toLocaleString()} km at any time that UTC day. Pass yield = heard ÷ known, over all windows whose ground point falls in each ${c.cell}° cell (${c.windows.toLocaleString()} windows with at least 10 known ships). Clash index = 1 − yield ÷ the median yield.</p><p>The lowest yields sit over Europe, East Asia and the waters off the eastern United States, among the busiest seas on Earth. Even there, few ships are "known", because GLASS rarely decoded them on any pass. Strong radio interference would look the same, and the data can't tell the two apart. A few low-yield cells are over quiet ocean (e.g. far south of New Zealand), so collisions aren't the only cause. Per pass, yield hardly changes with the number of known ships (${c.by_known.map(x=>Math.round(x.y*100)+'%').join(', ')} for ${c.by_known.map(x=>x.lo+'–'+(x.hi>9999?'':x.hi)).join(', ')} known): the effect is regional.</p></details>`; }
   else { const L2=d.lanes;
-    h+=`<p class="lead">Where GLASS heard the most different ships, counting each ship once per 1° cell over the whole period. ${L2.on_lane} of these ${L2.hot.length} hotspots lie on or within 100 km of a lane in the <a id="insLn">Shipping lanes</a> menu.</p>`;
-    h+=L2.hot.map((x,k)=>`<div class="it" data-k="${k}"><div><b>${k+1}. ${esc(x.name)}</b> <span class="m">${fmtPos([x.lat,x.lon])}</span></div><div><b>${x.ships.toLocaleString()}</b> ships · ${x.lane_km<=100?`on a <b>${x.lane}</b> lane`:`nearest lane: ${x.lane}, ${x.lane_km} km`}</div><div class="go"><a>▸ busiest day: ${x.day} · ${x.day_ships} ships</a></div></div>`).join('');
+    h+=`<p class="lead">Where GLASS heard the most different ships, counting each ship once per 1° cell over the whole period. ${L2.on_lane} of these ${L2.hot.length} hotspots lie on or within 100 km of a lane in the <a id="insLn" class="kb" role="button" tabindex="0">Shipping lanes</a> menu.</p>`;
+    h+=L2.hot.map((x,k)=>`<div class="it" data-k="${k}"><div><b>${k+1}. ${esc(x.name)}</b> <span class="m">${fmtPos([x.lat,x.lon])}</span></div><div><b>${x.ships.toLocaleString()}</b> ships · ${x.lane_km<=100?`on a <b>${x.lane}</b> lane`:`nearest lane: ${x.lane}, ${x.lane_km} km`}</div><div class="go"><a class="kb" role="button" tabindex="0">▸ busiest day: ${x.day} · ${x.day_ships} ships</a></div></div>`).join('');
     h+=`<div class="lg"><span>ships per 1° cell</span>${DENSCOL.map(cc=>`<i style="background:${cc}"></i>`).join('')}<span>${isPhone()||COARSE?20:L2.dens.min} → ${L2.dens.max.toLocaleString()}</span></div>`;
     h+=`<details class="how"><summary>How this was worked out</summary><p>Every ship fix in the viewer counts: raw, Processed and Data Log, after the outlier removal. Each ship track counts once per 1° cell. The hotspots are the busiest cells, none within 4° of a busier one. They are named from Natural Earth's marine areas and countries, and matched to the nearest lane of Benden (2022), <i>Global Shipping Lanes</i>.</p><p>This is the traffic <b>as GLASS heard it</b>, not all traffic. The seas where it heard few ships (see <i>Signal clashes</i>), such as the North Sea, the Mediterranean and East Asia, are badly under-counted, which is why southern routes top the list.${isPhone()||COARSE?' On this device only cells with 20 or more ships are drawn.':''}</p></details>`; }
   b.innerHTML=h; b.scrollTop=0; const so=el('insSort'); if(so) so.onchange=()=>{ INS.sort=so.value; insRender(); };
@@ -2435,44 +2510,7 @@ if(window.ResizeObserver){ let lw=0,lh=0; new ResizeObserver(()=>{ const r=stage
 applyPhone();
 el('subtitle').textContent=`CRC-validated, de-duplicated, GPS→UTC corrected · ${D.n.toLocaleString()} fixes (≤1 per ship per ${M.thin_minutes} min${D.vr?', AIVDM files plus the checked GLASS Data Log':''}) · ${NS.toLocaleString()} tracks · ${D.days[0]} → ${D.days[D.days.length-1]}`;
 requestDraw();
-async function loadChunk(c){
-  const [buf, meta]=await Promise.all([getBuf(c.bin), getJSON(c.meta)]);
-  const ntr=c.ntracks, n=c.nfix; let o=0;
-  const ls=new Uint32Array(buf,o,ntr+1); o+=4*(ntr+1);
-  const dt=new Uint32Array(buf,o,n); o+=4*n; const dla=new Int32Array(buf,o,n); o+=4*n; const dlo=new Int32Array(buf,o,n); o+=4*n;
-  const sg=new Uint16Array(buf,o,n); o+=2*n; const cg=new Uint16Array(buf,o,n); o+=2*n; const sr=new Uint8Array(buf,o,n); o+=n; const vr=new Uint8Array(buf,o,n);
-  SOG.set(sg,c.fix0); COG.set(cg,c.fix0); SRC.set(sr,c.fix0); VR.set(vr,c.fix0);
-  for(let k=0;k<ntr;k++){
-    const a=ls[k], b=ls[k+1]; let tt=0, la=0, lo=0;
-    for(let m=a;m<b;m++){ tt+=dt[m]; la+=dla[m]; lo+=dlo[m]; const g=c.fix0+m; T[g]=tt; LAT[g]=la*1e-5; LON[g]=lo*1e-5; }
-    const gi=c.track0+k; START[gi]=c.fix0+a; SHIPS[gi]=meta[k]; CATI[gi]=meta[k][2];
-  }
-  START[c.track0+ntr]=c.fix0+n;
-  for(let k=0;k<ntr;k++){ const gi=c.track0+k; TMIN[gi]=T[START[gi]]; TMAX[gi]=T[START[gi+1]-1]; }
-  hopsReset();
-}
-async function loadISS(){
-  const I=M.iss, buf=await getBuf(I.file), n=I.n;
-  const la=new Int16Array(buf,0,n), lo=new Int16Array(buf,2*n,n), al=new Uint16Array(buf,4*n,n);
-  ILAT=new Float32Array(n); ILON=new Float32Array(n); IALT=new Float32Array(n);
-  for(let i=0;i<n;i++){ ILAT[i]=la[i]===32767?999:la[i]/100; ILON[i]=lo[i]/100; IALT[i]=al[i]/100; }
-  ISS=I; requestDraw();
-}
-(async()=>{
-  const sub=el('subtitle'), base0=sub.textContent, total=M.chunks.length; let done=0;
-  const note=t=>{ el('loadNote').textContent=t; };   // phones hide the subtitle, so progress also shows over the globe
-  try{
-    el('loading').style.display='none'; sub.textContent=`Loading ship data… 0% · ${base0}`; note('Loading ship data… 0%');
-    loadISS().catch(e=>console.warn('ISS track not loaded',e));
-    const queue=M.chunks.slice(1), workers=[];
-    await loadChunk(M.chunks[0]); done++; sub.textContent=`Loading ship data… ${Math.round(100*done/total)}% · ${base0}`; note(`Loading ship data… ${Math.round(100*done/total)}%`); requestDraw();
-    for(let w=0; w<3; w++) workers.push((async()=>{ while(queue.length){ const c=queue.shift(); await loadChunk(c); done++;
-        sub.textContent = done<total ? `Loading ship data… ${Math.round(100*done/total)}% · ${base0}` : base0;
-        note(done<total ? `Loading ship data… ${Math.round(100*done/total)}%` : ''); requestDraw(); } })());
-    await Promise.all(workers);
-    srLoad();   // predicted stretches and gap hops, after the ship data
-  }catch(e){ el('loading').style.display='flex'; el('loading').textContent='Could not load data: '+e.message+' (open via http(s), not file://)'; }
-})();
+el('loading').style.display='none'; ensure(S.t);
 })();
 </script>
 </body>
