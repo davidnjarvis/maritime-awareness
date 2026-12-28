@@ -11,7 +11,7 @@ outliers removed).
 1. Signal clashes. Collided AIS frames fail their CRC and were thrown away on board, so they cannot be counted
    directly. What can be measured is how many of the ships that were there the payload actually heard:
      - Time is cut into 10-minute windows. For each window in which the receiver produced CRC-verified raw data
-       (AIVDM; Processed and Data Log fixes are not used), the ISS ground point is taken from the SGP4 track.
+       (AIVDM; Processed and Data Log fixes are not used), the ISS ground point is taken from the viewer's track.
      - heard = distinct ships with a fix in that window within FOOT_KM of the ground point.
      - known = distinct ships with a fix anywhere within FOOT_KM of that ground point at any time that UTC day,
        heard on any pass. These ships were there and transmitting that day.

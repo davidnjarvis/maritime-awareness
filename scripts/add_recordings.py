@@ -3,7 +3,7 @@ usage: python add_recordings.py "<GLASS Contract folder>" "<OUT folder>"
 Then run build_survey_analysis.py and build_survey_stories.py with the same two folders."""
 import os, sys, json
 import numpy as np
-from build_surveys import read_capture, cfg_key, file_summary, build_recording, label_for, load_tles, viewer_sync
+from build_surveys import read_capture, cfg_key, file_summary, build_recording, label_for, viewer_sync
 J = "RF Sweeps\\Japan Sweeps\\"
 NEW = [("s32", "RF Sweeps\\Animal Tracking Test - 163-165 MHz", "Eastern Atlantic → Europe → Kazakhstan"),
        ("s33", "RF Sweeps\\Avian Tracking Test - 150-155 MHz", "Germany → Ukraine → Caspian Sea"),
@@ -17,7 +17,7 @@ SKIP = {"s35": {"SPECTRUM_2017-04-18T231515.ais"}}      # a 5-second capture lef
 
 
 def main(src, out):
-    sats = load_tles(os.path.join(out, "iss_tle_used.txt")); vd = os.path.join(out, "viewer", "data", "surveys"); recs = []
+    npz = os.path.join(out, "iss_track.npz"); vd = os.path.join(out, "viewer", "data", "surveys"); recs = []
     for rid, folder, area in NEW:
         d = os.path.join(src, folder.replace("\\", os.sep)); items = []
         for f in sorted(os.listdir(d)):
@@ -30,7 +30,7 @@ def main(src, out):
             fs = file_summary(f, folder, b)
             files.append({k: fs[k] for k in ("name", "t0", "seconds", "a_db", "b_db", "act_db", "blank_pct")})
         label = label_for(folder)
-        summ, rec = build_recording(rid, label, folder, np.concatenate([b for _, b in items]), files, sats)
+        summ, rec = build_recording(rid, label, folder, np.concatenate([b for _, b in items]), files, npz)
         summ["area"] = rec["area"] = area
         if rid in SKIP: summ["own_span"] = True
         hi = rec.pop("_hi")

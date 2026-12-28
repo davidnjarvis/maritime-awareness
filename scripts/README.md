@@ -1,7 +1,7 @@
 # Build scripts
 
 The programs that made the files in `data/` and `lib/`. The site itself needs none of them: it is static.
-Python 3.13 with `numpy`, plus what each script names (`pandas shapely pyshp pillow sgp4 matplotlib mapbox_vector_tile openpyxl`);
+Python 3.13 with `numpy`, plus what each script names (`pandas shapely pyshp pillow cdflib matplotlib mapbox_vector_tile openpyxl`);
 `sea_routes/` is Rust. `<repo>` is this repository, `<OUT>` a work folder.
 
 **The site cannot be built from scratch out of this repository.** The first steps read files that are not here (see below), and
@@ -13,6 +13,7 @@ the programs for some of them are lost. Everything after the ship tracks can be.
 |---|---|---|
 | `viewer_data.py` | reads the site's ship data as arrays; `--ais-data <OUT>` writes the input of `build_insights.py` | read back identical |
 | `build_time_slices.py` | `data/s`, `k`, `t`, `tracks`, `names`, `manifest.json`, from the older layout (commit `c42d54a`) or from the present files | identical |
+| `build_iss_track.py` | the ISS track in `data/s`, from NASA's own records; `build_surveys.py --positions` then puts it into `data/surveys` | made new. Within 3 km of NASA's trajectory data near their page dates, bar one the page itself had wrong; no jumps |
 | `build_shipping_lanes.py` * | `data/shipping_lanes.js` | identical to the published file |
 | `build_eez.py` * | `data/eez.js` | 281 of 285 outlines identical, four differ by up to 0.07 % of their area; all else identical |
 | `build_watchlists.py` * | `data/watchlist.js` | all 442 OFAC matches identical. Dark gaps: 7,382 against 7,668 published (see note) |
@@ -33,8 +34,7 @@ therefore left as they are. Run again, `build_watchlists.py` and `build_insights
 
 | Script | Makes | Missing input |
 |---|---|---|
-| `build_iss_track.py` | the ISS track | the downloaded TLE answers of IAU CPS SatChecker, and the full cleaned positions |
-| `build_surveys.py`, `add_recordings.py`, `build_survey_analysis.py`, `build_survey_stories.py` | `data/surveys/`, `survey_*.html` | the original spectrum captures (`.ais` files), the TLE list, `surveys/recordings.json` |
+| `build_surveys.py`, `add_recordings.py`, `build_survey_analysis.py`, `build_survey_stories.py` | `data/surveys/`, `survey_*.html` | the original spectrum captures (`.ais` files), `surveys/recordings.json` |
 
 ## Lost, and not written again
 

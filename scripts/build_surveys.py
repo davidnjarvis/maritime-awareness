@@ -2,9 +2,11 @@
 
 usage: python build_surveys.py "<Spectrum Surveys folder>" "<OUT folder>"
        python build_surveys.py --areas-only "<OUT folder>"   (re-apply survey_areas.json to the files already built)
+       python build_surveys.py --positions <iss_track.npz> <repo>   (put the ISS positions of build_iss_track.py into the
+                                                             survey files and analyses already in data/surveys)
 Names: each recording is named by the geographic area under its ISS ground track ("area"), from
   scripts/survey_areas.json (keyed by the recording's UTC start); the original folder-derived name stays in "label".
-Reads (read-only) every SPECTRUM_<UTC>.ais capture under the folder, and <OUT>/iss_tle_used.txt.
+Reads (read-only) every SPECTRUM_<UTC>.ais capture under the folder, and <OUT>/iss_track.npz (from build_iss_track.py).
 Writes <OUT>/viewer/data/surveys/index.js        list of recordings (small; loaded with the viewer)
        <OUT>/viewer/data/surveys/<id>.js         one per recording, loaded only when it is picked:
                                                  per-second ISS position + AIS channel levels, per-capture
@@ -27,7 +29,7 @@ Method
     AIS A / B level = mean (dB) over +/-5 kHz centred 4 kHz above 161.975 / 162.025 MHz (the payload's channel
     peaks sit ~4 kHz high), minus the floor. Bands without the AIS channels get "activity" instead: the 90th
     percentile bin above the floor.
-  * ISS position each second from the nearest-epoch historical TLE (SGP4), as in build_iss_track.py.
+  * ISS position each second from the track of build_iss_track.py (NASA's own position record).
   * Waterfall: 2 rows a second (mean dB of the spectra in each half second), at most 200 columns, 31 levels
     from floor-6 dB to floor+30 dB, 8-bit grey PNG (level 0 = no data).
   * Sharp waterfall for the viewer's pop-out window (<id>_hi.js, loaded only when the panel is popped out):
@@ -36,10 +38,9 @@ Method
 import os, sys, io, json, base64, re, csv
 import numpy as np
 from PIL import Image
-from sgp4.api import Satrec
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from build_iss_track import propagate            # noqa: E402
+from build_iss_track import track_at             # noqa: E402
 
 HDR = np.dtype([("sync", "<u2"), ("ts", "<u4"), ("sub", "<u4"), ("nb", "<u2"), ("sps", "<u2"),
                 ("lo", "<i2"), ("hi", "<i2"), ("f0", "<u4"), ("bw", "<f4")])
@@ -77,15 +78,6 @@ def cfg_key(r):
     return (int(r["nb"]), int(r["f0"]), float(r["bw"]))
 
 
-def load_tles(path):
-    lines = [l.rstrip() for l in open(path, encoding="utf-8") if l[:2] in ("1 ", "2 ")]
-    sats = []
-    for l1, l2 in zip(lines[::2], lines[1::2]):
-        s = Satrec.twoline2rv(l1, l2)
-        sats.append((s.jdsatepoch + s.jdsatepochF, s, (l1, l2)))
-    return sorted(sats, key=lambda x: x[0])
-
-
 def label_for(rel):
     p = [x for x in rel.replace("\\", "/").split("/") if x not in ("Spectrum Data", ".")]
     last = re.sub(r" - Flight$", "", re.sub(r"^(EU )?Spectrum Survey( Test)? - ", "", p[-1]))
@@ -118,7 +110,7 @@ def measure(spec, fr, spur):
     return floor, lv[0], lv[1], act
 
 
-def build_recording(rid, label, folder, recs, files, sats):
+def build_recording(rid, label, folder, recs, files, npz):
     nb, f0, bw = cfg_key(recs[0])
     fr = f0 + bw * np.arange(nb)
     v = recs["v"]
@@ -173,7 +165,7 @@ def build_recording(rid, label, folder, recs, files, sats):
     hi = {"id": rid, "wf": "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii"), "wf_cols": nb,
           "wf_rows_per_s": HI_ROWS_PER_S, "wf_levels": HI_LEVELS, "wf_scale": 4,
           "wf_f0_mhz": round(f0 / 1e6, 6), "wf_f1_mhz": round((f0 + bw * nb) / 1e6, 6)}
-    lat, lon, alt, _ = propagate(sats, np.arange(t0, t1 + 1, dtype=float))
+    lat, lon, alt = track_at(npz, np.arange(t0, t1 + 1))
     nm = lambda a: round(float(np.nanmedian(a)), 1) if np.isfinite(a).any() else None
     r1 = lambda a, d=1: [None if not np.isfinite(x) else round(float(x), d) for x in a]
     level = np.where(has_ais, np.fmax(A, B), ACT)
@@ -276,8 +268,40 @@ def apply_areas(out):
         print(f"{r['id']}  {r['label']}  ->  {r['area']}")
 
 
+def set_positions(npz, repo):
+    """new ISS positions for the files already in <repo>/data/surveys; prints how far they moved"""
+    import datetime as dt, glob
+    vd = os.path.join(repo, "data", "surveys"); far = 0
+
+    def edit(fn, change):
+        t = open(fn, encoding="utf-8", newline="").read(); a = min(i for i in (t.find("{"), t.find("[")) if i >= 0); o, b = json.JSONDecoder().raw_decode(t[a:]); change(o)
+        q = json.dumps(o, separators=(",", ":")); assert len(q) > 100
+        with open(fn, "w", encoding="utf-8", newline="") as fh: fh.write(t[:a] + q + t[a + b:])
+
+    P = {}
+    def recording(o):
+        nonlocal far
+        la, lo, al = track_at(npz, np.arange(o["t0"], o["t1"] + 1)); assert len(la) == len(o["lat"])
+        d = 111.2 * np.hypot(la - o["lat"], ((lo - o["lon"] + 180) % 360 - 180) * np.cos(np.radians(la))); far = max(far, d.max()); print(o["id"], f"moved {np.median(d):.1f} km, at most {d.max():.1f}")
+        P[o["id"]] = la, lo; o["lat"], o["lon"], o["alt"] = [round(float(x), 3) for x in la], [round(float(x), 3) for x in lo], [round(float(x), 0) for x in al]; o["lat0"], o["lon0"] = round(float(la[0]), 2), round(float(lo[0]), 2)
+
+    def index(o):
+        for r in o: r["lat0"], r["lon0"] = (round(float(v[0]), 2) for v in P[r["id"]])
+
+    def analysis(o):
+        la, lo = P[o["summary"]["id"]]
+        def put(w, sec): k = int(min(max(sec, 0), len(la) - 1)); w["lat"], w["lon"] = round(float(la[k]), 2), round(float(lo[k]), 2)
+        for x in o["summary"]["track"]: put(x, x["s"])
+        for x in o["events"] + [o["summary"]["longest"]] * bool(o["summary"].get("longest")): put(x["where"], x["a"] + x["d"] / 2)
+
+    for fn in sorted(glob.glob(os.path.join(vd, "s[0-9][0-9].js"))): edit(fn, recording)
+    edit(os.path.join(vd, "index.js"), index)
+    for fn in sorted(glob.glob(os.path.join(vd, "s[0-9][0-9]_analysis.js"))): edit(fn, analysis)
+    print(f"farthest move {far:.1f} km")
+
+
 def main(src, out):
-    sats = load_tles(os.path.join(out, "iss_tle_used.txt"))
+    npz = os.path.join(out, "iss_track.npz")
     groups = {}
     for dp, dn, fn in os.walk(src):
         dn.sort()
@@ -306,7 +330,7 @@ def main(src, out):
                 files.append({key: fs[key] for key in ("name", "t0", "seconds", "a_db", "b_db", "act_db", "blank_pct")})
             label = label_for(folder) + (f" ({k[1] / 1e6:.1f} MHz part)" if len(runs) > 1 else "")
             rid = f"s{len(recordings) + 1:02d}"
-            summ, rec = build_recording(rid, label, folder, np.concatenate([b for _, b in items]), files, sats)
+            summ, rec = build_recording(rid, label, folder, np.concatenate([b for _, b in items]), files, npz)
             summ["area"] = rec["area"] = area_for(summ["t0"], label)
             recordings.append(summ); rec_files.append(rec)
             print(f"{rid} {folder[-48:]:48s} | {label[:34]:34s} {summ['seconds']:5d} s blank {summ['blank_pct']:5.1f}%  A {summ['a_db']} B {summ['b_db']} act {summ['act_db']}  wf {len(rec['wf']) / 1e3:.0f} kB")
@@ -337,5 +361,7 @@ def main(src, out):
 if __name__ == "__main__":
     if sys.argv[1] == "--areas-only":
         apply_areas(sys.argv[2])
+    elif sys.argv[1] == "--positions":
+        set_positions(sys.argv[2], sys.argv[3])
     else:
         main(sys.argv[1], sys.argv[2])
