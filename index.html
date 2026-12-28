@@ -1698,7 +1698,7 @@ let credText='';
 function setCredits(open){ el('credPanel').classList.toggle('open',open); if(!open) return; setAbout(false); setMenu(false);
   const show=h=>{ el('credBody').innerHTML=h; el('credPanel').scrollTop=0; el('credBody').focus({preventScroll:true}); };
   if(credText) return show(credText);
-  show('Loading…'); fetch('credits.html?v=202612281800').then(r=>{ if(!r.ok) throw 0; return r.text(); }).then(t=>{ const c=new DOMParser().parseFromString(t,'text/html').getElementById('credits');
+  show('Loading…'); fetch('credits.html?v=202612282300').then(r=>{ if(!r.ok) throw 0; return r.text(); }).then(t=>{ const c=new DOMParser().parseFromString(t,'text/html').getElementById('credits');
     c.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id')); credText='<b>Credits</b>'+c.innerHTML; show(credText); }).catch(()=>show('<a href="credits.html" target="_blank" rel="noopener">Open the credits page</a>')); }
 el('credBtn').onclick=e=>{ if(e.ctrlKey||e.metaKey||e.shiftKey) return; e.preventDefault(); setCredits(!el('credPanel').classList.contains('open')); };
 el('credClose').onclick=()=>{ setCredits(false); el('credBtn').focus({preventScroll:true}); };
