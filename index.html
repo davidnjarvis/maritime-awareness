@@ -19,7 +19,7 @@
   #pageLinks a:hover{text-decoration:underline}
   #timecode{margin-left:auto;font:600 22px/1 ui-monospace,"Cascadia Mono",Consolas,monospace;letter-spacing:.5px;color:#fff}
   #timecode small{display:block;font:500 11px system-ui;color:var(--muted);text-align:right;margin-top:3px;letter-spacing:0}
-  #stage{position:relative;overflow:hidden;cursor:grab}
+  #stage{position:relative;overflow:hidden;cursor:grab;touch-action:none}
   #stage.dragging{cursor:grabbing}
   canvas{position:absolute;inset:0;width:100%;height:100%}
   footer{background:var(--panel);border-top:1px solid var(--line);padding:8px 14px 10px}
@@ -148,7 +148,7 @@
   html.phone #legend .vsub{font-size:13px} html.phone #legend .vfl{max-height:30vh} html.phone #legend .vx{font-size:13px;padding:2px 8px}
   #stats{margin-top:6px;padding-top:6px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
   #zoombox{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:4px}
-  #zoombox button{width:34px;height:34px;padding:0;font-size:18px;line-height:1}
+  #zoombox button{width:34px;height:34px;padding:0;font-size:18px;line-height:1} #compass svg{width:26px;height:26px;display:block;margin:auto} #compass.turned{border-color:var(--accent)}
   #layerBtn{position:absolute;top:12px;right:54px;width:62px;height:62px;padding:0;border-radius:8px;border:2px solid rgba(255,255,255,.9);overflow:hidden;background:#0b1220;z-index:4;box-shadow:0 1px 5px rgba(0,0,0,.55)}
   #layerBtn:hover{border-color:var(--accent)}
   #layerBtn svg{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -395,9 +395,10 @@ document.documentElement.classList.toggle('phone',PHONE_MQ.matches);
     <div id="zoombox">
       <button id="zin" title="Zoom in">+</button>
       <button id="zout" title="Zoom out">−</button>
+      <button id="compass" title="North is up. Right-drag or Shift-drag (two fingers on a phone) turns the view" aria-label="Compass: turn north up"><svg id="compassN" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5L16 12H8Z" fill="#ff5a4f"/><path d="M12 22.5L8 12H16Z" fill="#dfe7f5"/><circle cx="12" cy="12" r="1.5" fill="#121b2e"/></svg></button>
       <button id="zreset" title="Reset view" style="font-size:13px">⟲</button>
     </div>
-    <div id="help">Drag to rotate/pan · scroll or +/− to zoom · double-click to zoom there · click a ship for its track · search by name, MMSI, IMO or call sign · Space = play/pause</div>
+    <div id="help">Drag to move · scroll or +/− to zoom · right-drag or Shift-drag to turn, compass = north up · double-click to zoom there · click a ship for its track · search by name, MMSI, IMO or call sign · Space = play/pause</div>
     <div id="gapnote"></div>
     <div id="attrib"><span class="full cl">Clouds: NASA GIBS, VIIRS / Suomi NPP · </span><span class="full ea">Earth: <a href="https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api" target="_blank" rel="noopener">NASA GIBS</a> (Blue Marble, Black Marble) · </span><span class="full im">Imagery: <a href="https://cloudless.eox.at" target="_blank" rel="noopener">EOxCloudless https://cloudless.eox.at</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024), <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>, via <a href="https://maps.eox.at" target="_blank" rel="noopener">EOX::Maps</a> · backdrop: NASA Blue Marble · </span><span class="full ch">Sea marks © <a href="https://www.openseamap.org/" target="_blank" rel="noopener">OpenSeaMap</a>, <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener">CC BY-SA 2.0</a><span id="atNoaa"> · charts: <a href="https://nauticalcharts.noaa.gov/" target="_blank" rel="noopener">NOAA Office of Coast Survey</a></span> · not for navigation · </span><span id="atMap">Map © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a></span></div>
     <div id="starthint">Press ▶ Play to start</div>
@@ -506,7 +507,7 @@ const HIST=Uint32Array.from(M.hist), NH=HIST.length;
 
 // ---------- state
 const S={t:M.tStart+6*3600, playing:false, speed:3600, persist:0, trail:21600, night:false, iss:true, follow:false, spin:false, infoMin:false, hollow:false, started:false, sea:true,
-  surface:'earth', sunlit:true, clouds:false, charts:true, states:false, cities:false, proj:'globe', rot:[-20,-15], scale:1, tx:0, ty:0, selected:-1, skip:true, heading:true};
+  surface:'earth', sunlit:true, clouds:false, charts:true, states:false, cities:false, proj:'globe', rot:[-20,-15], bear:0, scale:1, tx:0, ty:0, selected:-1, skip:true, heading:true};
 const el=id=>document.getElementById(id);
 const stage=el('stage'), satc=el('sat'), base=el('base'), ships=el('ships'), issc=el('issc'), bctx=base.getContext('2d'), sctx=ships.getContext('2d'), ictx=issc.getContext('2d');
 let W=0,H=0,DPR=1, HQT=null, projection, path, lpath, spath, ipath, baseDirty=true;
@@ -518,9 +519,9 @@ const grat=d3.geoGraticule10(), sphere={type:"Sphere"};
 function baseScale(){ return S.proj==='globe' ? Math.min(W,H)*0.46 : W/(2*Math.PI); }
 function makeProjection(){
   if(S.proj==='globe'){
-    projection=d3.geoOrthographic().clipAngle(90).precision(0.6).translate([W/2,H/2]).scale(baseScale()*S.scale).rotate([S.rot[0],S.rot[1],0]).clipExtent([[-30,-30],[W+30,H+30]]);
+    projection=d3.geoOrthographic().clipAngle(90).precision(0.6).translate([W/2,H/2]).scale(baseScale()*S.scale).rotate([S.rot[0],S.rot[1],S.bear]).clipExtent([[-30,-30],[W+30,H+30]]);
   }else{
-    projection=d3.geoEquirectangular().precision(0.6).scale(baseScale()*S.scale).translate([W/2+S.tx,H/2+S.ty]).rotate([S.rot[0],0,0]).clipExtent([[-30,-30],[W+30,H+30]]);
+    projection=d3.geoEquirectangular().precision(0.6).scale(baseScale()*S.scale).translate([W/2+S.tx,H/2+S.ty]).rotate([S.rot[0],0,0]).angle(S.bear).clipExtent([[-30,-30],[W+30,H+30]]);
   }
   path=d3.geoPath(projection,bctx); spath=d3.geoPath(projection,sctx); ipath=d3.geoPath(projection,ictx);
 }
@@ -528,7 +529,7 @@ function makeProjection(){
 // skipping it and clipping to the screen keeps deep zooms (down to Sentinel-2's 10 m pixels) fast
 function makeLandPath(){
   const pr=(S.proj==='globe'?d3.geoOrthographic().clipAngle(90):d3.geoEquirectangular()).precision(0)
-    .scale(projection.scale()).translate(projection.translate()).rotate(projection.rotate()).clipExtent([[-20,-20],[W+20,H+20]]);
+    .scale(projection.scale()).translate(projection.translate()).rotate(projection.rotate()).angle(projection.angle()).clipExtent([[-20,-20],[W+20,H+20]]);
   lpath=d3.geoPath(pr,bctx);
 }
 function resize(){
@@ -560,7 +561,7 @@ function satInit(){
   const der=!!gl.getExtension('OES_standard_derivatives');
   const vs='attribute vec2 a; uniform vec4 rect; void main(){ gl_Position=vec4(mix(rect.xy,rect.zw,a),0.,1.); }';
   const fs=(der?'#extension GL_OES_standard_derivatives : enable\n':'')+`precision highp float;
-uniform sampler2D tex, nite; uniform float H, dpr, mode, k, tiled, style, sunOn, deep; uniform vec2 c, rot; uniform vec3 sun, sunv; uniform vec4 clip, tb;
+uniform sampler2D tex, nite; uniform float H, dpr, mode, k, tiled, style, sunOn, deep; uniform vec2 c, rot; uniform float ang; uniform vec3 sun, sunv; uniform vec4 clip, tb;
 const float PI=3.141592653589793;
 vec2 eq(float lon, float lat){                       // place in an equirectangular picture, without a mip seam at the antimeridian
   float u=lon/(2.0*PI)+0.5, u1=fract(u), u2=fract(u+0.5)-0.5;
@@ -586,17 +587,17 @@ vec3 earth(vec3 col, float lon, float lat, vec3 N, vec2 uv){
 void main(){
   vec2 p=vec2(gl_FragCoord.x, H-gl_FragCoord.y)/dpr;
   float lon, lat; vec3 N=vec3(0.,0.,1.);
-  float X=(p.x-c.x)/k, Y=-(p.y-c.y)/k;
+  float X=(p.x-c.x)/k, Y=-(p.y-c.y)/k, ca=cos(ang), sa=sin(ang), X0=X*ca+Y*sa, Y0=Y*ca-X*sa;   // X0, Y0: with north up again
   if(mode<0.5){
     float r2=X*X+Y*Y;
     if(r2>1.0){                                      // the glow of the air round the globe
       float r=sqrt(r2), g=1.0-(r-1.0)/.085; if(style<.5||style>1.5||tiled>.5||g<=0.) discard;
       vec3 a=air(mix(1.,dot(vec3(X,Y,0.)/r,sunv),sunOn))*g*g*g*.62; gl_FragColor=vec4(a,max(a.r,max(a.g,a.b))*.6); return; }
     float z=sqrt(1.0-r2), cb=cos(rot.y), sb=sin(rot.y); N=vec3(X,Y,z);
-    vec3 v=vec3(z*cb+Y*sb, X, -z*sb+Y*cb);           // undo d3's phi rotation
+    vec3 v=vec3(z*cb+Y0*sb, X0, -z*sb+Y0*cb);           // undo d3's phi rotation
     lon=atan(v.y,v.x)-rot.x; lat=asin(clamp(v.z,-1.,1.));
   } else {
-    lon=X; lat=Y;
+    lon=X0; lat=Y0;
     if(abs(lat)>PI/2.0 || abs(lon)>PI) discard;
     lon-=rot.x;
   }
@@ -624,7 +625,7 @@ void main(){
   gl.useProgram(pr);
   const b=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,b); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,1]),gl.STATIC_DRAW);
   const a=gl.getAttribLocation(pr,'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
-  for(const n of ['tex','nite','H','dpr','mode','k','tiled','c','rot','clip','tb','rect','style','sun','sunv','sunOn','deep']) SAT.U[n]=gl.getUniformLocation(pr,n);
+  for(const n of ['tex','nite','H','dpr','mode','k','tiled','c','rot','ang','clip','tb','rect','style','sun','sunv','sunOn','deep']) SAT.U[n]=gl.getUniformLocation(pr,n);
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
   SAT.gl=gl; SAT.prog=pr;
   SAT.aniso=gl.getExtension('EXT_texture_filter_anisotropic');
@@ -705,12 +706,12 @@ function satEvict(){
 // Which tiles cover the screen at zoom z: sample the screen on a grid, invert the projection, and keep a
 // screen bounding box per tile (padded by one grid step) for the quad the tile is drawn into.
 function satCover(z,step){
-  const n=1<<z, out=new Map(), globe=S.proj==='globe', tr=projection.translate(), R=projection.scale();
+  const n=1<<z, out=new Map(), globe=S.proj==='globe', tr=projection.translate(), R=projection.scale(), cb=Math.cos(S.bear*RAD), sb=Math.sin(S.bear*RAD);
   for(let y=-step/2;y<H+step;y+=step) for(let x=-step/2;x<W+step;x+=step){
     let px=x, py=y;
     if(globe){ const dx=x-tr[0], dy=y-tr[1], d=Math.hypot(dx,dy); if(d>R+step) continue; if(d>R*0.999){ px=tr[0]+dx*R*0.999/d; py=tr[1]+dy*R*0.999/d; } }
     const g=projection.invert([px,py]); if(!g||!isFinite(g[0])||!isFinite(g[1])||Math.abs(g[1])>90) continue;
-    if(!globe && Math.abs(px-tr[0])>Math.PI*R) continue;
+    if(!globe && Math.abs((px-tr[0])*cb-(py-tr[1])*sb)>Math.PI*R) continue;
     const lat=Math.max(-MLAT,Math.min(MLAT,g[1])); let lon=((g[0]+180)%360+360)%360;
     const tx=Math.min(n-1,Math.floor(lon/360*n)), ty=Math.min(n-1,Math.max(0,Math.floor((1-Math.log(Math.tan(Math.PI/4+lat*RAD/2))/Math.PI)/2*n)));
     const k=tx+','+ty; let e=out.get(k);
@@ -732,7 +733,7 @@ function satDrawTile(lay,z,cx,cy,box){
 }
 // the tiles on screen, kept while the view stands still (the sun moves on every frame, the view does not)
 let coverKey='', coverMap=new Map();
-function coverOf(z,step){ const t=projection.translate(), r=projection.rotate(), key=[S.proj,W,H,projection.scale(),t[0],t[1],r[0],r[1]].join();
+function coverOf(z,step){ const t=projection.translate(), r=projection.rotate(), key=[S.proj,W,H,projection.scale(),t[0],t[1],r[0],r[1],S.bear].join();
   if(key!==coverKey){ coverKey=key; coverMap=new Map(); }
   const k=z+'/'+step; let c=coverMap.get(k); if(!c){ const m=satCover(z,step), d=b=>Math.hypot((b.x0+b.x1-W)/2,(b.y0+b.y1-H)/2); c=[...m.values()]; for(const b of c) b.d=d(b); c.sort((a,b)=>a.d-b.d); coverMap.set(k,c); }
   return c; }
@@ -742,7 +743,7 @@ function renderSat(){
   const tr=projection.translate(), ro=projection.rotate(), U=SAT.U, R=projection.scale();
   gl.uniform1i(U.tex,0); gl.uniform1f(U.H,satc.height); gl.uniform1f(U.dpr,satc.width/W);
   gl.uniform1f(U.mode,S.proj==='globe'?0:1); gl.uniform1f(U.k,R);
-  gl.uniform2f(U.c,tr[0],tr[1]); gl.uniform2f(U.rot,ro[0]*RAD,ro[1]*RAD);
+  gl.uniform2f(U.c,tr[0],tr[1]); gl.uniform2f(U.rot,ro[0]*RAD,ro[1]*RAD); gl.uniform1f(U.ang,S.bear*RAD);
   gl.uniform1f(U.style,earth?1:0);
   if(earth&&pic||S.clouds){ const ss=subsolar(T0+S.t), a=ss[0]*RAD, o=ss[1]*RAD, v=d3.geoRotation(ro)([ss[1],ss[0]]), l=v[0]*RAD, f=v[1]*RAD;
     gl.uniform3f(U.sun,Math.cos(a)*Math.cos(o),Math.cos(a)*Math.sin(o),Math.sin(a)); gl.uniform3f(U.sunv,Math.cos(f)*Math.sin(l),Math.sin(f),Math.cos(f)*Math.cos(l));
@@ -1014,7 +1015,7 @@ function drawShips(){
     if(fa<1){ const b=Math.max(0,Math.floor(fa*FB)), key=c*FB+b; let q=fades.get(key); if(!q) fades.set(key,q={c,b,p:paths2(4),tk:new Path2D(),tr:paths2(TRB)}); pp=q.p[(ho?1:0)+(faded?2:0)]; tk=q.tk; tr=q.tr; }   // fading ships get their own paths
     else pp=(ho?(faded?fhpaths:hpaths):(faded?fpaths:paths))[c];
     if(glDots){ const e=fa<1?Math.max(0,fa*fa*(3-2*fa)):1; dotAdd(ho?1:faded?0:2,x,y,rr,faded?e*.42:e,c); } else { pp.moveTo(x+rr,y); pp.arc(x,y,rr,0,6.2832); }
-    if(zoomed){ const cg=COG[jj]; if(cg<3600){ const a=(cg/10-90)*RAD, L=4+r*2; tk.moveTo(x,y); tk.lineTo(x+Math.cos(a)*L,y+Math.sin(a)*L); } }
+    if(zoomed){ const cg=COG[jj]; if(cg<3600){ const a=(cg/10-90-S.bear)*RAD, L=4+r*2; tk.moveTo(x,y); tk.lineTo(x+Math.cos(a)*L,y+Math.sin(a)*L); } }
     if(isPred && S.scale>=12){ predRing.moveTo(x+r+2.2,y); predRing.arc(x,y,r+2.2,0,6.2832); }
     if(S.trail>0){
       // walk back from the ship over the last S.trail seconds. A hop that would need > 60 kn or that crosses land without a
@@ -1064,12 +1065,12 @@ function strokePts(ctx,pts){   // pts: [x,y] or null (= break); adds the clipped
     last=p; }
 }
 function projPts(list){   // [[lat,lon],...] -> screen points with null breaks (hidden side of the globe, map edge)
-  const out=[], half=projection.scale()*Math.PI; let px=null;
+  const out=[], half=projection.scale()*Math.PI; let px=null, py=0;
   for(const [la,lo] of list){
     if(!visible(lo,la)){ out.push(null); px=null; continue; }
     const q=projection([lo,la]); if(!q){ out.push(null); px=null; continue; }
-    if(S.proj!=='globe' && px!==null && Math.abs(q[0]-px)>half) out.push(null);
-    out.push(q); px=q[0];
+    if(S.proj!=='globe' && px!==null && Math.hypot(q[0]-px,q[1]-py)>half) out.push(null);
+    out.push(q); px=q[0]; py=q[1];
   }
   return out;
 }
@@ -1518,7 +1519,7 @@ function drawSurveyRibbon(){
   const r=SV.cur; if(!r) return; const u=T0+S.t, n=r.seconds, now=Math.floor(u-r.t0);
   const P=new Array(n);
   for(let k=0;k<n;k++) P[k]=visible(r.lon[k],r.lat[k])?projection([r.lon[k],r.lat[k]]):null;
-  const ok=k=>P[k]&&P[k+1]&&Math.abs(P[k][0]-P[k+1][0])<W/2;
+  const ok=k=>P[k]&&P[k+1]&&Math.hypot(P[k][0]-P[k+1][0],P[k][1]-P[k+1][1])<W/2;
   sctx.save(); sctx.lineCap='round'; sctx.lineJoin='round';
   // the whole pass, faint, so you can see where it goes
   const all=new Path2D(); for(let k=0;k<n-1;k++) if(ok(k)){ all.moveTo(P[k][0],P[k][1]); all.lineTo(P[k+1][0],P[k+1][1]); }
@@ -1587,7 +1588,7 @@ function isPhone(){ return document.documentElement.classList.contains('phone');
 const homes={}; for(const id of ['legend','search','surveys','dlog','mapd','lanes','eez','watch','optsRow']){ const n=el(id); homes[id]={parent:n.parentNode,next:n.nextSibling}; }
 function setMenu(open){ el('menuPanel').classList.toggle('open',open); el('menuBtn').classList.toggle('primary',open); if(open){ setAbout(false); if(INS&&INS.open) setIns(false); } }
 function setAbout(open){ el('aboutPop').classList.toggle('open',open);
-  if(open){ el('aboutBody').innerHTML=`<b>About this data</b><p>${el('subtitle').textContent}</p><p>Drag to rotate or pan · pinch or +/− to zoom · double-tap to zoom there · tap a ship for its track · ☰ for vessel filters, ship search and display options.</p><p><a href="about.html" target="_blank" rel="noopener">About the payload</a> · <a href="report.html" target="_blank" rel="noopener">Survey report</a> · <a href="key.html" target="_blank" rel="noopener">Key / glossary</a> · <a href="profile.html" target="_blank" rel="noopener">About David Jarvis</a></p><p style="font-size:12px;opacity:.85"><a href="https://github.com/Im-the-Dude/maritime-awareness/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a> · © 2026 <a href="https://www.linkedin.com/in/davidnjarvis/" target="_blank" rel="noopener">David Jarvis</a></p>`; setMenu(false); } }
+  if(open){ el('aboutBody').innerHTML=`<b>About this data</b><p>${el('subtitle').textContent}</p><p>Drag to move · pinch or +/− to zoom · twist two fingers to turn, tap the compass for north up · double-tap to zoom there · tap a ship for its track · ☰ for vessel filters, ship search and display options.</p><p><a href="about.html" target="_blank" rel="noopener">About the payload</a> · <a href="report.html" target="_blank" rel="noopener">Survey report</a> · <a href="key.html" target="_blank" rel="noopener">Key / glossary</a> · <a href="profile.html" target="_blank" rel="noopener">About David Jarvis</a></p><p style="font-size:12px;opacity:.85"><a href="https://github.com/Im-the-Dude/maritime-awareness/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a> · © 2026 <a href="https://www.linkedin.com/in/davidnjarvis/" target="_blank" rel="noopener">David Jarvis</a></p>`; setMenu(false); } }
 function applyPhone(){ const ph=PHONE_MQ.matches; document.documentElement.classList.toggle('phone',ph);
   for(const id of ['legend','search','surveys','dlog','mapd','lanes','eez','watch','optsRow']){ const n=el(id);
     if(ph) el('menuBody').appendChild(n); else homes[id].parent.insertBefore(n,homes[id].next); }
@@ -1831,13 +1832,17 @@ function nearest(mx,my){ let best=-1,bd=64; for(let k=0;k<drawnN;k++){ const dx=
 // ---------- interaction
 let drag=null, pointers=new Map(), pinch0=null;
 stage.addEventListener('pointerdown',e=>{ holdSpin(); stage.setPointerCapture(e.pointerId); pointers.set(e.pointerId,[e.offsetX,e.offsetY]);
-  if(pointers.size===2){ const [a,b]=[...pointers.values()]; pinch0={d:Math.hypot(a[0]-b[0],a[1]-b[1]),s:S.scale}; }
-  drag={x:e.offsetX,y:e.offsetY,rot:S.rot.slice(),tx:S.tx,ty:S.ty,moved:false}; stage.classList.add('dragging'); });
+  if(pointers.size===2){ const [a,b]=[...pointers.values()]; pinch0={d:Math.hypot(a[0]-b[0],a[1]-b[1]),s:S.scale,a:Math.atan2(a[1]-b[1],a[0]-b[0]),t:0,on:false}; }
+  bearAnim++; drag={x:e.offsetX,y:e.offsetY,rot:S.rot.slice(),tx:S.tx,ty:S.ty,moved:false,turn:e.pointerType==='mouse'&&(e.button===2||e.shiftKey),a:Math.atan2(e.offsetY-H/2,e.offsetX-W/2)}; stage.classList.add('dragging'); });
 stage.addEventListener('pointermove',e=>{
   if(pointers.has(e.pointerId)) pointers.set(e.pointerId,[e.offsetX,e.offsetY]);
-  if(pointers.size===2 && pinch0){ const [a,b]=[...pointers.values()]; const d=Math.hypot(a[0]-b[0],a[1]-b[1]); setScale(pinch0.s*d/pinch0.d); return; }
+  if(pointers.size===2 && pinch0){ const [a,b]=[...pointers.values()]; const d=Math.hypot(a[0]-b[0],a[1]-b[1]); 
+    { const w=Math.atan2(a[1]-b[1],a[0]-b[0]); let t=(w-pinch0.a)/RAD; t-=360*Math.round(t/360); pinch0.a=w; pinch0.t+=t; if(drag) drag.moved=true;
+      if(pinch0.on) turnTo(S.bear-t); else if(Math.abs(pinch0.t)>12) pinch0.on=true; }   // the map turns with the fingers, after a clear twist
+    setScale(pinch0.s*d/pinch0.d); return; }
   if(drag){ holdSpin(); const dx=e.offsetX-drag.x, dy=e.offsetY-drag.y; if(Math.abs(dx)+Math.abs(dy)>3) drag.moved=true;
-    if(S.proj==='globe'){ const k=180/(Math.PI*baseScale()*S.scale); S.rot=[drag.rot[0]+dx*k, Math.max(-89,Math.min(89,drag.rot[1]-dy*k))]; }
+    if(drag.turn){ const w=Math.atan2(e.offsetY-H/2,e.offsetX-W/2); turnTo(S.bear-(w-drag.a)/RAD); drag.a=w; tip.style.display='none'; return; }   // right button or Shift: turn round the centre
+    if(S.proj==='globe'){ const k=180/(Math.PI*baseScale()*S.scale); const c=Math.cos(S.bear*RAD), s=Math.sin(S.bear*RAD); S.rot=[drag.rot[0]+(dx*c-dy*s)*k, Math.max(-89,Math.min(89,drag.rot[1]-(dy*c+dx*s)*k))]; }
     else { S.tx=drag.tx+dx; S.ty=drag.ty+dy; }
     baseDirty=true; requestDraw(); tip.style.display='none'; return; }
   if(S.trk.big && S.selected>=0){ const fk=fixNearest(e.offsetX,e.offsetY);
@@ -1849,12 +1854,24 @@ stage.addEventListener('pointermove',e=>{
   else { tip.style.display='none'; stage.style.cursor=''; }
 });
 function endPtr(e){ pointers.delete(e.pointerId); if(pointers.size<2) pinch0=null;
+  if(pointers.size===1){ const [p]=[...pointers.values()]; drag={x:p[0],y:p[1],rot:S.rot.slice(),tx:S.tx,ty:S.ty,moved:true}; return; }   // one finger left: carry on dragging from there, without a jump
+  if(drag && drag.turn && !drag.moved){ drag=null; stage.classList.remove('dragging'); return; }
   if(drag && !drag.moved && e.type==='pointerup'){ const fk=S.trk.big&&S.selected>=0?fixNearest(e.offsetX,e.offsetY):-1;
     if(fk>=0){ tip.innerHTML=fixHTML(fk); tip.style.display='block'; tip.style.left=Math.max(4,Math.min(e.offsetX+14,W-250))+'px'; tip.style.top=Math.max(4,Math.min(e.offsetY+14,H-110))+'px'; }
     else { if(e.pointerType==='touch') tip.style.display='none'; const k=nearest(e.offsetX,e.offsetY); if(k>=0) selectShip(DI[k]); } }
   drag=null; stage.classList.remove('dragging'); holdSpin(); }
 stage.addEventListener('pointerup',endPtr); stage.addEventListener('pointercancel',endPtr);
 stage.addEventListener('pointerleave',e=>{ if(e.pointerType!=='touch') tip.style.display='none'; });   // a tap's own leave event must not hide the tip it opened
+// ---------- turning the view: S.bear is how far the map is turned, in degrees anticlockwise (0: north is up). The compass
+// needle points north; clicking it turns the view back, round the centre of the screen and at the same zoom.
+let bearAnim=0; stage.addEventListener('contextmenu',e=>e.preventDefault());
+function turnTo(b){ b-=360*Math.round(b/360); holdSpin();
+  if(S.proj!=='globe'){ const d=(b-S.bear)*RAD, c=Math.cos(d), s=Math.sin(d), x=S.tx, y=S.ty; S.tx=x*c+y*s; S.ty=y*c-x*s; }
+  S.bear=b; compassShow(); baseDirty=true; requestDraw(); }
+function compassShow(){ el('compassN').style.transform=`rotate(${-S.bear}deg)`; const up=Math.abs(S.bear)<.5; el('compass').classList.toggle('turned',!up); el('compass').title=up?'North is up. Right-drag or Shift-drag (two fingers on a phone) turns the view':'Turn north up again (same place, same zoom)'; }
+function northUp(){ const b0=S.bear, id=++bearAnim; if(Math.abs(b0)<.01) return; if(matchMedia('(prefers-reduced-motion: reduce)').matches){ turnTo(0); return; }
+  const t0=performance.now(), dur=250+Math.abs(b0)*2.5; (function step(now){ if(id!==bearAnim) return; const f=Math.max(0,Math.min(1,(now-t0)/dur)), e=f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2; turnTo(f<1?b0*(1-e):0); if(f<1) requestAnimationFrame(step); })(t0); }
+el('compass').onclick=northUp;
 function setScale(s, mx, my){
   holdSpin();
   s=Math.max(0.6,Math.min(2500,s));   // 2500 ≈ Sentinel-2's 10 m pixels
@@ -1863,7 +1880,7 @@ function setScale(s, mx, my){
     const g=projection.invert([mx,my]);
     S.scale=s; makeProjection();
     if(g && visible(g[0],g[1])){ const q=projection(g); const k=180/(Math.PI*baseScale()*S.scale);
-      S.rot=[S.rot[0]-(q[0]-mx)*k, Math.max(-89,Math.min(89,S.rot[1]+(q[1]-my)*k))]; }
+      const c=Math.cos(S.bear*RAD), s=Math.sin(S.bear*RAD), X=q[0]-mx, Y=q[1]-my; S.rot=[S.rot[0]-(X*c-Y*s)*k, Math.max(-89,Math.min(89,S.rot[1]+(Y*c+X*s)*k))]; }
   }else{
     const f=s/S.scale; S.tx=(S.tx+W/2-mx)*f+mx-W/2; S.ty=(S.ty+H/2-my)*f+my-H/2; S.scale=s;
   }
@@ -1872,7 +1889,7 @@ function setScale(s, mx, my){
 stage.addEventListener('wheel',e=>{ e.preventDefault(); setScale(S.scale*Math.exp(-e.deltaY*0.0015),e.offsetX,e.offsetY); },{passive:false});
 stage.addEventListener('dblclick',e=>{ setScale(S.scale*2.2,e.offsetX,e.offsetY); });
 el('zin').onclick=()=>setScale(S.scale*1.6); el('zout').onclick=()=>setScale(S.scale/1.6);
-el('zreset').onclick=()=>{ S.scale=1; S.tx=0; S.ty=0; S.rot=[-20,-15]; baseDirty=true; requestDraw(); };
+el('zreset').onclick=()=>{ bearAnim++; S.bear=0; compassShow(); S.scale=1; S.tx=0; S.ty=0; S.rot=[-20,-15]; baseDirty=true; requestDraw(); };
 function centerOn(lon,lat){ if(S.proj==='globe') S.rot=[-lon,-lat]; else { S.rot=[0,0]; S.tx=0; S.ty=0; makeProjection(); const q=projection([lon,lat]); S.tx=W/2-q[0]; S.ty=H/2-q[1]; } baseDirty=true; }
 
 // Surface: the dropdown in the footer and the Google-Maps-style corner button stay in step.
@@ -1893,7 +1910,7 @@ function setSurface(v,init){
 el('surface').onchange=e=>setSurface(e.target.value);
 el('layerBtn').onclick=()=>setSurface(NEXTSURF[S.surface]);
 setSurface(S.surface,true);
-el('proj').onchange=e=>{ S.proj=e.target.value; S.scale=1; S.tx=0; S.ty=0; if(S.proj==='map') S.rot=[0,0]; else S.rot=[-20,-15]; baseDirty=true; requestDraw(); };
+el('proj').onchange=e=>{ bearAnim++; S.bear=0; compassShow(); S.proj=e.target.value; S.scale=1; S.tx=0; S.ty=0; if(S.proj==='map') S.rot=[0,0]; else S.rot=[-20,-15]; baseDirty=true; requestDraw(); };
 el('speed').onchange=e=>S.speed=+e.target.value;
 el('persist').onchange=e=>{ S.persist=+e.target.value; requestDraw(); };
 el('trail').onchange=e=>{ S.trail=+e.target.value; requestDraw(); };
@@ -2339,7 +2356,7 @@ function drawCells(ctx,cells,col){ if(!cells.length) return; const globe=S.proj=
   for(const q of cells){ if(globe && q.x*cx+q.y*cy+q.z*cz<0.06) continue; const [lo,la,s]=q.c;
     const p1=projection([lo,la]), p2=projection([lo,la+s]), p3=projection([lo+s,la+s]), p4=projection([lo+s,la]);
     if(!p1||!p2||!p3||!p4) continue; const mx=Math.max(p1[0],p2[0],p3[0],p4[0]), nx=Math.min(p1[0],p2[0],p3[0],p4[0]), my=Math.max(p1[1],p2[1],p3[1],p4[1]), ny=Math.min(p1[1],p2[1],p3[1],p4[1]);
-    if(mx<0||nx>W||my<0||ny>H||mx-nx>W) continue;
+    if(mx<0||nx>W||my<0||ny>H||mx-nx>W||my-ny>W) continue;
     ctx.moveTo(p1[0],p1[1]); ctx.lineTo(p2[0],p2[1]); ctx.lineTo(p3[0],p3[1]); ctx.lineTo(p4[0],p4[1]); ctx.closePath(); }
   ctx.fillStyle=col; ctx.fill(); }
 function insPrep(){ const d=INS.d;
