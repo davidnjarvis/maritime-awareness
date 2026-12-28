@@ -22,12 +22,12 @@ Writes <OUT>/viewer/data/surveys/<id>_analysis.png   full waterfall, every bin, 
        <OUT>/surveys/analysis_<id>.json              summary, read by build_survey_stories.py for the story
 
 Method (all levels in dB above each spectrum's own noise floor = its median bin)
-  * Receiver artefacts are left out: the tone at the band centre (the tuning frequency, 162.000 MHz here) and the
-    outer 3% at each band edge. Earlier versions counted the centre tone as a busy ch 28.
+  * Receiver artifacts are left out: the tone at the band center (the tuning frequency, 162.000 MHz here) and the
+    outer 3% at each band edge. Earlier versions counted the center tone as a busy ch 28.
   * Values at the bottom of the scale are kept (they mean no signal above -130 dBm); only blank spectra (> 90% at
     the bottom across the band, no receiver output) are left out.
   * Channel plan, 25 kHz raster (the payload's channel peaks sit up to ~4 kHz high, the ISS Doppler shift is up to
-    +/-3.7 kHz, so a signal within 6 kHz of a channel centre counts as on it):
+    +/-3.7 kHz, so a signal within 6 kHz of a channel center counts as on it):
       161.500-161.950 and 162.000 MHz  marine VHF coast-station channels 18-28 / 78-88 (ITU RR Appendix 18):
                                        the shore side of duplex ship-to-shore channels (ship side = 4.6 MHz lower).
                                        161.950 / 162.000 are also the new ASM data channels 2027 / 2028.
@@ -57,7 +57,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from build_surveys import read_capture        # noqa: E402
 
 ROWS = 4                 # waterfall rows a second
-LO, HI = -6.0, 30.0      # waterfall colour range, dB above floor
+LO, HI = -6.0, 30.0      # waterfall color range, dB above floor
 TOL_KHZ = 6.0
 START_DB, STAY_DB, GAP_S, MIN_S, SMOOTH = 8.0, 5.0, 0.6, 1.0, 7
 LONG_S = 60.0
@@ -82,7 +82,7 @@ DUPLEX = set(range(1, 6)) | {7} | set(range(18, 29)) | set(range(60, 67)) | set(
 SHIP_NOTE = {16: "international distress, safety and calling channel",
              70: "digital selective calling (DSC): short digital distress and call bursts, no voice",
              6: "intership safety and search-and-rescue coordination",
-             13: "bridge-to-bridge navigation safety (ships manoeuvring near each other)",
+             13: "bridge-to-bridge navigation safety (ships maneuvering near each other)",
              15: "on-board communications (low power)", 17: "on-board communications (low power)",
              75: "guard channel next to ch 16, also long-range AIS (message 27)",
              76: "guard channel next to ch 16, also long-range AIS (message 27)",
@@ -100,7 +100,7 @@ HAM_PLAN = [(144.000, 144.100, "CW and moonbounce (EME)"), (144.100, 144.275, "S
 
 # 2 m amateur band plan, IARU Region 1 (Europe, Africa, Middle East, northern Asia): IARU R1 VHF band plan
 HAM_EU = [(144.000, 144.025, "Satellite downlinks"), (144.025, 144.100, "CW (144.050 calling)"),
-          (144.100, 144.150, "CW and digital weak signal, moonbounce"), (144.150, 144.400, "SSB weak signal (144.300 centre of activity)"),
+          (144.100, 144.150, "CW and digital weak signal, moonbounce"), (144.150, 144.400, "SSB weak signal (144.300 center of activity)"),
           (144.400, 144.500, "Beacons"), (144.500, 144.794, "All modes: image, data"),
           (144.794, 144.975, "Digital communications; 144.800 MHz is APRS packet in Europe"),
           (144.975, 145.194, "FM repeater inputs"), (145.194, 145.206, "Space communication"),
@@ -120,7 +120,7 @@ def ship_ch(f):
 
 
 def raster(f0, f1):
-    """channel centres in the band: 25 kHz marine raster up to 162.025 MHz, 12.5 kHz land mobile raster above"""
+    """channel centers in the band: 25 kHz marine raster up to 162.025 MHz, 12.5 kHz land mobile raster above"""
     if PLAN == "pmr":
         return [x for x in (round(150.000 + 0.0125 * k, 4) for k in range(401)) if f0 - 0.003 <= x <= f1 + 0.003]
     if PLAN == "ham" and HAM_R1:
@@ -141,7 +141,7 @@ def raster(f0, f1):
 
 
 def channel(fc):
-    """channel centre -> dict(kind, ch, name, service, ship_mhz)"""
+    """channel center -> dict(kind, ch, name, service, ship_mhz)"""
     if PLAN == "pmr":
         sub = next((t for a, z, t in PMR_PLAN if a <= fc < z), PMR_PLAN[-1][2])
         return dict(kind="land", fc=fc, ch="", name=f"{fc:.4f} MHz".replace("0 MHz", " MHz"),
@@ -151,7 +151,7 @@ def channel(fc):
         sub = next((t for a, z, t in plan if a <= fc < z), plan[-1][2])
         d = dict(kind="ham", fc=round(fc, 4), ch="", name=(f"{fc:.4f} MHz".replace("0 MHz", " MHz") if HAM_R1 else f"{fc:.3f} MHz"), service=f"2 m amateur band: {sub}")
         if abs(fc - 145.800) < 0.004 or abs(fc - 145.830) < 0.004 or abs(fc - 145.820) < 0.004 or abs(fc - 145.825) < 0.001:
-            d["service"] += ". The ISS's own amateur radio station (ARISS) transmits here, a few metres from this receiver"
+            d["service"] += ". The ISS's own amateur radio station (ARISS) transmits here, a few meters from this receiver"
         return d
     if PLAN in ("marine", "ais") and fc < 161.4875:
         if fc < 157.43:
@@ -302,14 +302,14 @@ def main(src, out, rid):
     blank = (v == 50).mean(1) > 0.9
     # A value at the bottom of the scale (50 = -130 dBm) just means "no signal above the scale's floor"; in quiet
     # surveys most bins sit there most of the time, so no bin is left out for it (only fully blank spectra are).
-    # Receiver artefacts, left out of every measurement and shaded in the waterfall (as in build_survey_stories.py):
-    # the receiver's own tone at the frequency it was tuned to (the band centre, 162.000 MHz in these recordings;
+    # Receiver artifacts, left out of every measurement and shaded in the waterfall (as in build_survey_stories.py):
+    # the receiver's own tone at the frequency it was tuned to (the band center, 162.000 MHz in these recordings;
     # one bin wide and present all the time, wherever the ISS was) and the outer 3% at each band edge.
     span = fr[-1] - fr[0]
-    centre = (fr[0] + fr[-1] + bw / 1e6) / 2
+    center = (fr[0] + fr[-1] + bw / 1e6) / 2
     # (+/-5.5 kHz is left out around it, as in the stories)
     ctw = 0.0055   # its skirt reaches a few kHz either side in every recording, so ch 28 (162.000 MHz) can't be measured
-    spur = (np.abs(fr - centre) <= ctw) | (fr < fr[0] + 0.03 * span) | (fr > fr[-1] - 0.03 * span)
+    spur = (np.abs(fr - center) <= ctw) | (fr < fr[0] + 0.03 * span) | (fr > fr[-1] - 0.03 * span)
     t0 = int(r["ts"].min())
     # time of each spectrum: its second plus its place inside that second
     ts = r["ts"].astype(np.int64) - t0
@@ -323,7 +323,7 @@ def main(src, out, rid):
     rel[blank] = np.nan
     # Steady narrow tones: a bin up (>= START_DB) in more than 97% of the spectra while the bins a few kHz either
     # side are mostly quiet. No station keys a channel for the whole pass wherever the ISS is (they show up over
-    # the open ocean too), so they are interference or the receiver's own spurs: left out like the centre tone.
+    # the open ocean too), so they are interference or the receiver's own spurs: left out like the center tone.
     with np.errstate(all="ignore"):
         occ = np.nanmean(rel >= START_DB, 0)
     k3 = max(2, int(np.ceil(3000 / bw)))
@@ -425,7 +425,7 @@ def main(src, out, rid):
         chans.append(dict(fc=round(fc, 4), info=info, duty=round(float(raw_on[ok].mean() * 100), 1),
                           short=short, lvl=round(float(np.median(lv0[raw_on])) if raw_on.any() else 0, 1), tx=txs))
 
-    # one signal can show on two neighbouring channels 12.5 kHz apart: keep the stronger copy
+    # one signal can show on two neighboring channels 12.5 kHz apart: keep the stronger copy
     for c1, c2 in zip(chans, chans[1:]):
         if c2["fc"] - c1["fc"] > 0.0126:
             continue
@@ -470,7 +470,7 @@ def main(src, out, rid):
                 cls = "unknown"
                 what = ("Signal between the 25 kHz marine channels, where no marine station should be: "
                         "unknown / undefined (an off-frequency or 12.5 kHz-channel transmitter, or spill from a "
-                        "strong neighbour).")
+                        "strong neighbor).")
             elif k == "coast":
                 cls = "coast_long" if long_ else "coast"
                 if long_:
@@ -607,13 +607,13 @@ def main(src, out, rid):
             c["info"]["tone"] = tA if c["info"]["ch"] == "87B" else tB
     if tA or tB:
         which = "both AIS channels" if tA and tB else ("AIS channel A" if tA else "AIS channel B")
-        ais_txt = (f"A narrow steady tone sat on {which} (interference or a receiver artefact). Where it could be "
+        ais_txt = (f"A narrow steady tone sat on {which} (interference or a receiver artifact). Where it could be "
                    f"told apart it is left out, but it can hide weak AIS bursts and may still raise the busy figures "
                    f"here ({a1:.0f}% and {a2:.0f}%); the story's figures, measured away from the tone, are "
                    f"{fx.get('a_up', 0):.0f}% and {fx.get('b_up', 0):.0f}%.")
-        ais_st = ("partly hidden by a steady tone on both (interference or a receiver artefact)" if tA and tB else
+        ais_st = ("partly hidden by a steady tone on both (interference or a receiver artifact)" if tA and tB else
                   f"partly hidden: a steady tone sat on {'channel A' if tA else 'channel B'} (interference or a "
-                  f"receiver artefact)")
+                  f"receiver artifact)")
     elif min(a1, a2) >= 80:
         ais_txt = (f"Both AIS channels were up almost all the time ({a1:.0f}% and {a2:.0f}%): bursts from many ships "
                    f"piling up.")
@@ -644,7 +644,7 @@ def main(src, out, rid):
     if summ["f1"] - summ["f0"] < 0.2:
         blank_txt += (" This recording covers only 0.1 MHz around the two AIS channels: just the edges of marine "
                       "channels 27 and 28 and of the first land mobile channel are in it (and ch 28 sits under the "
-                      "receiver's centre tone), so those figures are less certain than in the 1 MHz recordings.")
+                      "receiver's center tone), so those figures are less certain than in the 1 MHz recordings.")
     dur_txt = (f" Half the transmissions lasted under {med:.1f} s (push-to-talk length); {n_long} lasted more than a "
                f"minute." if n_all else "")
     summ["lede"] = (
@@ -684,7 +684,7 @@ def main(src, out, rid):
             extra += f" Ch 70 (DSC) had {ch70['short']} short bursts."
         if PLAN == "marine":
             extra += f" {ais_txt}"
-            extra += (f" The bins are {bw / 1e3:.1f} kHz wide, about a third of a 25 kHz channel, so neighbouring channels "
+            extra += (f" The bins are {bw / 1e3:.1f} kHz wide, about a third of a 25 kHz channel, so neighboring channels "
                       f"can spill into each other and the channel figures are approximate.")
         elif PLAN == "pmr":
             extra += (" The folder name says this test was aimed at animal-tracking tags. Such tags send short, weak pulses, and only "
@@ -696,7 +696,7 @@ def main(src, out, rid):
             iss = [c for c in chans if abs(c["fc"] - 145.825) < 0.001 or abs(c["fc"] - 145.800) < 0.004 or abs(c["fc"] - 145.820) < 0.004 or abs(c["fc"] - 145.830) < 0.004]
             if iss:
                 up = max(c["duty"] for c in iss)
-                extra += (f" Around 145.800/145.825 MHz, where the ISS's own amateur station transmits a few metres from "
+                extra += (f" Around 145.800/145.825 MHz, where the ISS's own amateur station transmits a few meters from "
                           f"this receiver, the band was up {up:.0f}% of the time"
                           + (": the station itself was probably on." if up >= 30 else "."))
             extra += " The recording has no AIS channels."
@@ -716,9 +716,9 @@ def main(src, out, rid):
     elif PLAN == "ham" and HAM_R1:
         summ["plan_note"] = ("Frequencies are matched to the IARU Region 1 (Europe) 2 m amateur band plan, on a 12.5 kHz raster: satellite downlinks, "
             "CW, SSB, beacons, data and packet (144.800 MHz is APRS in Europe), FM repeater inputs, FM simplex, FM repeater outputs and satellites. "
-            "The ISS's own amateur radio station (ARISS) transmits voice on 145.800 MHz and APRS packet on 145.825 MHz from a few metres away, "
+            "The ISS's own amateur radio station (ARISS) transmits voice on 145.800 MHz and APRS packet on 145.825 MHz from a few meters away, "
             "so it can swamp that part of the band. There are no AIS channels in this recording.")
-    summ["centre_mhz"] = round(float(centre), 3)
+    summ["center_mhz"] = round(float(center), 3)
     summ["median_s"] = round(med, 2)
     data = dict(summary=summ, bands=bands, channels=[dict(duty=c["duty"], short=c["short"],
                 lvl=c["lvl"], n=len(c["tx"]), pileup_s=c.get("pileup_s"), **c["info"]) for c in chans], events=events,

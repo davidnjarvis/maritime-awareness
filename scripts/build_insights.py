@@ -27,7 +27,7 @@ outliers removed).
      - it was being heard normally on both sides (>= 3 fixes in the 2 days before and in the 2 days after),
      - and the payload WAS hearing other ships where it should have been. For each whole day of the gap, its
        expected position (constant speed along the great circle between the two fixes) must have fixes from
-       at least 3 other ships that day in the same or a neighbouring 2-degree cell. At least DARK_MIN_COVER of
+       at least 3 other ships that day in the same or a neighboring 2-degree cell. At least DARK_MIN_COVER of
        the days must pass. This throws out gaps caused by days without data, by routes around land, and by the
        low-yield seas of finding 1.
    Shared or default MMSIs (tracks split by the cleaning, or MMSIs outside 100000000-799999999 or on the

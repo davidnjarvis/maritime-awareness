@@ -4,7 +4,7 @@ use crate::land::*;
 use std::{collections::{BinaryHeap, HashMap, HashSet}, sync::OnceLock};
 pub const R: usize = 1024;
 const NX: i64 = 360 * R as i64;
-pub const TOL: f64 = 50.0;   // a line may touch land for at most this many metres in a row (the coastline itself is good to about 40 m)
+pub const TOL: f64 = 50.0;   // a line may touch land for at most this many meters in a row (the coastline itself is good to about 40 m)
 
 pub struct Nav { pub land: Land, tiles: Vec<OnceLock<Option<Box<[u8]>>>> }
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
@@ -43,7 +43,7 @@ impl Nav {
     fn search(&self, a: P, b: P, lim: f64, ban: &HashSet<(Sq, Sq)>) -> Option<Vec<Sq>> {
         const F: [f64; 11] = [2.6, 2.4, 2.1, 1.7, 1.35, 1.15, 1.05, 1.0, 1.0, 1.0, 1.0];
         let (sa, sb) = (self.anchors(a), self.anchors(b)); if sa.is_empty() || sb.is_empty() { return None; } let goal: HashSet<Sq> = sb.into_iter().collect();
-        let mut id: HashMap<Sq, u32> = HashMap::new(); let mut n: Vec<(Sq, f64, u32, bool, f64)> = vec![]; let mut h = BinaryHeap::new();   // square, cost, from, closed, metres
+        let mut id: HashMap<Sq, u32> = HashMap::new(); let mut n: Vec<(Sq, f64, u32, bool, f64)> = vec![]; let mut h = BinaryHeap::new();   // square, cost, from, closed, meters
         for s in sa { let d = dist(a, Self::mid(s)); id.insert(s, n.len() as u32); h.push(Q(d + dist(Self::mid(s), b), n.len() as u32)); n.push((s, d, u32::MAX, false, d)); }
         let mut pops = 0; let mut nb: Vec<Sq> = vec![];
         while let Some(Q(_, k)) = h.pop() {
@@ -59,7 +59,7 @@ impl Nav {
                 let o = &mut n[i as usize]; if !o.3 && c < o.1 { o.1 = c; o.2 = k; o.4 = len + d; h.push(Q(c + dist(mq, b), i)); } }
         }
         None }
-    // points between a and b (both left out) of a water-only path no longer than lim metres
+    // points between a and b (both left out) of a water-only path no longer than lim meters
     pub fn path(&self, a: P, b: P, lim: f64) -> Option<Vec<P>> {
         let mut ban = HashSet::new();
         for _ in 0..80 {

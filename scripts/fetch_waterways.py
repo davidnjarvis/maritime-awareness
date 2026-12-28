@@ -1,4 +1,4 @@
-"""Inland water that ships sail on (tidal rivers, harbours, lagoons, canals), which the OpenStreetMap coastline leaves out.
+"""Inland water that ships sail on (tidal rivers, harbors, lagoons, canals), which the OpenStreetMap coastline leaves out.
 Reads the water polygons of OpenStreetMap vector tiles (OpenFreeMap, zoom 10), starting at tiles that hold ship fixes on "land"
 and following the water from tile to tile, only inside the area the ships' hops cover.
 usage: python fetch_waterways.py <work folder with tiles10.json, old_*.bin> <cache folder>   -> <work>/water.pkl"""

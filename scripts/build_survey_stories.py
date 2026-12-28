@@ -10,14 +10,14 @@ usage: python build_survey_stories.py "<Spectrum Surveys folder>" <OUT>
 What is measured, on the spectra that are not blank (a blank spectrum = >90% of bins at the bottom of the scale):
   * length: how long the recording ran (first to last spectrum);
   * AIS channels A (161.975 MHz) and B (162.025 MHz): the share of spectra in which the channel was busy: the
-    median level of the bins within 5 kHz of the channel centre at least 6 dB above that spectrum's noise floor
+    median level of the bins within 5 kHz of the channel center at least 6 dB above that spectrum's noise floor
     (the median of all bins). An AIS burst (~10 kHz wide) lifts most of those bins, a narrow tone only one or
     two, so a steady tone sitting on a channel is not counted as traffic (it is reported separately: a bin whose
     20th-percentile level over time is >= 6 dB while the channel's median bin is not). AIS bursts last 26.7 ms, about one spectrum
     (25 spectra/s), so a channel that is busy in more than ~35% of spectra is rarely quiet: bursts from many ships
     land on top of each other (pile-ups) and most can't be decoded;
   * interference: steady carriers away from the AIS channels (bins at least 6 dB above the floor in 80% of the
-    spectra, at least 12.5 kHz from a channel; the band edges, the receiver's own tone at the band centre,
+    spectra, at least 12.5 kHz from a channel; the band edges, the receiver's own tone at the band center,
     162.000 MHz, and pinned bins are left out), and how much of the rest of the band carried bursts (>= 10 dB);
   * the sea under the ISS (the recording's "area", from build_surveys.py).
 The keyed (Morse-like) pulse signal found by scanning every capture for regularly keyed narrow signals is added
@@ -87,7 +87,7 @@ def measure(paths, f0_mhz, t0, t1):
             near = lambda f, w: np.abs(fr - f) <= w
             ina, inb = near(A_MHZ, 0.005), near(B_MHZ, 0.005)
             k = len(rel)
-            # channel level = median over the bins within 5 kHz of the channel centre: an AIS burst (~10 kHz wide)
+            # channel level = median over the bins within 5 kHz of the channel center: an AIS burst (~10 kHz wide)
             # lifts most of them, a narrow tone only one or two. A channel is "busy" when that level is >= 6 dB.
             # A narrow tone on the channel = a bin whose quiet level is >= 6 dB while most of the channel's are not.
             if ina.any():
@@ -99,7 +99,7 @@ def measure(paths, f0_mhz, t0, t1):
             n += k
             span = fr[-1] - fr[0]
             away = ~(near(A_MHZ, 0.0125) | near(B_MHZ, 0.0125))
-            # left out as receiver artefacts: the band edges (outer 3%), the tone at the band centre (162.000 MHz)
+            # left out as receiver artifacts: the band edges (outer 3%), the tone at the band center (162.000 MHz)
             # and bins pinned at the top or bottom of the scale
             art = (fr < fr[0] + 0.03 * span) | (fr > fr[-1] - 0.03 * span) | near(162.0, 0.005) \
                 | ((v[keep] == 50).mean(0) >= 0.5) | ((v[keep] == 0).mean(0) >= 0.5)
@@ -148,7 +148,7 @@ def story(r, m):
         tones = [c for c, t in (("A", m["a_tone"]), ("B", m["b_tone"])) if t]
         if tones:
             parts.append(f"A narrow steady tone sat on channel {' and '.join(tones)} (interference or a receiver "
-                         f"artefact), which can hide weak ships.")
+                         f"artifact), which can hide weak ships.")
     elif m and ham:
         parts.append(f"No AIS here: this covers the 2 m amateur band. {len(m['carriers'])} steady transmitters "
                      f"(probably repeaters and other fixed stations) stand out above the floor, and on average "

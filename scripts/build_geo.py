@@ -66,7 +66,7 @@ def cut(ps, sizes, out):
 
 
 def dense(r, s, step):
-    """extra points along cell edges, at fixed places, so neighbouring cells meet exactly on the curved globe"""
+    """extra points along cell edges, at fixed places, so neighboring cells meet exactly on the curved globe"""
     out = []; e = 1e-9
     for a, b in zip(r[:-1], r[1:]):
         out.append(a)

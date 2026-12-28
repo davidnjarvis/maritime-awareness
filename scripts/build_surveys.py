@@ -21,19 +21,19 @@ Method
   * A recording is one survey folder (split if the receiver settings change inside it). Captures in it are
     concatenated by time; seconds with no capture are gaps.
   * Blank spectra: some captures have > 90% of all values pinned at 50 (the -130 dBm bottom of the scale) across
-    the whole band, i.e. no usable receiver output. Those seconds get no level (grey in the viewer) and a
+    the whole band, i.e. no usable receiver output. Those seconds get no level (gray in the viewer) and a
     recording that is mostly blank is flagged.
   * Spurs: in the other spectra, bins pinned at 50 in most of them (e.g. near 162.000 MHz) are internal spurs;
     they are left out of every measurement and drawn as background in the waterfall.
   * Each second: median spectrum of its ~25 spectra. Floor = median of the bins away from the AIS channels.
-    AIS A / B level = mean (dB) over +/-5 kHz centred 4 kHz above 161.975 / 162.025 MHz (the payload's channel
+    AIS A / B level = mean (dB) over +/-5 kHz centered 4 kHz above 161.975 / 162.025 MHz (the payload's channel
     peaks sit ~4 kHz high), minus the floor. Bands without the AIS channels get "activity" instead: the 90th
     percentile bin above the floor.
   * ISS position each second from the track of build_iss_track.py (NASA's own position record).
   * Waterfall: 2 rows a second (mean dB of the spectra in each half second), at most 200 columns, 31 levels
-    from floor-6 dB to floor+30 dB, 8-bit grey PNG (level 0 = no data).
+    from floor-6 dB to floor+30 dB, 8-bit gray PNG (level 0 = no data).
   * Sharp waterfall for the viewer's pop-out window (<id>_hi.js, loaded only when the panel is popped out):
-    every frequency bin, 4 rows a second, 61 levels over the same range (grey value = level x 4).
+    every frequency bin, 4 rows a second, 61 levels over the same range (gray value = level x 4).
 """
 import os, sys, io, json, base64, re, csv
 import numpy as np

@@ -47,7 +47,7 @@ impl Layer {
                 for c in xs.chunks_exact(2) { let a = ((c[0] + 180.0 - rx) / s).ceil().max(0.0) as usize; let b = ((c[1] + 180.0 - rx) / s).ceil().max(0.0) as usize; for v in &mut row[a.min(w)..b.min(w)] { *v = true; } } } }); } });
         out
     }
-    // land or not at the pixel centres of a 1-degree tile; None if no coast runs through it
+    // land or not at the pixel centers of a 1-degree tile; None if no coast runs through it
     pub fn raster(&self, tx: usize, ty: usize, r: usize) -> Option<Vec<bool>> {
         let mut ks: Vec<u32> = vec![]; for j in ty * 10..ty * 10 + 10 { let c = j * BW + tx * 10; ks.extend_from_slice(&self.ix[self.st[c] as usize..self.st[c + 10] as usize]); }
         if ks.is_empty() { return None; } ks.sort_unstable(); ks.dedup(); let (x0, y0) = (tx as f64 - 180.0, ty as f64 - 90.0); let q = r as f64; const E: f64 = 1.234e-7;
@@ -96,7 +96,7 @@ pub fn dense(a: P, b: P, out: &mut Vec<P>) {
 impl Land {
     pub fn load(dir: &str) -> Land { Land { land: Layer::load(&format!("{dir}/land.bin")), lakes: Layer::load(&format!("{dir}/lakes.bin")), canals: vec![] } }
     pub fn at(&self, p: P) -> bool { let p = [wrap(p[0]), p[1]]; self.land.at(p) && !self.lakes.at(p) }
-    pub fn runs(&self, pts: &[P]) -> Runs {   // stretches of a line on land, in metres; first/last: the ones touching its ends; inner: longest of the rest
+    pub fn runs(&self, pts: &[P]) -> Runs {   // stretches of a line on land, in meters; first/last: the ones touching its ends; inner: longest of the rest
         let mut path = vec![pts[0]]; for w in pts.windows(2) { let l = *path.last().unwrap(); let b = [l[0] + wrap(w[1][0] - l[0]), w[1][1]]; dense(l, b, &mut path); }
         let mut r = Runs::default(); let (mut cur, mut open) = (0.0, true); let mut ts = vec![];
         for w in path.windows(2) {
