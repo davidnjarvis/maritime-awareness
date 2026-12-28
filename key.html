@@ -22,6 +22,7 @@
 <li><a href="#ids">MMSI, IMO, call sign; shared and default IDs</a></li>
 <li><a href="#predicted">Predicted stretches (magenta) and gaps</a></li>
 <li><a href="#dropped">Dropped, suspect and conflicting fixes</a></li>
+<li><a href="#map">Map detail, nautical charts, outlines and cities</a></li>
 <li><a href="#lanes">Sea routes, shipping lanes and chokepoints</a></li>
 <li><a href="#eez">Exclusive economic zones (EEZs)</a></li>
 <li><a href="#watch">Watchlist: pirate, poaching (IUU), sanctioned and dark vessels</a></li>
@@ -164,6 +165,15 @@
 <dt><svg class="kx" width="46" height="20" viewBox="0 0 46 20" role="img" aria-label="two dots with no line between them"><title>two dots with no line between them</title><rect width="46" height="20" rx="4" fill="#0f2240"/><circle cx="10" cy="10" r="3.2" fill="#4fb3ff" opacity="1"/><circle cx="36" cy="10" r="3.2" fill="#4fb3ff" opacity="1"/></svg> Conflicting hops</dt><dd>117 hops on 78 tracks still need more than 60 knots, and nothing tells which end is wrong: two-fix tracks, or two bad fixes in a row. Both fixes are kept and shown as dots, with <b>no line between them</b>, and the ship doesn't glide across.</dd>
 </dl>
 
+<h2 id="map">Map detail, nautical charts, outlines and cities</h2>
+<p>Coastlines, islands, lakes and borders sharpen as you zoom in: the finer shapes load only for the area on screen, down to about 40 m detail. The <i>Map details</i> panel has three switches:</p>
+<dl>
+<dt>Nautical charts</dt><dd>On by default; they appear once you zoom in close to a coast (roughly when the screen is a few hundred kilometres wide or less). <b>Worldwide:</b> buoys, lights, traffic lanes and other sea marks from OpenSeaMap, which is made by volunteers, so some coasts have many marks and others few. <b>US waters only</b> (Atlantic, Gulf and Pacific coasts, Great Lakes, Alaska, Hawaii, Puerto Rico and the US Virgin Islands, Guam and the Northern Marianas, American Samoa): NOAA's official electronic charts in traditional chart style, with depths. NOAA's server can take several seconds, and at times does not answer; the panel says so and the viewer tries again. The charts are today's, not those of 2016–2017, and are <b>not for navigation</b>.</dd>
+<dt>State, province and territory outlines</dt><dd>Thin dashed lines (solid when zoomed far out). Large countries show first; more appear as you zoom in. Off by default.</dd>
+<dt>Major cities</dt><dd>City names; more appear as you zoom in. A small square marks a national capital, a circle any other city. Off by default.</dd>
+</dl>
+<p>Disputed or unsettled borders are dotted. Borders are Natural Earth's and take no position on any claim. Sources: coastlines © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL); borders, lakes, outlines and cities <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> (public domain); sea marks <a href="https://www.openseamap.org/" target="_blank" rel="noopener">OpenSeaMap</a> (CC BY-SA 2.0); charts <a href="https://nauticalcharts.noaa.gov/" target="_blank" rel="noopener">NOAA Office of Coast Survey</a>.</p>
+
 <h2 id="lanes">Sea routes, shipping lanes and chokepoints</h2>
 <p>Several different things get called "sea routes". The viewer uses three of them:</p>
 <dl>
@@ -251,8 +261,8 @@
 <dt><svg class="kx" width="46" height="20" viewBox="0 0 46 20" role="img" aria-label="dark night side and thin amber terminator line"><title>dark night side and thin amber terminator line</title><rect width="46" height="20" rx="4" fill="#0f2240"/><rect x="23" y="0" width="23" height="20" fill="#000814" opacity=".55"/><line x1="23" y1="0" x2="23" y2="20" stroke="#ffd27a" stroke-width=".8" opacity=".45"/></svg> Day–night</dt><dd>Shades the side of the Earth in darkness at the time shown. The shading deepens in steps through civil, nautical and astronomical twilight (sun 6°, 12° and 18° below the horizon), and a thin gold line marks the terminator, where the sun is on the horizon. Off by default.</dd>
 <dt>ISS / Follow ISS / Auto-rotate</dt><dd>Show the station, keep it centred, or slowly spin the globe.</dd>
 <dt>Find ship</dt><dd>Search by name, MMSI, IMO number or call sign; picking a result jumps to the ship.</dd>
-<dt>Panels on a computer</dt><dd>Every dropdown panel is in the right-hand column: <i>Vessel type</i>, <i>GLASS Data Log</i>, <i>Spectrum surveys</i>, <i>Shipping lanes</i>, <i>EEZ boundaries</i> and <i>Watchlist</i>. Only one is open at a time, so the open one gets the full height of the window; opening another closes it, and the closed ones shrink to slim title rows. <i>Find ship</i> is top left, with the <i>Satellite</i>/<i>Map</i> button, <i>Insights</i> and the zoom buttons under it. The survey waterfall and a selected ship's card appear just left of the right-hand column.</dd>
-<dt>On phones</dt><dd>The filters, search, surveys, Data Log, shipping lanes, EEZs and watchlist are in the ☰ menu; ? shows a short help.</dd>
+<dt>Panels on a computer</dt><dd>Every dropdown panel is in the right-hand column: <i>Vessel type</i>, <i>GLASS Data Log</i>, <i>Spectrum surveys</i>, <i>Map details</i>, <i>Shipping lanes</i>, <i>EEZ boundaries</i> and <i>Watchlist</i>. Only one is open at a time, so the open one gets the full height of the window; opening another closes it, and the closed ones shrink to slim title rows. <i>Find ship</i> is top left, with the <i>Satellite</i>/<i>Map</i> button, <i>Insights</i> and the zoom buttons under it. The survey waterfall and a selected ship's card appear just left of the right-hand column.</dd>
+<dt>On phones</dt><dd>The filters, search, surveys, Data Log, map details, shipping lanes, EEZs and watchlist are in the ☰ menu; ? shows a short help.</dd>
 </dl>
 
 <h2 id="record">Recording a clip</h2>

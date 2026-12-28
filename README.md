@@ -37,8 +37,12 @@ Maritime Awareness Payload, with the ISS ground track and its AIS radio horizon.
   keyed pulses' waterfall, and the surveys analysed so far link to a detailed analysis page (`survey_<id>.html`)
   where every band, channel and transmission can be hovered or clicked to see what it likely is (all 25 recordings in the list;
   the 156-162.5 MHz, 150-155 MHz and 2 m amateur band recordings use their own band plans)
+* *Map details* panel (☰ on phones): coastlines, islands, lakes and borders sharpen as you zoom in (three levels of
+  coastline, down to about 40 m, loaded only for the area on screen); nautical charts appear when zoomed in close to
+  a coast (OpenSeaMap sea marks worldwide, NOAA charts in US waters); separate toggles for state, province and
+  territory outlines and for major cities. Works on the globe, the flat map, the map and satellite surfaces, and in clips
 * Layout on a computer: every dropdown panel in the right-hand column (*Vessel type*, *GLASS Data Log*,
-  *Spectrum surveys*, *Shipping lanes*, *EEZ boundaries*, *Watchlist*; one open at a time, the closed ones as slim
+  *Spectrum surveys*, *Map details*, *Shipping lanes*, *EEZ boundaries*, *Watchlist*; one open at a time, the closed ones as slim
   title rows); *Find ship* top left with the Satellite/Map, Insights and zoom buttons under it; the survey waterfall
   and the ship card sit just left of the right-hand column
 * *About the payload* (`about.html`, with NASA's photo of the installed hardware in `img/`) and *Key*
@@ -88,7 +92,7 @@ then open <http://localhost:8000/>.
 
 ## Credits
 
-Map: Natural Earth via world-atlas. Satellite view (loaded only when selected): EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024), CC BY-NC-SA 4.0 (non-commercial use), tiles via EOX::Maps (https://maps.eox.at); backdrop NASA Blue Marble Next Generation (Reto Stöckli, NASA Earth Observatory; public domain). Libraries: d3, topojson-client (ISC, see `lib/LICENSES.txt`).
+Map: world view Natural Earth via world-atlas; closer in, coastlines © OpenStreetMap contributors (ODbL 1.0, https://www.openstreetmap.org/copyright), simplified, with borders, lakes, state/province outlines and cities from Natural Earth 1:10m (public domain); files in `data/geo/`, drawn by `lib/geomap.js`. Nautical charts (when zoomed in, not for navigation): sea marks worldwide © OpenSeaMap (tiles CC BY-SA 2.0, data ODbL); charts of US waters from the NOAA Office of Coast Survey Chart Display Service. Satellite view (loaded only when selected): EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024), CC BY-NC-SA 4.0 (non-commercial use), tiles via EOX::Maps (https://maps.eox.at); backdrop NASA Blue Marble Next Generation (Reto Stöckli, NASA Earth Observatory; public domain). Libraries: d3, topojson-client (ISC, see `lib/LICENSES.txt`).
 ISS elements: Space-Track.org via IAU CPS SatChecker, propagated with SGP4.
 Predicted stretches (sea routes, on by default; hide with the "Sea routes" toggle): searoute-py / Marnet network (Eurostat SeaRoute) and Natural Earth land; estimates, not recorded data.
 Shipping lanes: Benden, P. (2022), Global Shipping Lanes, https://doi.org/10.5281/zenodo.6361763 (CC BY 4.0), from the CIA Map of the World's Oceans (2012). Chokepoints: U.S. EIA. Insights place names: Natural Earth (public domain).
