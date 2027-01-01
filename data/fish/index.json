@@ -1,0 +1,149 @@
+[
+{
+"k": "halibut_atlantic",
+"name": "Atlantic halibut",
+"sci": "Hippoglossus hippoglossus",
+"id": "Fis-23548",
+"group": "Halibut"
+},
+{
+"k": "halibut_pacific",
+"name": "Pacific halibut",
+"sci": "Hippoglossus stenolepis",
+"id": "Fis-29418",
+"group": "Halibut"
+},
+{
+"k": "salmon_atlantic",
+"name": "Atlantic salmon",
+"sci": "Salmo salar",
+"id": "Fis-29501",
+"group": "Atlantic salmon"
+},
+{
+"k": "salmon_chinook",
+"name": "Chinook (king) salmon",
+"sci": "Oncorhynchus tshawytscha",
+"id": "Fis-22921",
+"group": "Pacific salmon"
+},
+{
+"k": "salmon_sockeye",
+"name": "Sockeye (red) salmon",
+"sci": "Oncorhynchus nerka",
+"id": "Fis-22920",
+"group": "Pacific salmon"
+},
+{
+"k": "salmon_coho",
+"name": "Coho (silver) salmon",
+"sci": "Oncorhynchus kisutch",
+"id": "Fis-22917",
+"group": "Pacific salmon"
+},
+{
+"k": "salmon_pink",
+"name": "Pink salmon",
+"sci": "Oncorhynchus gorbuscha",
+"id": "Fis-22915",
+"group": "Pacific salmon"
+},
+{
+"k": "salmon_chum",
+"name": "Chum salmon",
+"sci": "Oncorhynchus keta",
+"id": "Fis-22916",
+"group": "Pacific salmon"
+},
+{
+"k": "tuna_bluefin_atlantic",
+"name": "Atlantic bluefin tuna",
+"sci": "Thunnus thynnus",
+"id": "Fis-49220",
+"group": "Tunas"
+},
+{
+"k": "tuna_bluefin_pacific",
+"name": "Pacific bluefin tuna",
+"sci": "Thunnus orientalis",
+"id": "Fis-123736",
+"group": "Tunas"
+},
+{
+"k": "tuna_bluefin_southern",
+"name": "Southern bluefin tuna",
+"sci": "Thunnus maccoyii",
+"id": "Fis-22835",
+"group": "Tunas"
+},
+{
+"k": "tuna_yellowfin",
+"name": "Yellowfin tuna",
+"sci": "Thunnus albacares",
+"id": "Fis-22833",
+"group": "Tunas"
+},
+{
+"k": "tuna_bigeye",
+"name": "Bigeye tuna",
+"sci": "Thunnus obesus",
+"id": "Fis-22836",
+"group": "Tunas"
+},
+{
+"k": "tuna_albacore",
+"name": "Albacore",
+"sci": "Thunnus alalunga",
+"id": "Fis-22832",
+"group": "Tunas"
+},
+{
+"k": "tuna_skipjack",
+"name": "Skipjack tuna",
+"sci": "Katsuwonus pelamis",
+"id": "Fis-22777",
+"group": "Tunas"
+},
+{
+"k": "cod_atlantic",
+"name": "Atlantic cod",
+"sci": "Gadus morhua",
+"id": "Fis-29394",
+"group": "Other common fish"
+},
+{
+"k": "pollock_alaska",
+"name": "Alaska pollock",
+"sci": "Gadus chalcogrammus",
+"id": "Fis-1918",
+"group": "Other common fish"
+},
+{
+"k": "herring_atlantic",
+"name": "Atlantic herring",
+"sci": "Clupea harengus",
+"id": "Fis-29344",
+"group": "Other common fish"
+},
+{
+"k": "mackerel_atlantic",
+"name": "Atlantic mackerel",
+"sci": "Scomber scombrus",
+"id": "Fis-29508",
+"group": "Other common fish"
+},
+{
+"k": "anchoveta",
+"name": "Peruvian anchoveta",
+"sci": "Engraulis ringens",
+"id": "Fis-29372",
+"group": "Other common fish"
+},
+{
+"k": "swordfish",
+"name": "Swordfish",
+"sci": "Xiphias gladius",
+"id": "Fis-29576",
+"group": "Other common fish"
+}
+]
