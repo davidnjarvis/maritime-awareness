@@ -30,6 +30,12 @@ Maritime Awareness Payload, with the ISS ground track and its AIS radio horizon.
   only the squares a shape touches)
 * *Traffic density* panel (☰ on phones): a heat map per ship type over the whole data set, with fishing split into active,
   not making way and making way (`lib/density.js`, `data/d/`, one small file per type, loaded when checked)
+* *Fish populations* panel (☰ on phones): where 21 common species (halibut, salmon, tunas, cod and more) are likely to live,
+  from AquaMaps; pick one or several (`lib/fish.js`, `data/fish/`, one small file per species, loaded when switched on)
+* *Story* button: a narrated tour in four chapters (the data, finds, problems, uses) that flies the globe from stop to stop,
+  with Back, Next and Exit (`lib/guide.js`, text in `lib/story.js`)
+* *Getting started* button: walks through each control, frames it and shows what it does (`lib/guide.js`). Neither opens by
+  itself, both load only when pressed, and on Exit the viewer goes back to how it was
 * *EEZ boundaries* menu (☰ on phones): one switch for all exclusive economic zones, a switch per country (with
   search, all/none and "only"), and *Highlight ships inside the EEZs shown*, which grays out the ships outside
   them and makes the legend count only the ships inside (`data/eez.js`, loaded when first used)
@@ -108,7 +114,7 @@ then open <http://localhost:8000/>.
 
 The code is under the [MIT license](LICENSE). The data, images, map tiles and texts are **not**: each has its own terms, listed in
 [DATA-LICENSES.md](DATA-LICENSES.md). In short: the coastline and predicted routes are ODbL (© OpenStreetMap contributors), the EEZ
-boundaries CC BY 4.0 (Flanders Marine Institute), the satellite view non-commercial only (EOX, CC BY-NC-SA 4.0), and no
+boundaries CC BY 4.0 (Flanders Marine Institute), the fish maps non-commercial only (AquaMaps, CC BY-NC 3.0), the satellite view non-commercial only (EOX, CC BY-NC-SA 4.0), and no
 license is given for the GLASS ship and spectrum data.
 
 ## Credits
@@ -120,6 +126,7 @@ ISS position: NASA Johnson Space Center, Space Radiation Analysis Group (E. Semo
 Ship and spectrum data: received by the GLASS payload on the ISS, 2016–17; decoded, cleaned and published by David Jarvis. Flag countries: ITU, Table of Maritime Identification Digits. Watchlist: US Treasury OFAC SDN list (US government work). Photo of the hardware on the ISS: NASA, iss048e045369. Photo of the COLAIS antenna: ESA. Photo of the front panel: courtesy of David Jarvis.
 Predicted stretches (sea routes, on by default; hide with the "Sea routes" toggle): routed on the site's own coastline (© OpenStreetMap contributors), with open-sea parts from searoute-py / Marnet network (Eurostat SeaRoute); estimates, not recorded data.
 Shipping lanes: Benden, P. (2022), Global Shipping Lanes, https://doi.org/10.5281/zenodo.6361763 (its author names three different licenses, the strictest CC BY-NC 4.0; see DATA-LICENSES.md), from the CIA Map of the World's Oceans (2012). Chokepoints: U.S. EIA. Insights place names: Natural Earth (public domain).
+Fish populations: Kaschner, K., Kesner-Reyes, K., Garilao, C., Segschneider, J., Rius-Barile, J., Rees, T., & Froese, R. (2019, October), AquaMaps: Predicted range maps for aquatic species, https://www.aquamaps.org (CC BY-NC 3.0, non-commercial).
 EEZ boundaries: Flanders Marine Institute (2023), Maritime Boundaries Geodatabase: Exclusive Economic Zones (200NM), version 12, https://www.marineregions.org/, https://doi.org/10.14284/632 (CC BY 4.0); simplified for display; no legal value.
 
 ## Spectrum survey names

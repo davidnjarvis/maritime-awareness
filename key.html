@@ -29,11 +29,13 @@
 <li><a href="#watch">Watchlist: pirate, poaching (IUU), sanctioned and dark vessels</a></li>
 <li><a href="#geofence">Geofence search: draw, filter, save, share</a></li>
 <li><a href="#density">Traffic density (heat map)</a></li>
+<li><a href="#fish">Fish populations</a></li>
 <li><a href="#insights">Insights panel</a></li>
 <li><a href="#timeline">Timeline bar colors</a></li>
 <li><a href="#iss">ISS, its track and its footprint</a></li>
 <li><a href="#surveys">Spectrum surveys, waterfalls and bands</a></li>
 <li><a href="#controls">Display options and compass</a></li>
+<li><a href="#story">Story and Getting started</a></li>
 <li><a href="#keyboard">Keyboard controls</a></li>
 <li><a href="#credits">Credits panel and page</a></li>
 <li><a href="#record">Recording a clip</a></li>
@@ -251,6 +253,14 @@
 <li><span class="unc">Limit</span> The fishing split is a rule of thumb on speed and course, not a record of fishing. Boats that are too small to carry AIS, or that have it switched off, are missing. So are most pleasure boats.</li>
 </ul>
 
+<h2 id="fish">Fish populations</h2>
+<p><span class="bar kbar" style="background:linear-gradient(90deg,rgb(20,92,110),rgb(30,160,140) 45%,rgb(120,220,120) 75%,rgb(235,255,170));height:10px;width:46px"></span> The <i>Fish populations</i> panel colors the sea where a species is likely to live, from dark teal (unlikely) to pale yellow-green (very likely). Pick one or several of 21 common species: halibut, salmon, tunas, cod and others. With several, each square shows the highest value among them. The squares are half a degree wide. The species you check are listed with links to their source maps.</p>
+<ul>
+<li><b>Source:</b> <a href="https://www.aquamaps.org" target="_blank" rel="noopener">https://www.aquamaps.org</a>: Kaschner, K., Kesner-Reyes, K., Garilao, C., Segschneider, J., Rius-Barile, J., Rees, T., & Froese, R. (2019, October), <i>AquaMaps: Predicted range maps for aquatic species</i>, <a href="https://creativecommons.org/licenses/by-nc/3.0/" target="_blank" rel="noopener">CC BY-NC 3.0</a> (non-commercial).</li>
+<li><span class="unc">Limit</span> <b>A computer model, not a count of fish.</b> AquaMaps predicts how well the conditions in each square suit a species. It does not say how many fish there are, or that any were there in 2016–17.</li>
+<li><span class="unc">Limit</span> Only sea squares in the species' native range are shown.</li>
+</ul>
+
 <h2 id="insights">Insights panel</h2>
 <p>Findings mined from the data (<code>scripts/build_insights.py</code>). Clicking an item flies the globe to that place and time. Each tab says how it was worked out:</p>
 <ul>
@@ -303,9 +313,12 @@
 <dt><svg class="kx" width="46" height="20" viewBox="0 0 46 20" role="img" aria-label="dark night side and thin amber terminator line"><title>dark night side and thin amber terminator line</title><rect width="46" height="20" rx="4" fill="#0f2240"/><rect x="23" y="0" width="23" height="20" fill="#000814" opacity=".55"/><line x1="23" y1="0" x2="23" y2="20" stroke="#ffd27a" stroke-width=".8" opacity=".45"/></svg> Day–night</dt><dd>Shades the side of the Earth in darkness at the time shown. The shading deepens in steps through civil, nautical and astronomical twilight (sun 6°, 12° and 18° below the horizon), and a thin gold line marks the terminator, where the sun is on the horizon. Off by default on the Map and Satellite surfaces. On the Earth surface it is on, and shows real sunlight and city lights instead.</dd>
 <dt>ISS / Follow ISS / Auto-rotate</dt><dd>Show the station, keep it centered, or slowly spin the globe.</dd>
 <dt>Find ship</dt><dd>Search by name, MMSI, IMO number or call sign; picking a result jumps to the ship.</dd>
-<dt>Panels on a computer</dt><dd>Every dropdown panel is in the right-hand column: <i>Vessel type</i>, <i>Geofence search</i>, <i>Traffic density</i>, <i>GLASS Data Log</i>, <i>Spectrum surveys</i>, <i>Map details</i>, <i>Shipping lanes</i>, <i>EEZ boundaries</i> and <i>Watchlist</i>. Only one is open at a time, so the open one gets the full height of the window; opening another closes it, and the closed ones shrink to slim title rows. <i>Find ship</i> is top left, with the <i>Satellite</i>/<i>Map</i> button, <i>Insights</i> and the zoom buttons under it. The survey waterfall and a selected ship's card appear just left of the right-hand column.</dd>
-<dt>On phones</dt><dd>The filters, search, geofence search, traffic density, surveys, Data Log, map details, shipping lanes, EEZs and watchlist are in the ☰ menu; ? shows a short help.</dd>
+<dt>Panels on a computer</dt><dd>Every dropdown panel is in the right-hand column: <i>Vessel type</i>, <i>Geofence search</i>, <i>Traffic density</i>, <i>Fish populations</i>, <i>GLASS Data Log</i>, <i>Spectrum surveys</i>, <i>Map details</i>, <i>Shipping lanes</i>, <i>EEZ boundaries</i> and <i>Watchlist</i>. Only one is open at a time, so the open one gets the full height of the window; opening another closes it, and the closed ones shrink to slim title rows. <i>Find ship</i> is top left, with the <i>Satellite</i>/<i>Map</i> button, <i>Insights</i> and the zoom buttons under it. The survey waterfall and a selected ship's card appear just left of the right-hand column.</dd>
+<dt>On phones</dt><dd>The filters, search, geofence search, traffic density, fish populations, surveys, Data Log, map details, shipping lanes, EEZs and watchlist are in the ☰ menu; ? shows a short help.</dd>
 </dl>
+
+<h2 id="story">Story and Getting started</h2>
+<p><b>Story</b> is a guided tour in four chapters: the data, finds, problems and uses. The globe flies from stop to stop, and each stop names its sources. <b>Getting started</b> walks through the controls one by one: a yellow frame marks the control while the globe shows what it does. Both open only when you press their button. <i>Exit</i> puts the viewer back to how you had it. <i>Read aloud</i> appears in the story when your device has an English voice of its own; the text is not sent anywhere.</p>
 
 <h2 id="keyboard">Keyboard controls</h2>
 <table>
@@ -316,6 +329,7 @@
 <tr><td>On the timeline (Tab to it)</td><td>← → one hour, with Shift one day; Page Up and Page Down one week; Home and End the start and the end</td></tr>
 <tr><td>In <i>Find ship</i></td><td>↑ ↓ choose a result, Enter opens it, Esc clears the search</td></tr>
 <tr><td>Esc</td><td>Closes the ship card or the credits panel</td></tr>
+<tr><td>In <i>Story</i> and <i>Getting started</i></td><td>← → back and next, Esc exits</td></tr>
 <tr><td>While drawing a geofence</td><td>Enter finishes, Backspace takes back the last corner, Esc cancels. Drawing itself needs a mouse or a finger; <i>Type corners</i> does the same with the keyboard</td></tr>
 </table>
 

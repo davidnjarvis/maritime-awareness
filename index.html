@@ -50,7 +50,7 @@
   html:not(.phone) #wf:not(.pop){right:274px;top:12px;max-height:calc(100% - 24px);overflow-y:auto}
   /* computers: every menu panel is in the right-hand column, so the map buttons sit top left, under Find ship */
   html:not(.phone) #layerBtn{right:auto;left:12px;top:74px} html:not(.phone) #insBtn{right:auto;left:12px;top:144px}
-  html:not(.phone):has(#results > *) :is(#layerBtn,#insBtn,#zoombox){transform:translateX(260px)}   /* beside the search results, not on top of them */
+  html:not(.phone):has(#results > *) :is(#layerBtn,#insBtn,#storyBtn,#guideBtn,#zoombox){transform:translateX(260px)}   /* beside the search results, not on top of them */
   html:not(.phone) #zoombox{right:auto;left:82px;top:74px} html:not(.phone) #insPanel{right:auto;left:124px;top:74px}
   html:not(.phone) #info{right:274px;max-width:calc(100% - 560px);max-height:calc(100% - 24px);overflow-y:auto}
   #rightcol #surveys:not(.collapsed){overflow-y:auto} #rightcol #svList{overflow:visible;flex:none}
@@ -186,7 +186,7 @@
   #credPanel.open{display:block} #credPanel a{color:var(--accent)} #credPanel h2{font-size:13px;margin:10px 0 2px} #credPanel ul{margin:0;padding-left:18px} #credPanel li{margin:3px 0} #credPanel p{margin:4px 0} #credPanel .foot{color:var(--muted)}
   #credClose{position:sticky;top:0;float:right;background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:6px;min-width:30px;min-height:30px;cursor:pointer}
   .cr{color:var(--muted);font-size:10.5px;line-height:1.35;margin-top:6px} .cr a{color:var(--accent)} #legend.collapsed .cr,#surveys.collapsed .cr{display:none}
-  #attrib .full{display:none} #stage.sat.eox #attrib .full.im,#stage.earth #attrib .full.ea,#stage.clouds #attrib .full.cl,#stage.charts #attrib .full.ch{display:inline}
+  #attrib .full{display:none} #stage.sat.eox #attrib .full.im,#stage.earth #attrib .full.ea,#stage.clouds #attrib .full.cl,#stage.charts #attrib .full.ch,#stage.fish #attrib .full.fi{display:inline}
   #starthint{position:absolute;left:50%;top:12px;transform:translateX(-50%);color:var(--muted);background:rgba(18,27,46,.8);border:1px solid var(--line);border-radius:6px;padding:5px 12px;font-size:12.5px;pointer-events:none;transition:opacity .6s}
   #legend h3{cursor:pointer;user-select:none}
   #legend.collapsed #legendItems,#legend.collapsed #stats{display:none}
@@ -252,10 +252,10 @@
   #wlList{display:flex;flex-direction:column;gap:1px;max-height:30vh;min-height:0;overflow-y:auto;border:1px solid var(--line);border-radius:5px;padding:2px} #wlList:empty{display:none}
   #wlList .wr{padding:3px 5px;border-radius:4px;cursor:pointer;line-height:1.3} #wlList .wr:hover,#wlList .wr.on{background:#1c2a45}
   #wlList .wr b{font-weight:600} #wlList .tg{display:inline-block;font-size:10px;border-radius:3px;padding:0 4px;margin-right:3px;border:1px solid}
-  #fence,#dens{background:rgba(18,27,46,.88);border:1px solid var(--line);border-radius:8px;padding:8px 10px;backdrop-filter:blur(3px);flex:0 1 auto;min-height:0;display:flex;flex-direction:column}
-  #fence.collapsed,#dens.collapsed{flex:none} #fence h3,#dens h3{cursor:pointer;user-select:none;margin:0;flex:none} #fence.collapsed #gfBody,#dens.collapsed #dnBody{display:none}
-  #gfBody,#dnBody{margin-top:6px;font-size:12px;display:flex;flex-direction:column;gap:6px;overflow-y:auto;min-height:0} #gfBody>*,#dnBody>*{flex:none}
-  html.phone #menuBody #fence,html.phone #menuBody #dens{background:#0f1729;backdrop-filter:none;font-size:13px} html.phone #gfBody,html.phone #dnBody{font-size:13px;overflow:visible}
+  #fence,#dens,#fish{background:rgba(18,27,46,.88);border:1px solid var(--line);border-radius:8px;padding:8px 10px;backdrop-filter:blur(3px);flex:0 1 auto;min-height:0;display:flex;flex-direction:column}
+  #fence.collapsed,#dens.collapsed,#fish.collapsed{flex:none} #fence h3,#dens h3,#fish h3{cursor:pointer;user-select:none;margin:0;flex:none} #fence.collapsed #gfBody,#dens.collapsed #dnBody,#fish.collapsed #fiBody{display:none}
+  #gfBody,#dnBody,#fiBody{margin-top:6px;font-size:12px;display:flex;flex-direction:column;gap:6px;overflow-y:auto;min-height:0} #gfBody>*,#dnBody>*,#fiBody>*{flex:none}
+  html.phone #menuBody #fence,html.phone #menuBody #dens,html.phone #menuBody #fish{background:#0f1729;backdrop-filter:none;font-size:13px} html.phone #gfBody,html.phone #dnBody,html.phone #fiBody{font-size:13px;overflow:visible}
   #rightcol #watch:not(.collapsed){flex:1 1 auto} #rightcol #wlBody{min-height:0;flex:1 1 auto} #rightcol #wlList{max-height:none;min-height:80px;flex:1 1 auto}
   #mapd{background:rgba(18,27,46,.88);border:1px solid var(--line);border-radius:8px;padding:8px 10px;backdrop-filter:blur(3px);flex:0 1 auto;min-height:0;display:flex;flex-direction:column}
   #mapd.collapsed{flex:none} #mapd h3{cursor:pointer;user-select:none;margin:0;flex:none} #mapd.collapsed #mdBody{display:none}
@@ -265,6 +265,9 @@
   html.phone #menuBody #mapd{background:#0f1729;backdrop-filter:none;font-size:13px} html.phone #mdBody{font-size:13px;gap:10px}
   html.phone #menuBody #watch{background:#0f1729;backdrop-filter:none;font-size:13px} html.phone #wlList{max-height:40vh} html.phone #wlList .wr{padding:6px 5px}
   #insBtn{position:absolute;top:82px;right:54px;width:62px;padding:5px 0;font-size:11.5px;font-weight:600;z-index:4;border-radius:7px;background:rgba(18,27,46,.9)}
+  #storyBtn,#guideBtn{position:absolute;right:54px;width:62px;padding:5px 0;font-size:11.5px;line-height:1.2;font-weight:600;z-index:4;border-radius:7px;background:rgba(18,27,46,.9)}
+  html:not(.phone) #storyBtn{right:auto;left:12px;top:176px} html:not(.phone) #guideBtn{right:auto;left:12px;top:208px}
+  html.phone #storyBtn{right:52px;top:102px;width:56px;font-size:11px} html.phone #guideBtn{right:52px;top:134px;width:56px;font-size:11px}
   #insBtn.on{background:var(--accent);color:#04121f;border-color:var(--accent)}
   #insPanel{position:absolute;right:124px;top:12px;width:350px;max-height:min(calc(100% - 24px),max(62%,420px));z-index:7;display:none;flex-direction:column;background:rgba(14,21,38,.96);border:1px solid var(--line);border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.5);font-size:12px}
   #insPanel.open{display:flex}
@@ -356,6 +359,7 @@ document.documentElement.classList.toggle('phone',PHONE_MQ.matches);
       <div id="legend"><h3 id="legendHead" class="kb" role="button" tabindex="0" aria-expanded="false">Vessel type <span id="legendArrow">▾</span></h3><div id="legendAll"><a id="catAll" class="kb" role="button" tabindex="0">show all</a><a id="catNone" class="kb" role="button" tabindex="0">hide all</a></div><div id="legendItems"></div><div id="stats"></div><div class="cr">Ships: received by the GLASS payload, 2016–17. Flag countries: ITU.</div></div>
       <div id="fence" class="collapsed"><h3 id="gfHead" class="kb" role="button" tabindex="0" aria-expanded="false">Geofence search <span id="gfSaved"></span><span id="gfArrow">▸</span></h3><div id="gfBody">Loading…</div></div>
       <div id="dens" class="collapsed"><h3 id="dnHead" class="kb" role="button" tabindex="0" aria-expanded="false">Traffic density <span id="dnArrow">▸</span></h3><div id="dnBody">Loading…</div></div>
+      <div id="fish" class="collapsed"><h3 id="fiHead" class="kb" role="button" tabindex="0" aria-expanded="false">Fish populations <span id="fiArrow">▸</span></h3><div id="fiBody">Loading…</div></div>
       <div id="dlog" class="collapsed"><h3 id="dlHead" class="kb" role="button" tabindex="0" aria-expanded="false">GLASS Data Log <span id="dlArrow">▸</span></h3><div id="dlBody">
         <div id="dlNote"></div>
         <label title="Positions in the GLASS Data Log that carry no ship ID, drawn as small squares that fade over the chosen window"><input type="checkbox" id="unid"> Unidentified positions</label>
@@ -413,7 +417,7 @@ document.documentElement.classList.toggle('phone',PHONE_MQ.matches);
     </div>
     <div id="help">Drag to move · scroll or +/− to zoom · right-drag or Shift-drag to turn, compass = north up · double-click to zoom there · click a ship for its track · search by name, MMSI, IMO or call sign · Space = play/pause</div>
     <div id="gapnote"></div>
-    <div id="attrib"><span class="full cl">Clouds: NASA GIBS, VIIRS / Suomi NPP · </span><span class="full ea">Earth: <a href="https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api" target="_blank" rel="noopener">NASA GIBS</a> (Blue Marble, Black Marble) · </span><span class="full im">Imagery: <a href="https://cloudless.eox.at" target="_blank" rel="noopener">EOxCloudless https://cloudless.eox.at</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024), <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>, via <a href="https://maps.eox.at" target="_blank" rel="noopener">EOX::Maps</a> · backdrop: NASA Blue Marble · </span><span class="full ch">Sea marks © <a href="https://www.openseamap.org/" target="_blank" rel="noopener">OpenSeaMap</a>, <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener">CC BY-SA 2.0</a><span id="atNoaa"> · charts: <a href="https://nauticalcharts.noaa.gov/" target="_blank" rel="noopener">NOAA Office of Coast Survey</a></span> · not for navigation · </span><span id="atMap">Ships: GLASS · ISS: NASA · Map © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a></span> · <a id="credBtn" href="credits.html" title="Credits for all data, maps and images">All credits</a></div>
+    <div id="attrib"><span class="full fi">Fish ranges: <a href="https://www.aquamaps.org" target="_blank" rel="noopener">AquaMaps</a> (modeled), <a href="https://creativecommons.org/licenses/by-nc/3.0/" target="_blank" rel="noopener">CC BY-NC 3.0</a> · </span><span class="full cl">Clouds: NASA GIBS, VIIRS / Suomi NPP · </span><span class="full ea">Earth: <a href="https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api" target="_blank" rel="noopener">NASA GIBS</a> (Blue Marble, Black Marble) · </span><span class="full im">Imagery: <a href="https://cloudless.eox.at" target="_blank" rel="noopener">EOxCloudless https://cloudless.eox.at</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024), <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>, via <a href="https://maps.eox.at" target="_blank" rel="noopener">EOX::Maps</a> · backdrop: NASA Blue Marble · </span><span class="full ch">Sea marks © <a href="https://www.openseamap.org/" target="_blank" rel="noopener">OpenSeaMap</a>, <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener">CC BY-SA 2.0</a><span id="atNoaa"> · charts: <a href="https://nauticalcharts.noaa.gov/" target="_blank" rel="noopener">NOAA Office of Coast Survey</a></span> · not for navigation · </span><span id="atMap">Ships: GLASS · ISS: NASA · Map © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a></span> · <a id="credBtn" href="credits.html" title="Credits for all data, maps and images">All credits</a></div>
     <div id="credPanel" role="dialog" aria-label="Credits"><button class="x" id="credClose" aria-label="Close">✕</button><div id="credBody" tabindex="-1"></div></div>
     <div id="starthint">Press ▶ Play to start</div>
     <div id="tip"></div>
@@ -421,6 +425,8 @@ document.documentElement.classList.toggle('phone',PHONE_MQ.matches);
     <div id="wf" role="region" aria-label="Spectrum survey waterfall"><div id="wfHead"><b id="wfTitle"></b><button id="wfStoryBtn" hidden title="Read this recording's story">Story</button><button id="wfPop" title="Pop out: a larger window you can move and resize, with a sharper waterfall" aria-label="Pop out the waterfall">⧉</button><button id="wfClose" title="Exit the survey (closes the ribbon and waterfall and restores playback)" aria-label="Exit survey">✕</button></div><div id="wfTools">show last <select id="wfSpan"><option value="15">15 s</option><option value="30">30 s</option><option value="60" selected>60 s</option><option value="120">2 min</option><option value="300">5 min</option></select><span id="wfRes"></span></div><div id="wfRead"></div><canvas id="wfc"></canvas></div>
     <button id="svExit" title="Leave the survey: restores playback speed, Follow ISS and gap skipping, and closes the waterfall">⏏ Exit survey</button>
     <button id="insBtn" title="Insights: findings mined from the data (dark ships, signal clashes, busiest lanes)" aria-label="Insights">Insights</button>
+    <button id="storyBtn" title="Story mode: a guided tour of what GLASS collected, what turned up, what went wrong and what it could be good for">Story</button>
+    <button id="guideBtn" title="Getting started: a walk through each feature, shown on the screen">Getting started</button>
     <div id="insPanel" role="dialog" aria-label="Insights"><div id="insHead"><b>Insights</b><div id="insTabs"><button data-t="dark" class="on">Dark ships</button><button data-t="clash">Signal clashes</button><button data-t="lanes">Busiest lanes</button></div><button id="insMin" class="ib" title="Shrink the panel">▾</button><button class="x" id="insClose" aria-label="Close insights">✕</button></div><div id="insBody"></div></div>
     <div id="aboutPop" role="dialog" aria-label="About this data"><button class="x" id="aboutClose" aria-label="Close">✕</button><div id="aboutBody"></div></div>
     <div id="menuPanel" role="dialog" aria-label="Filters, search and display options"><div id="menuHead"><b>Ships &amp; display</b><button class="x" id="menuClose" aria-label="Close">✕</button></div><div id="menuBody"></div></div>
@@ -524,7 +530,7 @@ const CATS=D.categories, catColor=CATS.map(c=>COLORS[c]||"#ccc"), catOn=CATS.map
 const HIST=Uint32Array.from(M.hist), NH=HIST.length;
 
 // ---------- geofence search (lib/geofence.js) and traffic density layer (lib/density.js): their code is loaded on first use. GF, DN: what the drawing code here needs to know
-const GF={on:false,done:-1e9,hit:null,col:[],gray:false,draw:null,mod:null,count(){ let n=0; try{ n=JSON.parse(localStorage.getItem('glass.geofences.v1')||'{"s":[]}').s.length; }catch(e){} document.getElementById('gfSaved').textContent=n?`(${n} saved) `:''; }}, DN={on:false,draw:null,mod:null};
+const GF={on:false,done:-1e9,hit:null,col:[],gray:false,draw:null,mod:null,count(){ let n=0; try{ n=JSON.parse(localStorage.getItem('glass.geofences.v1')||'{"s":[]}').s.length; }catch(e){} document.getElementById('gfSaved').textContent=n?`(${n} saved) `:''; }}, DN={on:false,draw:null,mod:null}, FI={on:false,draw:null,mod:null};   // FI: the fish layer (lib/fish.js)
 GF.count();
 // ---------- state
 const S={t:M.tStart+6*3600, playing:false, speed:3600, persist:0, trail:21600, night:false, iss:true, follow:false, spin:false, infoMin:false, hollow:false, started:false, sea:true,
@@ -806,9 +812,9 @@ function satActive(){ return (S.surface==='sat' && SAT.ready && SAT.gl) || earth
 function drawBase(){
   makeProjection(); makeLandPath();
   bctx.clearRect(0,0,W,H);
-  { const on=satActive()||cloudsOn(), over=!satActive(), next=over?ships:base; satc.style.display=on?'block':'none'; if(satc.nextElementSibling!==next) stage.insertBefore(satc,next); stage.classList.toggle('clouds',!!cloudsOn()); }   /* clouds alone lie over the plain map */ const ea=!!earthActive(); stage.classList.toggle('sat',!!satActive()); stage.classList.toggle('earth',ea); stage.classList.toggle('sky',ea&&S.proj==='globe');
+  { const on=satActive()||cloudsOn(), over=!satActive(), next=over?ships:base; satc.style.display=on?'block':'none'; if(satc.nextElementSibling!==next) stage.insertBefore(satc,next); stage.classList.toggle('clouds',!!cloudsOn()); }   /* clouds alone lie over the plain map */ const ea=!!earthActive(); stage.classList.toggle('sat',!!satActive()); stage.classList.toggle('fish',FI.on); stage.classList.toggle('earth',ea); stage.classList.toggle('sky',ea&&S.proj==='globe');
   if(satActive()){
-    renderSat(); if(DN.draw) DN.draw(bctx);
+    renderSat(); if(DN.draw) DN.draw(bctx); if(FI.draw) FI.draw(bctx);
     bctx.beginPath(); path(grat); bctx.strokeStyle=ea?'rgba(255,255,255,.06)':'rgba(255,255,255,.10)'; bctx.lineWidth=.6; bctx.stroke();
     if(ea) GEO.drawCoast(bctx);
     if(!GEO.drawLines(bctx,true)){ bctx.beginPath(); lpath(borders); bctx.strokeStyle='rgba(255,255,255,.22)'; bctx.lineWidth=.5; bctx.stroke(); }
@@ -823,7 +829,7 @@ function drawBase(){
   if(!GEO.drawMap(bctx)){   // world view: Natural Earth 1:50m shapes; closer in, lib/geomap.js draws finer coastlines
   bctx.beginPath(); lpath(land); bctx.fillStyle='#24344f'; bctx.fill(); bctx.strokeStyle='#3b5276'; bctx.lineWidth=.6; bctx.stroke();
   if(GEO.world()){ bctx.beginPath(); lpath(GEO.world()); bctx.fillStyle='#0f2240'; bctx.fill(); } }
-  if(DN.draw) DN.draw(bctx);
+  if(DN.draw) DN.draw(bctx); if(FI.draw) FI.draw(bctx);
   if(!GEO.drawLines(bctx,false)){ bctx.beginPath(); lpath(borders); bctx.strokeStyle='rgba(140,165,205,.25)'; bctx.lineWidth=.5; bctx.stroke(); }
   GEO.drawCharts(bctx);
   bctx.beginPath(); path(sphere); bctx.strokeStyle='#36507a'; bctx.lineWidth=1; bctx.stroke();
@@ -1460,7 +1466,7 @@ const svTip=r=>`Original name: ${r.label} · folder ${r.folder} · ${svDur(r.sec
 svList.innerHTML=SURV.map(r=>`<div class="sv" data-id="${r.id}" title="${esc(svTip(r))}"><span class="lv">${svLevelTxt(r)}</span><b class="kb" role="button" tabindex="0" aria-label="${esc(`Play survey ${svFmt(r.t0)} UTC, ${r.area||r.label}`)}">${svFmt(r.t0)}</b><br><span class="m">${esc(r.area||r.label)}<br>${svRange(r)} · ${svDur(r.seconds)}</span>${r.story?`<br><a class="stl kb" data-story="${r.id}" role="button" tabindex="0">Read the story ›</a>`:''}${r.analysis?`<br><a class="anl" href="${esc(r.analysis.page)}" target="_blank" rel="noopener">Click for detailed analysis ›</a>`:''}</div>`).join('');   // band, how long it ran; the story shows on the picked row
 el('svNote').textContent=SURV.length?`${SURV.length} recordings. Pick one to jump to its ISS pass at real-time speed. Levels: median AIS channel A / B above the noise floor.`:'No survey data found (data/surveys/index.js).';
 // right-hand column: one panel open at a time on desktop, so the open one gets the column's whole height
-function rcSolo(keep){ if(isPhone()) return; for(const [id,f] of [['legend',()=>setLegend(false)],['fence',()=>setFence(false)],['dens',()=>setDens(false)],['dlog',()=>setDlog(false)],['surveys',()=>setSurveys(false)],['mapd',()=>setMapd(false)],['lanes',()=>setLanes(false)],['eez',()=>setEEZ(false)],['watch',()=>setWatch(false)]]) if(id!==keep && !el(id).classList.contains('collapsed')) f(); }
+function rcSolo(keep){ if(isPhone()) return; for(const [id,f] of [['legend',()=>setLegend(false)],['fence',()=>setFence(false)],['dens',()=>setDens(false)],['fish',()=>setFish(false)],['dlog',()=>setDlog(false)],['surveys',()=>setSurveys(false)],['mapd',()=>setMapd(false)],['lanes',()=>setLanes(false)],['eez',()=>setEEZ(false)],['watch',()=>setWatch(false)]]) if(id!==keep && !el(id).classList.contains('collapsed')) f(); }
 function setSurveys(open){ if(open) rcSolo('surveys'); el('surveys').classList.toggle('collapsed',!open); el('svArrow').textContent=open?'▾':'▸'; }
 function setMapd(open){ if(open) rcSolo('mapd'); el('mapd').classList.toggle('collapsed',!open); el('mdArrow').textContent=open?'▾':'▸'; }
 el('mdHead').onclick=()=>setMapd(el('mapd').classList.contains('collapsed'));
@@ -1662,12 +1668,12 @@ el('legendHead').onclick=()=>setLegend(el('legend').classList.contains('collapse
 if(window.innerWidth<=700 && !isPhone()) setLegend(false);
 // ---------- phone layout: slim header with an (?) button, one bottom bar, filters/search/options in a ☰ sheet
 function isPhone(){ return document.documentElement.classList.contains('phone'); }
-const homes={}; for(const id of ['legend','search','fence','dens','surveys','dlog','mapd','lanes','eez','watch','optsRow']){ const n=el(id); homes[id]={parent:n.parentNode,next:n.nextSibling}; }
+const homes={}; for(const id of ['legend','search','fence','dens','fish','surveys','dlog','mapd','lanes','eez','watch','optsRow']){ const n=el(id); homes[id]={parent:n.parentNode,next:n.nextSibling}; }
 function setMenu(open){ el('menuPanel').classList.toggle('open',open); el('menuBtn').classList.toggle('primary',open); if(open){ setAbout(false); if(INS&&INS.open) setIns(false); } }
 function setAbout(open){ el('aboutPop').classList.toggle('open',open);
   if(open){ el('aboutBody').innerHTML=`<b>About this data</b><p>${el('subtitle').textContent}</p><p>Drag to move · pinch or +/− to zoom · twist two fingers to turn, tap the compass for north up · double-tap to zoom there · tap a ship for its track · ☰ for vessel filters, ship search and display options.</p><p><a href="about.html" target="_blank" rel="noopener">About the payload</a> · <a href="report.html" target="_blank" rel="noopener">Survey report</a> · <a href="key.html" target="_blank" rel="noopener">Key / glossary</a> · <a href="profile.html" target="_blank" rel="noopener">About David Jarvis</a> · <a href="credits.html" target="_blank" rel="noopener">Credits</a></p><p style="font-size:12px;opacity:.85"><a href="https://github.com/davidnjarvis/maritime-awareness/blob/main/LICENSE" target="_blank" rel="noopener">Code: MIT</a> · <a href="https://github.com/davidnjarvis/maritime-awareness/blob/main/DATA-LICENSES.md" target="_blank" rel="noopener">Data and images: own terms</a> · © 2026 <a href="https://www.linkedin.com/in/davidnjarvis/" target="_blank" rel="noopener">David Jarvis</a></p>`; setMenu(false); } }
 function applyPhone(){ const ph=PHONE_MQ.matches; document.documentElement.classList.toggle('phone',ph);
-  for(const id of ['legend','search','fence','dens','surveys','dlog','mapd','lanes','eez','watch','optsRow']){ const n=el(id);
+  for(const id of ['legend','search','fence','dens','fish','surveys','dlog','mapd','lanes','eez','watch','optsRow']){ const n=el(id);
     if(ph) el('menuBody').appendChild(n); else homes[id].parent.insertBefore(n,homes[id].next); }
   if(ph){ setLegend(true); setSurveys(true); setDlog(true); setMapd(true); } else { setMenu(false); setAbout(false); rcSolo('legend'); }
   if(INS.d){ insPrep(); if(INS.open) insRender(); }
@@ -1684,12 +1690,12 @@ function placeRight(){ const rc=el('rightcol'), stg=el('stage'); if(!rc) return;
   const top=12;   // the map buttons are top left on a computer
   let bot=st.height-12; const at=el('attrib'); if(at.offsetParent!==null&&at.getBoundingClientRect().height) bot=Math.min(bot,at.getBoundingClientRect().top-st.top-6);
   const t=top+'px', mh=Math.max(80,bot-top)+'px'; if(rc.style.top!==t) rc.style.top=t; if(rc.style.maxHeight!==mh) rc.style.maxHeight=mh;
-  const open=['legend','fence','dens','dlog','surveys','mapd','lanes','eez','watch'].some(id=>!el(id).classList.contains('collapsed'));
+  const open=['legend','fence','dens','fish','dlog','surveys','mapd','lanes','eez','watch'].some(id=>!el(id).classList.contains('collapsed'));
   stg.classList.toggle('rcOpen',open);
   const v=Math.round(rc.getBoundingClientRect().bottom-st.top+8)+'px'; if(stg.style.getPropertyValue('--rcb')!==v) stg.style.setProperty('--rcb',v); }
 { const ro=new ResizeObserver(()=>placeRight()); for(const id of ['stage','rightcol','attrib']) ro.observe(el(id));
-  const aria=()=>{ for(const [id,h] of [['legend','legendHead'],['fence','gfHead'],['dens','dnHead'],['dlog','dlHead'],['surveys','svHead'],['mapd','mdHead'],['lanes','lnHead'],['eez','ezHead'],['watch','wlHead']]) el(h).setAttribute('aria-expanded',!el(id).classList.contains('collapsed')); }; aria();
-  const mo=new MutationObserver(()=>{ placeRight(); aria(); }); for(const id of ['legend','fence','dens','dlog','surveys','mapd','lanes','eez','watch']) mo.observe(el(id),{attributes:true,attributeFilter:['class']});
+  const aria=()=>{ for(const [id,h] of [['legend','legendHead'],['fence','gfHead'],['dens','dnHead'],['fish','fiHead'],['dlog','dlHead'],['surveys','svHead'],['mapd','mdHead'],['lanes','lnHead'],['eez','ezHead'],['watch','wlHead']]) el(h).setAttribute('aria-expanded',!el(id).classList.contains('collapsed')); }; aria();
+  const mo=new MutationObserver(()=>{ placeRight(); aria(); }); for(const id of ['legend','fence','dens','fish','dlog','surveys','mapd','lanes','eez','watch']) mo.observe(el(id),{attributes:true,attributeFilter:['class']});
   window.addEventListener('resize',placeRight); placeRight(); }
 el('menuBtn').onclick=()=>setMenu(!el('menuPanel').classList.contains('open'));
 el('menuClose').onclick=()=>setMenu(false);
@@ -1698,7 +1704,7 @@ let credText='';
 function setCredits(open){ el('credPanel').classList.toggle('open',open); if(!open) return; setAbout(false); setMenu(false);
   const show=h=>{ el('credBody').innerHTML=h; el('credPanel').scrollTop=0; el('credBody').focus({preventScroll:true}); };
   if(credText) return show(credText);
-  show('Loading…'); fetch('credits.html?v=202612282300').then(r=>{ if(!r.ok) throw 0; return r.text(); }).then(t=>{ const c=new DOMParser().parseFromString(t,'text/html').getElementById('credits');
+  show('Loading…'); fetch('credits.html?v=202701011200').then(r=>{ if(!r.ok) throw 0; return r.text(); }).then(t=>{ const c=new DOMParser().parseFromString(t,'text/html').getElementById('credits');
     c.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id')); credText='<b>Credits</b>'+c.innerHTML; show(credText); }).catch(()=>show('<a href="credits.html" target="_blank" rel="noopener">Open the credits page</a>')); }
 el('credBtn').onclick=e=>{ if(e.ctrlKey||e.metaKey||e.shiftKey) return; e.preventDefault(); setCredits(!el('credPanel').classList.contains('open')); };
 el('credClose').onclick=()=>{ setCredits(false); el('credBtn').focus({preventScroll:true}); };
@@ -2139,6 +2145,7 @@ function composeTo(x,w,h){
   x.fillStyle='#ffffff'; x.fillText(txt,pad*0.6+pad,h-pad*0.6-pad*0.8-fs*0.12);
   { const g=GEO.parts(), cr=['Ships: GLASS · ISS: NASA · Map © OpenStreetMap contributors, Natural Earth'];
     if(LN.on) cr.unshift('Shipping lanes: Benden 2022 (CC BY-NC 4.0)');
+    if(FI.on) cr.unshift('Fish ranges: AquaMaps (CC BY-NC 3.0)');
     if(EZ.on||el('wlZone').value) cr.unshift('EEZs: Flanders Marine Institute 2023 (CC BY 4.0)');
     if(g.charts) cr.unshift('Sea marks © OpenSeaMap (CC BY-SA 2.0)'+(g.noaa?', charts: NOAA':'')+', not for navigation');
     if(cl&&CL.shown) cr.unshift(`Clouds of ${CL.shown}: NASA GIBS, VIIRS / Suomi NPP`);
@@ -2436,15 +2443,22 @@ el('wlList').addEventListener('click',e=>{ const r=e.target.closest('.wr'); if(!
   startShips(); selectShip(it.i); flyTo(LON[k],LAT[k],Math.max(S.scale,4),tt); if(isPhone()) setMenu(false); }); });
 
 // ----- geofence search and traffic density: panels whose code and data are loaded when first opened
-const VAPI={S,GF,DN,el,esc,CATS,catColor,VTYPES,VM,NM,SHIPS,CATI,START,T,LAT,LON,SOG,SLT,NS,T0,tEnd,getBuf,cols,trackList,part,partOf,needNames,vmLoad,codeOf,flagOf,vmType,needTrack,startShips,setPlaying,isPhone,setMenu,toast,visible,requestDraw,
+const VAPI={S,GF,DN,FI,get INS(){ return INS; },get SV(){ return SV; },get EZ(){ return EZ; },ezRedo(){ ezGeo(); ezList(); baseDirty=true; requestDraw(); },stopFly(){ flyAnim++; },jsLoad,el,esc,CATS,catColor,VTYPES,VM,NM,SHIPS,CATI,START,T,LAT,LON,SOG,SLT,NS,T0,tEnd,getBuf,getJSON,cols,trackList,part,partOf,needNames,vmLoad,codeOf,flagOf,vmType,needTrack,startShips,setPlaying,isPhone,setMenu,toast,visible,requestDraw,
   selectShip:i=>selectShip(i), flyTo:(...a)=>flyTo(...a), redraw(){ baseDirty=true; requestDraw(); }, projection:()=>projection, path:()=>spath, W:()=>W, H:()=>H,
+  svPick,exitSurvey,storyClose,closeInfo,insRender:()=>insRender(),closeSheets(){ setMenu(false); setAbout(false); setCredits(false); }, load:{dens:()=>dnLoad(),fish:()=>fiLoad()},
   openPanel(){ if(isPhone()) setMenu(true); setFence(true); if(isPhone()) el('fence').scrollIntoView({block:'start'}); }};
 function modLoad(box,file,name,body){ return box.mod||(box.mod=jsLoad(file,name).then(f=>f(VAPI)).catch(e=>{ box.mod=null; console.warn(e); el(body).textContent='This part could not be loaded. Close and open it to try again.'; throw e; })); }
-const gfLoad=()=>modLoad(GF,'lib/geofence.js?v=202612282100','GEOFENCE','gfBody'), dnLoad=()=>modLoad(DN,'lib/density.js?v=202612282200','DENSITY','dnBody');
+const gfLoad=()=>modLoad(GF,'lib/geofence.js?v=202612282100','GEOFENCE','gfBody'), dnLoad=()=>modLoad(DN,'lib/density.js?v=202701011200','DENSITY','dnBody'), fiLoad=()=>modLoad(FI,'lib/fish.js?v=202701011200','FISH','fiBody');
 function setFence(open){ if(open) rcSolo('fence'); el('fence').classList.toggle('collapsed',!open); el('gfArrow').textContent=open?'▾':'▸'; if(open) gfLoad().then(m=>m.opened()).catch(()=>{}); }
 function setDens(open){ if(open) rcSolo('dens'); el('dens').classList.toggle('collapsed',!open); el('dnArrow').textContent=open?'▾':'▸'; if(open) dnLoad().catch(()=>{}); }
+function setFish(open){ if(open) rcSolo('fish'); el('fish').classList.toggle('collapsed',!open); el('fiArrow').textContent=open?'▾':'▸'; if(open) fiLoad().catch(()=>{}); }
 el('gfHead').onclick=()=>setFence(el('fence').classList.contains('collapsed'));
 el('dnHead').onclick=()=>setDens(el('dens').classList.contains('collapsed'));
+el('fiHead').onclick=()=>setFish(el('fish').classList.contains('collapsed'));
+// ----- story mode and getting started (lib/guide.js, lib/story.js): loaded when a button is pressed; nothing opens by itself
+let guideMod=null; const guide=kind=>(guideMod||(guideMod=jsLoad('lib/guide.js?v=202701011200','GUIDE').then(f=>f(VAPI)))).then(m=>m[kind]()).catch(e=>{ guideMod=null; console.warn(e); toast('The tour could not be loaded. Try again in a moment.'); });
+el('storyBtn').onclick=()=>guide('story'); el('guideBtn').onclick=()=>guide('tour');
+for(const o of [el('storyBtn'),el('guideBtn')]) for(const ev of ['pointerdown','pointerup','pointermove','wheel','dblclick']) o.addEventListener(ev,e=>e.stopPropagation());
 const gfHash=()=>{ if(/^#g=/.test(location.hash)&&!GF.mod) gfLoad().then(m=>{ if(!isPhone()) setFence(true); return m.openLink(location.hash); }).catch(e=>{ console.warn(e); toast('The shared shapes could not be loaded. Reload the page to try again.'); }); };   // a shared link; later ones are taken by lib/geofence.js
 window.addEventListener('hashchange',gfHash);
 
